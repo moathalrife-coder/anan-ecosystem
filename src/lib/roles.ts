@@ -87,7 +87,8 @@ export type IconName =
   | "coins" | "camera" | "clock" | "archive" | "bell" | "menu" | "search" | "chevron-down" | "warning"
   | "info" | "lock" | "view" | "hide" | "back" | "forward" | "close" | "logout" | "export" | "shield"
   | "mail" | "phone" | "check" | "plus" | "trash" | "up" | "down" | "copy" | "whatsapp" | "edit"
-  | "link" | "send" | "block" | "flight" | "star";
+  | "link" | "send" | "block" | "flight" | "star" | "course" | "trophy" | "sports" | "meal" | "logistics"
+  | "idea" | "pdf" | "image" | "video" | "text" | "hourglass" | "upload" | "heart" | "board";
 
 export type NavKey =
   | "home" | "projects" | "tasks" | "calendar" | "participants" | "finance"

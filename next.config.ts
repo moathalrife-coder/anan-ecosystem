@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // رفع المرفقات (إثبات المتطلبات ومرفقات المقترح) حتى 10 ميغابايت
   experimental: {
-    serverActions: { bodySizeLimit: "11mb" },
+    serverActions: { bodySizeLimit: "60mb" },
   },
   turbopack: {
     rules: {
