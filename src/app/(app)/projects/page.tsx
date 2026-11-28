@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listProjects } from "@/lib/data/projects";
+import { listProposals } from "@/lib/data/proposals";
+import { canDecideStep, STATUS_LABEL, STATUS_TONE, STEP_LABEL, WRITER_ROLES } from "@/lib/proposals";
+import { ButtonLink } from "@/components/ui/Button";
+import { formatDate } from "@/lib/format";
 import { canSeeNav, PHASE_NAMES, PROJECT_STATUS_LABEL, SECTION_LABEL, STAGE_LABEL } from "@/lib/roles";
 import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
@@ -17,7 +21,12 @@ export const metadata: Metadata = { title: "المشاريع" };
 export default async function ProjectsPage() {
   const user = await getCurrentUser();
   if (!canSeeNav(user.activeRole, "projects", user.grants)) return <Forbidden title="المشاريع" />;
-  const projects = await listProjects();
+  const [projects, proposals] = await Promise.all([listProjects(), listProposals()]);
+  const canWrite = user.roles.some((r) => WRITER_ROLES.includes(r));
+  const open = proposals.filter((p) => p.status !== "commissioned");
+  const awaiting = (p: (typeof proposals)[number]) =>
+    p.status === "submitted" && p.step && canDecideStep(user.assignments, p.step, p.section, p.stage_level);
+  open.sort((a, b) => Number(awaiting(b)) - Number(awaiting(a)));
 
   return (
     <PageBody>
@@ -26,8 +35,47 @@ export default async function ProjectsPage() {
         crumb="المشاريع"
         title="المشاريع"
         meta={<span>{projects.length} مشروع ضمن صلاحياتك</span>}
-        actions={projects.length > 0 ? <ExportButton onNavy /> : undefined}
+        actions={
+          <>
+            {canWrite && (
+              <ButtonLink href="/projects/proposals/new" variant="onNavy">
+                <Icon name="plus" size={18} />
+                مقترح جديد
+              </ButtonLink>
+            )}
+            {projects.length > 0 && <ExportButton onNavy />}
+          </>
+        }
       />
+      {open.length > 0 && (
+        <Card className="no-print">
+          <CardTitle>
+            <Icon name="checklist" size={24} className="text-blue" />
+            المقترحات
+          </CardTitle>
+          <ul className="m-0 p-0 list-none flex flex-col">
+            {open.map((p) => (
+              <li key={p.id} className="border-t border-line first:border-t-0">
+                <Link href={`/projects/proposals/${p.id}`} className="no-underline flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 min-h-11 text-navy">
+                  <span className="flex-1 min-w-[200px] flex flex-col">
+                    <span className="font-semibold text-[14.5px]">{p.name}</span>
+                    <span className="text-[13px] text-muted">
+                      {p.author?.full_name ?? ""} · {STAGE_LABEL[p.stage_level]} · {SECTION_LABEL[p.section]} · آخر تحديث {formatDate(p.updated_at)}
+                    </span>
+                  </span>
+                  {awaiting(p) ? (
+                    <Badge tone="warning">بانتظار قرارك</Badge>
+                  ) : (
+                    <Badge tone={STATUS_TONE[p.status]}>
+                      {p.status === "submitted" && p.step ? `عند ${STEP_LABEL[p.step]}` : STATUS_LABEL[p.status]}
+                    </Badge>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card>
         {projects.length === 0 ? (
           <>
@@ -36,8 +84,8 @@ export default async function ProjectsPage() {
               لا توجد مشاريع ضمن صلاحياتك بعد
             </CardTitle>
             <Caption>
-              المشاريع تُنشأ من تعميد المقترحات (المرحلة 2). كل دور يرى هنا ما يخصه فقط: قائد المرحلة مشاريع مرحلته وقسمه،
-              وقائد المشروع مشروعه، والمشرف المشاريع التي هو في فريقها.
+              المشاريع تُنشأ من تعميد المقترحات: اكتب مقترحاً، فيمر بسلسلة الاعتماد حتى يعمّده مدير المشاريع. كل دور يرى هنا ما
+              يخصه فقط: قائد المرحلة مشاريع مرحلته وقسمه، وقائد المشروع مشروعه، والمشرف المشاريع التي هو في فريقها.
             </Caption>
           </>
         ) : (

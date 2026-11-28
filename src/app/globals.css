@@ -54,11 +54,14 @@ body {
   overflow-wrap: anywhere;
 }
 
-a {
-  color: var(--color-blue);
-}
-a:hover {
-  color: var(--color-navy);
+/* داخل طبقة base حتى تتغلب عليها أصناف الألوان (مثل text-white في الأزرار الروابط) */
+@layer base {
+  a {
+    color: var(--color-blue);
+  }
+  a:hover {
+    color: var(--color-navy);
+  }
 }
 
 :focus-visible {

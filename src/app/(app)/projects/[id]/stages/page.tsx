@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { getProject, getProjectStages } from "@/lib/data/projects";
+import { getCurrentUser } from "@/lib/auth/session";
+import { canDecideAdvance, canEditProject, isPMIn } from "@/lib/proposals";
+import { StagesBoard } from "@/components/projects/StagesBoard";
+
+export const metadata: Metadata = { title: "المراحل والجاهزية" };
+
+export default async function StagesPage({ params, searchParams }: PageProps<"/projects/[id]/stages">) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const user = await getCurrentUser();
+  const project = (await getProject(id))!;
+  const { requirements, transitions } = await getProjectStages(id);
+  const ph = Number(sp.phase);
+  return (
+    <StagesBoard
+      projectId={project.id}
+      currentPhase={project.current_phase}
+      requirements={requirements}
+      transitions={transitions}
+      canEdit={canEditProject(user.id, user.assignments, project)}
+      canDecide={canDecideAdvance(user.assignments, project)}
+      isPM={isPMIn(user.assignments, project.section)}
+      initialPhase={ph >= 1 && ph <= 6 ? ph : undefined}
+    />
+  );
+}

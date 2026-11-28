@@ -2,7 +2,10 @@ import { Icon } from "@/components/ui/Icon";
 import { Mark } from "@/components/ui/Mark";
 import { DropMenu } from "./DropMenu";
 import { NavList } from "./Rail";
-import { setActiveRole, signOut } from "@/app/(app)/actions";
+import Link from "next/link";
+import { markAllNotificationsRead, setActiveRole, signOut } from "@/app/(app)/actions";
+import type { Notice } from "@/lib/data/notifications";
+import { formatDateTime } from "@/lib/format";
 import { ROLE_LABEL, describeAssignment, type NavItem } from "@/lib/roles";
 import type { CurrentUser } from "@/lib/auth/session";
 
@@ -32,7 +35,15 @@ function RoleItems({ user }: { user: CurrentUser }) {
   );
 }
 
-export function Header({ user, nav }: { user: CurrentUser; nav: NavItem[] }) {
+export function Header({
+  user,
+  nav,
+  notices = { items: [], unread: 0 },
+}: {
+  user: CurrentUser;
+  nav: NavItem[];
+  notices?: { items: Notice[]; unread: number };
+}) {
   const initial = user.fullName.trim().charAt(0) || "؟";
   return (
     <header className="no-print max-w-[1416px] mx-auto bg-navy-soft rounded-[20px] h-16 px-3 sm:px-5 flex items-center gap-3 sm:gap-4 text-white">
@@ -82,15 +93,60 @@ export function Header({ user, nav }: { user: CurrentUser; nav: NavItem[] }) {
         )}
 
         <DropMenu
-          summaryLabel="الإشعارات"
-          summaryClassName={`${onNavyBtn} w-10 hover:bg-white/10`}
-          summary={<Icon name="bell" size={22} />}
-          panelClassName="end-0 w-[min(320px,calc(100vw-24px))]"
+          summaryLabel={notices.unread ? `الإشعارات، ${notices.unread} غير مقروء` : "الإشعارات"}
+          summaryClassName={`${onNavyBtn} w-10 hover:bg-white/10 relative`}
+          summary={
+            <>
+              <Icon name="bell" size={22} />
+              {notices.unread > 0 && (
+                <span aria-hidden className="absolute top-0.5 end-0 min-w-[18px] h-[18px] px-1 rounded-full bg-orange text-navy text-[11px] font-bold inline-flex items-center justify-center">
+                  {notices.unread > 9 ? "+9" : notices.unread}
+                </span>
+              )}
+            </>
+          }
+          panelClassName="end-0 w-[min(340px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto"
         >
-          <p className="m-0 px-3 pt-1 font-semibold text-[15px]">الإشعارات</p>
-          <p className="m-0 px-3 pb-2 text-[14px] leading-[22px] text-muted">
-            لا توجد إشعارات. ستصلك هنا التكليفات والاعتمادات والتنبيهات حين تُفعَّل.
-          </p>
+          <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-1">
+            <p className="m-0 font-semibold text-[15px]">الإشعارات</p>
+            {notices.unread > 0 && (
+              <form action={markAllNotificationsRead}>
+                <button type="submit" className="min-h-10 px-2 text-[13px] font-semibold text-blue cursor-pointer hover:underline">
+                  تعليم الكل مقروءاً
+                </button>
+              </form>
+            )}
+          </div>
+          {notices.items.length === 0 ? (
+            <p className="m-0 px-3 pb-2 text-[14px] leading-[22px] text-muted">لا إشعارات جديدة. تصلك هنا التكليفات والاعتمادات.</p>
+          ) : (
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {notices.items.map((n) => {
+                const inner = (
+                  <>
+                    <span className={`w-2 h-2 mt-2 rounded-full flex-none ${n.read_at ? "bg-transparent" : "bg-orange"}`} aria-hidden />
+                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <span className={`text-[14px] leading-[21px] ${n.read_at ? "" : "font-semibold"}`}>{n.title}</span>
+                      {n.body && <span className="text-[13px] text-muted line-clamp-2">{n.body}</span>}
+                      <span className="text-[12px] text-muted">{formatDateTime(n.created_at)}</span>
+                    </span>
+                  </>
+                );
+                const cls = "flex gap-2.5 px-3 py-2.5 rounded-[8px] text-navy no-underline";
+                return (
+                  <li key={n.id}>
+                    {n.href ? (
+                      <Link href={n.href} className={`${cls} hover:bg-blue/5 hover:text-navy`}>
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className={cls}>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </DropMenu>
 
         <DropMenu
