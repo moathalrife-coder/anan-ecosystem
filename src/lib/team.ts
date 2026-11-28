@@ -58,7 +58,7 @@ export const OUTPUT_ICON = Object.fromEntries(OUTPUTS.map((o) => [o.key, o.icon]
 export const ACTIONS: { key: string; label: string; ready: boolean }[] = [
   { key: "team.submit", label: "رفع الفريق للاعتماد", ready: true },
   { key: "team.approve", label: "اعتماد الفريق", ready: true },
-  { key: "committee.plan", label: "رفع خطة اللجنة", ready: false },
+  { key: "committee.plan", label: "رفع خطة اللجنة", ready: true },
   { key: "schedule.send", label: "إرسال الجدول للفريق", ready: true },
   { key: "invoice.add", label: "تسجيل فاتورة", ready: false },
   { key: "media.upload", label: "رفع مواد الإعلامية", ready: false },

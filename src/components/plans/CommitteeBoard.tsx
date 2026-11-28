@@ -1,0 +1,505 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/Icon";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { Pill } from "@/components/ui/Pill";
+import { Card, CardTitle, Caption } from "@/components/ui/Card";
+import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
+import { COMMITTEES, type Committee } from "@/lib/team";
+import { formatDate } from "@/lib/format";
+import { dayName, durTxt } from "@/lib/schedule";
+import { taskState } from "@/lib/team";
+import {
+  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE,
+  type PartDef, type PlanItem, type PlanStatus,
+} from "@/lib/plans";
+import type { getCommitteePlan } from "@/lib/data/plans";
+import { decidePart, deletePlanItem, savePlanItem, submitParts } from "@/app/(app)/projects/[id]/committees/[committee]/actions";
+
+type Data = Awaited<ReturnType<typeof getCommitteePlan>>;
+type Sec = "plan" | "tasks" | "needs" | "designs" | "budget" | "report";
+
+const SECS: { key: Sec; label: string; icon: "flag" | "checklist" | "package" | "image" | "coins" | "pdf" }[] = [
+  { key: "plan", label: "الخطة", icon: "flag" },
+  { key: "tasks", label: "المهام", icon: "checklist" },
+  { key: "needs", label: "الاحتياجات", icon: "package" },
+  { key: "designs", label: "التصاميم", icon: "image" },
+  { key: "budget", label: "الميزانية", icon: "coins" },
+  { key: "report", label: "التقرير", icon: "pdf" },
+];
+
+const LATER: Record<Exclude<Sec, "plan" | "tasks">, string> = {
+  needs: "طلبات الاحتياج (المستودع أولاً ثم الشراء ثم الاستعارة) تأتي في التسليم التالي من مرحلة التخطيط، وتظهر هنا وعند اللجنة اللوجستية.",
+  designs: "طلبات التصميم إلى ماي اي مع تتبع حالتها تأتي في التسليم التالي من مرحلة التخطيط.",
+  budget: "ميزانية اللجنة والفواتير تأتي مع المرحلة المالية.",
+  report: "تقرير اللجنة يُبنى تلقائياً بعد كل لقاء من الخطة وما نُفّذ فعلاً، ويأتي مع مرحلة الإغلاق.",
+};
+
+export function CommitteeBoard({
+  projectId, committee, active, data, canWrite, canSubmit, canDecide,
+}: {
+  projectId: string;
+  committee: Committee;
+  active: Committee[];
+  data: Data;
+  canWrite: boolean;
+  canSubmit: boolean;
+  canDecide: boolean;
+}) {
+  const router = useRouter();
+  const def = COMMITTEES.find((c) => c.key === committee)!;
+  const parts = PLAN_PARTS[committee];
+  const [sec, setSec] = useState<Sec>("plan");
+  const [itemDlg, setItemDlg] = useState<{ part: PartDef; item: PlanItem | null } | null>(null);
+  const [submitDlg, setSubmitDlg] = useState(false);
+  const [returnDlg, setReturnDlg] = useState<PartDef | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const statusOf = (p: string): PlanStatus => data.parts.find((x) => x.part === p)?.status ?? "draft";
+  const noteOf = (p: string) => data.parts.find((x) => x.part === p)?.note ?? null;
+  const itemsOf = (p: string) => data.items.filter((i) => i.part === p);
+  const approved = parts.filter((p) => statusOf(p.key) === "approved").length;
+  const pct = Math.round((approved / parts.length) * 100);
+  const submittable = parts.filter((p) => ["draft", "returned"].includes(statusOf(p.key)) && itemsOf(p.key).length > 0);
+  const head = data.members.find((m) => m.is_head);
+  const others = data.members.filter((m) => !m.is_head);
+  const nOf = (id: string | null) => (id ? data.meetings.findIndex((m) => m.id === id) + 1 : 0);
+  const meetingLabel = (id: string | null) => {
+    const m = data.meetings.find((x) => x.id === id);
+    return m ? `اللقاء ${nOf(id)} · ${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` : null;
+  };
+  const overall: PlanStatus =
+    approved === parts.length ? "approved"
+      : parts.some((p) => statusOf(p.key) === "returned") ? "returned"
+        : parts.some((p) => statusOf(p.key) === "submitted") ? "submitted" : "draft";
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
+    start(async () => {
+      setError(null);
+      const r = await fn();
+      if (!r.ok) return setError(r.error ?? "تعذّر التنفيذ");
+      after?.();
+      router.refresh();
+    });
+
+  const segRows = data.segments.map((s) => ({
+    ...s,
+    where: s.meeting_id ? `اللقاء ${nOf(s.meeting_id)}` : "القالب العام",
+  }));
+
+  return (
+    <>
+      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/projects/${projectId}/team`} aria-label="رجوع إلى الفريق واللجان"
+            className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-navy hover:bg-page">
+            <Icon name="back" size={22} />
+          </Link>
+          <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+            <Icon name={def.icon} size={22} />
+          </span>
+          <div className="flex-1 min-w-[180px] flex flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="font-display font-semibold text-[18px]">{def.label}</span>
+              <Badge tone={PLAN_STATUS_TONE[overall]}>{overall === "approved" ? "الخطة معتمدة" : PLAN_STATUS_LABEL[overall]}</Badge>
+            </span>
+            <span className="text-[13px] text-muted">
+              المسؤول: {head?.profile?.full_name ?? "لم يُعيَّن"}
+              {others.length ? ` · الأعضاء: ${others.map((m) => m.profile?.full_name).filter(Boolean).join("، ")}` : ""}
+            </span>
+          </div>
+          <Select aria-label="اللجان" value={committee} onChange={(e) => router.push(`/projects/${projectId}/committees/${e.target.value}`)} className="w-auto! min-w-[180px]">
+            {COMMITTEES.filter((c) => active.includes(c.key) || c.key === committee).map((c) => (
+              <option key={c.key} value={c.key}>{c.label}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="flex justify-between text-[13px]">
+            <span className="text-muted">اكتمال الخطة (الأجزاء المعتمدة)</span>
+            <b>{pct}%</b>
+          </span>
+          <span className="h-2 rounded-full bg-[#dfe6f2] overflow-hidden" aria-hidden>
+            <span className="block h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
+          </span>
+        </div>
+      </div>
+
+      {!active.includes(committee) && (
+        <div className="rounded-[16px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3 text-[14px]">
+          <Icon name="warning" size={22} />
+          هذه اللجنة غير مفعّلة في المشروع، ولا تدخل في اكتمال الخطط.
+        </div>
+      )}
+
+      <FormError error={error} />
+
+      <div role="tablist" aria-label="أقسام اللجنة" className="flex gap-1 bg-blue-tint rounded-[12px] p-1 overflow-x-auto">
+        {SECS.map((s) => (
+          <button key={s.key} type="button" role="tab" aria-selected={sec === s.key} onClick={() => setSec(s.key)}
+            className={`flex-none inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
+              sec === s.key ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
+            <Icon name={s.icon} size={18} />
+            {s.label}
+            {s.key === "tasks" && data.tasks.length > 0 && <span className="text-[12px] bg-surface rounded-full px-1.5">{data.tasks.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {sec === "plan" ? (
+        <div className="flex flex-col tabs:flex-row gap-4 items-start">
+          <div className="flex-1 min-w-0 w-full flex flex-col gap-4">
+            {segRows.length > 0 && (
+              <Card>
+                <CardTitle>
+                  <Icon name="clock" size={22} className="text-blue" />
+                  فقرات لجنتك في البرنامج
+                </CardTitle>
+                <ul className="flex flex-col">
+                  {segRows.map((s) => (
+                    <li key={s.id} className="border-t border-line first:border-t-0 py-2 flex flex-wrap justify-between gap-2 text-[14px]">
+                      <span className="font-semibold">{s.title}</span>
+                      <span className="text-muted">{s.where} · {durTxt(s.duration_min)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Caption>الفقرات يضعها قائد المشروع في الجدول. خطط لها هنا.</Caption>
+              </Card>
+            )}
+
+            {parts.map((p) => {
+              const st = statusOf(p.key);
+              const items = itemsOf(p.key);
+              const editable = canWrite && (st === "draft" || st === "returned");
+              const note = noteOf(p.key);
+              return (
+                <Card key={p.key}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle>{p.label}</CardTitle>
+                    <Badge tone={PLAN_STATUS_TONE[st]}>{PLAN_STATUS_LABEL[st]}</Badge>
+                  </div>
+                  <Caption>{p.desc}</Caption>
+                  {st === "returned" && note && (
+                    <div className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3 text-[14px] flex gap-2">
+                      <Icon name="warning" size={18} />
+                      <span><b>ملاحظة قائد المشروع:</b> {note}</span>
+                    </div>
+                  )}
+                  {items.length === 0 ? (
+                    <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+                      لا عناصر بعد.
+                    </div>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {items.map((it) => {
+                        const ml = meetingLabel(it.meeting_id);
+                        const preview = p.fields.map((f) => it.data[f.key] ? `${f.label}: ${it.data[f.key]}` : null).filter(Boolean).slice(0, 3);
+                        return (
+                          <li key={it.id}>
+                            <button type="button" onClick={() => setItemDlg({ part: p, item: it })}
+                              className="w-full text-start rounded-[12px] border border-line bg-surface hover:bg-page p-3 flex flex-col gap-1 cursor-pointer">
+                              <span className="flex flex-wrap items-center gap-2">
+                                <span className="font-semibold text-[15px]">{it.title}</span>
+                                {ml && <span className="text-[12px] text-blue bg-blue-tint rounded-full px-2 py-0.5">{ml}</span>}
+                              </span>
+                              {preview.length > 0 && <span className="text-[13px] text-muted line-clamp-2 whitespace-pre-line">{preview.join(" · ")}</span>}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {editable && (
+                      <Button variant="ghost" onClick={() => setItemDlg({ part: p, item: null })}>
+                        <Icon name="plus" size={16} />
+                        إضافة {p.itemLabel}
+                      </Button>
+                    )}
+                    {canDecide && st === "submitted" && (
+                      <>
+                        <Button disabled={pending} onClick={() => run(() => decidePart(projectId, committee, p.key, "approve", ""))}>
+                          <Icon name="check" size={16} />
+                          اعتماد الجزء
+                        </Button>
+                        <Button variant="ghost" onClick={() => setReturnDlg(p)}>
+                          <Icon name="back" size={16} />
+                          إعادة للتعديل
+                        </Button>
+                      </>
+                    )}
+                    {canDecide && st === "approved" && (
+                      <Button variant="ghost" onClick={() => setReturnDlg(p)}>
+                        <Icon name="edit" size={16} />
+                        إعادة فتح للتعديل
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          <aside className="w-full tabs:w-[320px] flex-none flex flex-col gap-4">
+            <Card>
+              <CardTitle>
+                <Icon name="checklist" size={22} className="text-blue" />
+                أجزاء الخطة
+              </CardTitle>
+              <Caption>تُرفع على أجزاء: المكتمل يُرفع لقائد المشروع، وغير المكتمل يبقى عندك.</Caption>
+              <ul className="flex flex-col gap-2">
+                {parts.map((p) => {
+                  const st = statusOf(p.key);
+                  return (
+                    <li key={p.key} className="flex items-center gap-2 text-[14px]">
+                      <Icon name={st === "approved" ? "success" : st === "submitted" ? "hourglass" : st === "returned" ? "warning" : "edit"} size={18}
+                        className={st === "approved" ? "text-success" : st === "returned" ? "text-danger" : "text-muted"} />
+                      <span className="flex-1">{p.label}</span>
+                      <span className="text-[12px] text-muted">{itemsOf(p.key).length ? `${itemsOf(p.key).length} ${p.itemLabel}` : "فارغ"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {canSubmit && (
+                <Button onClick={() => setSubmitDlg(true)} disabled={submittable.length === 0}>
+                  <Icon name="send" size={18} />
+                  رفع الأجزاء المكتملة للاعتماد
+                </Button>
+              )}
+              {canWrite && !canSubmit && <Caption>يرفع الخطة مسؤول اللجنة.</Caption>}
+            </Card>
+          </aside>
+        </div>
+      ) : sec === "tasks" ? (
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>
+              <Icon name="checklist" size={22} className="text-blue" />
+              مهام اللجنة
+            </CardTitle>
+            <Link href={`/projects/${projectId}/tasks`} className="text-[14px] font-semibold">كل مهام المشروع</Link>
+          </div>
+          <Caption>المهمة تُغلق تلقائياً عند تسليم مخرجها المطلوب.</Caption>
+          {data.tasks.length === 0 ? (
+            <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">لا مهام لهذه اللجنة بعد.</div>
+          ) : (
+            <ul className="flex flex-col">
+              {data.tasks.map((t) => {
+                const s = taskState(t.status as Parameters<typeof taskState>[0], t.due_on, new Date().toISOString().slice(0, 10));
+                return (
+                  <li key={t.id} className="border-t border-line first:border-t-0">
+                    <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="flex flex-wrap items-center gap-3 py-2.5 no-underline text-navy hover:text-navy">
+                      <span className="flex-1 min-w-[160px] flex flex-col">
+                        <span className="font-semibold text-[14.5px]">{t.title}</span>
+                        <span className="text-[13px] text-muted">{t.assignee?.full_name ?? ""}{t.due_on ? ` · ${formatDate(t.due_on)}` : ""}</span>
+                      </span>
+                      <Badge tone={s.tone}>{s.label}</Badge>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      ) : (
+        <Card>
+          <CardTitle>
+            <Icon name={SECS.find((s) => s.key === sec)!.icon} size={22} className="text-blue" />
+            {SECS.find((s) => s.key === sec)!.label}
+          </CardTitle>
+          <div className="rounded-[12px] bg-blue-tint p-4 text-[14px] flex gap-2">
+            <Icon name="info" size={18} className="text-blue" />
+            {LATER[sec]}
+          </div>
+        </Card>
+      )}
+
+      {itemDlg && (
+        <ItemDialog
+          key={itemDlg.item?.id ?? `new-${itemDlg.part.key}`}
+          part={itemDlg.part}
+          item={itemDlg.item}
+          meetings={data.meetings.map((m, k) => ({ id: m.id, label: `اللقاء ${k + 1} · ${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` }))}
+          editable={canWrite && ["draft", "returned"].includes(statusOf(itemDlg.part.key))}
+          pending={pending}
+          onClose={() => setItemDlg(null)}
+          onSave={(title, meeting, d) =>
+            run(() => savePlanItem({ project: projectId, committee, part: itemDlg.part.key, item: itemDlg.item?.id ?? null, title, meeting, data: d }), () => setItemDlg(null))}
+          onDelete={itemDlg.item ? () => run(() => deletePlanItem(projectId, committee, itemDlg.item!.id), () => setItemDlg(null)) : undefined}
+        />
+      )}
+
+      {submitDlg && (
+        <SubmitDialog
+          parts={submittable}
+          pending={pending}
+          onClose={() => setSubmitDlg(false)}
+          onSubmit={(keys, note) => run(() => submitParts(projectId, committee, keys, note), () => setSubmitDlg(false))}
+        />
+      )}
+
+      {returnDlg && (
+        <ReturnDialog
+          part={returnDlg}
+          reopen={statusOf(returnDlg.key) === "approved"}
+          pending={pending}
+          onClose={() => setReturnDlg(null)}
+          onReturn={(note) => run(() => decidePart(projectId, committee, returnDlg.key, "return", note), () => setReturnDlg(null))}
+        />
+      )}
+    </>
+  );
+}
+
+function ItemDialog({
+  part, item, meetings, editable, pending, onClose, onSave, onDelete,
+}: {
+  part: PartDef;
+  item: PlanItem | null;
+  meetings: { id: string; label: string }[];
+  editable: boolean;
+  pending: boolean;
+  onClose: () => void;
+  onSave: (title: string, meeting: string | null, data: Record<string, string>) => void;
+  onDelete?: () => void;
+}) {
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [meeting, setMeeting] = useState(item?.meeting_id ?? "");
+  const [vals, setVals] = useState<Record<string, string>>(item?.data ?? {});
+  const [confirmDel, setConfirmDel] = useState(false);
+  const set = (k: string, v: string) => setVals((x) => ({ ...x, [k]: v }));
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={item ? (editable ? `تعديل: ${item.title}` : item.title) : `إضافة ${part.itemLabel}`}
+      subtitle={part.label}
+      icon="edit"
+      size="lg"
+      footer={
+        editable ? (
+          <div className={`flex flex-wrap gap-2 w-full ${onDelete ? "justify-between" : "justify-end"}`}>
+            {onDelete && (confirmDel ? (
+              <Button className="bg-danger! hover:bg-danger!" onClick={onDelete} disabled={pending}>
+                <Icon name="trash" size={16} />
+                تأكيد الحذف
+              </Button>
+            ) : (
+              <Button variant="ghost" onClick={() => setConfirmDel(true)}>
+                <Icon name="trash" size={16} />
+                حذف
+              </Button>
+            ))}
+            <span className="flex gap-2">
+              <Button variant="ghost" onClick={onClose}>إلغاء</Button>
+              <Button disabled={title.trim().length < 2 || pending} onClick={() => onSave(title.trim(), meeting || null, vals)}>
+                {item ? "حفظ" : "إضافة"}
+              </Button>
+            </span>
+          </div>
+        ) : (
+          <div className="flex justify-end"><Button variant="ghost" onClick={onClose}>إغلاق</Button></div>
+        )
+      }
+    >
+      <fieldset disabled={!editable} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
+        {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
+        <Field label={part.titleLabel}>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+        </Field>
+        {part.meeting && (
+          <Field label="اللقاء" hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
+            <Select value={meeting} onChange={(e) => setMeeting(e.target.value)}>
+              <option value="">غير مرتبط بلقاء</option>
+              {meetings.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </Select>
+          </Field>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {part.fields.map((f) => {
+            const wide = f.type === "textarea";
+            const v = vals[f.key] ?? "";
+            return (
+              <div key={f.key} className={wide ? "sm:col-span-2" : ""}>
+                {f.type === "select" ? (
+                  <Field label={f.label} hint={f.hint}>
+                    <div className="flex flex-wrap gap-2">
+                      {f.options.map((o) => (
+                        <Pill key={o} on={v === o} onClick={() => set(f.key, v === o ? "" : o)} disabled={!editable}>{o}</Pill>
+                      ))}
+                    </div>
+                  </Field>
+                ) : f.type === "textarea" ? (
+                  <Field label={f.label} hint={f.hint}>
+                    <Textarea value={v} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} maxLength={4000} />
+                  </Field>
+                ) : (
+                  <Field label={f.label} hint={f.hint}>
+                    <Input type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "decimal" : undefined}
+                      min={f.type === "number" ? 0 : undefined} value={v} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} maxLength={300} />
+                  </Field>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
+    </Modal>
+  );
+}
+
+function SubmitDialog({ parts, pending, onClose, onSubmit }: {
+  parts: PartDef[]; pending: boolean; onClose: () => void; onSubmit: (keys: string[], note: string) => void;
+}) {
+  const [sel, setSel] = useState<string[]>(parts.map((p) => p.key));
+  const [note, setNote] = useState("");
+  const tog = (k: string) => setSel((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
+  return (
+    <Modal open onClose={onClose} title="رفع الأجزاء المكتملة" subtitle="لاعتماد قائد المشروع" icon="send"
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button variant="ghost" onClick={onClose}>إلغاء</Button>
+          <Button disabled={sel.length === 0 || pending} onClick={() => onSubmit(sel, note)}>
+            <Icon name="send" size={16} />
+            رفع ({sel.length})
+          </Button>
+        </div>
+      }>
+      <div className="flex flex-col gap-4">
+        <Caption>اختر الأجزاء المكتملة فقط. ما لا تختاره يبقى عندك تكمله لاحقاً. الجزء المرفوع لا يُعدّل حتى يُقرَّر فيه.</Caption>
+        <div className="flex flex-wrap gap-2">
+          {parts.map((p) => <Pill key={p.key} on={sel.includes(p.key)} onClick={() => tog(p.key)}>{p.label}</Pill>)}
+        </div>
+        <Field label="ملاحظة لقائد المشروع (اختياري)">
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+        </Field>
+      </div>
+    </Modal>
+  );
+}
+
+function ReturnDialog({ part, reopen, pending, onClose, onReturn }: {
+  part: PartDef; reopen: boolean; pending: boolean; onClose: () => void; onReturn: (note: string) => void;
+}) {
+  const [note, setNote] = useState("");
+  return (
+    <Modal open onClose={onClose} title={reopen ? "إعادة فتح الجزء للتعديل" : "إعادة الجزء للتعديل"} subtitle={part.label} icon="back"
+      footer={
+        <div className="flex gap-2 justify-end">
+          <Button variant="ghost" onClick={onClose}>إلغاء</Button>
+          <Button disabled={note.trim().length < 3 || pending} onClick={() => onReturn(note)}>{reopen ? "إعادة فتح" : "إعادة"}</Button>
+        </div>
+      }>
+      <Field label="الملاحظة" hint="تصل لمسؤول اللجنة وتظهر فوق الجزء.">
+        <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="مثال: أضف المطاعم المرشحة لكل وجبة" />
+      </Field>
+    </Modal>
+  );
+}

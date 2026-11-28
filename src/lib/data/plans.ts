@@ -1,0 +1,40 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { Committee } from "@/lib/team";
+import type { PlanItem, PlanPart } from "@/lib/plans";
+
+export type CommitteeSegment = { id: string; meeting_id: string | null; title: string; duration_min: number; note: string | null };
+export type CommitteeTask = { id: string; title: string; status: string; due_on: string | null; assignee: { full_name: string } | null };
+export type CommitteeMember = { user_id: string; is_head: boolean; profile: { full_name: string } | null };
+
+export async function getCommitteePlan(projectId: string, committee: Committee) {
+  const supabase = await createClient();
+  const [parts, items, meetings, segs, tasks, members] = await Promise.all([
+    supabase.from("committee_plan_parts").select("committee, part, status, submitted_at, decided_at, note")
+      .eq("project_id", projectId).eq("committee", committee),
+    supabase.from("committee_plan_items").select("id, committee, part, meeting_id, title, data, sort")
+      .eq("project_id", projectId).eq("committee", committee).order("sort"),
+    supabase.from("meetings").select("id, meeting_date, own_program").eq("project_id", projectId).order("meeting_date").order("start_min"),
+    supabase.from("program_segments").select("id, meeting_id, title, duration_min, note")
+      .eq("project_id", projectId).eq("committee", committee).order("sort"),
+    supabase.from("tasks").select("id, title, status, due_on, assignee:profiles!tasks_assignee_id_fkey(full_name)")
+      .eq("project_id", projectId).eq("committee", committee).neq("status", "cancelled").order("due_on", { nullsFirst: false }),
+    supabase.from("team_members").select("user_id, is_head, profile:profiles!team_members_user_id_fkey(full_name)")
+      .eq("project_id", projectId).eq("committee", committee),
+  ]);
+  return {
+    parts: (parts.data ?? []) as PlanPart[],
+    items: (items.data ?? []) as PlanItem[],
+    meetings: (meetings.data ?? []) as { id: string; meeting_date: string; own_program: boolean }[],
+    segments: (segs.data ?? []) as CommitteeSegment[],
+    tasks: (tasks.data ?? []) as unknown as CommitteeTask[],
+    members: (members.data ?? []) as unknown as CommitteeMember[],
+  };
+}
+
+/** حالة أجزاء الخطط لكل لجان المشروع (لبطاقات الفريق والنظرة العامة) */
+export async function getPlansProgress(projectId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("committee_plan_parts").select("committee, part, status").eq("project_id", projectId);
+  return (data ?? []) as Pick<PlanPart, "committee" | "part" | "status">[];
+}
