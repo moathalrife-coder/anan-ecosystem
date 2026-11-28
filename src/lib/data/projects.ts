@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Section, StageLevel } from "@/lib/roles";
+import type { Committee, TeamStatus } from "@/lib/team";
 
 export type ProjectRow = {
   id: string;
@@ -18,13 +19,15 @@ export type ProjectRow = {
   proposal_id: string | null;
   target_count: number | null;
   meetings_count: number | null;
+  team_status: TeamStatus;
+  active_committees: Committee[];
   leader: { full_name: string } | null;
   stage_leader: { full_name: string } | null;
   type: { name: string } | null;
 };
 
 const COLS =
-  "id, name, section, stage_level, season, status, current_phase, starts_on, ends_on, leader_id, stage_leader_id, proposal_id, target_count, meetings_count, leader:profiles!projects_leader_id_fkey(full_name), stage_leader:profiles!projects_stage_leader_id_fkey(full_name), type:project_types(name)";
+  "id, name, section, stage_level, season, status, current_phase, starts_on, ends_on, leader_id, stage_leader_id, proposal_id, target_count, meetings_count, team_status, active_committees, leader:profiles!projects_leader_id_fkey(full_name), stage_leader:profiles!projects_stage_leader_id_fkey(full_name), type:project_types(name)";
 
 /** المشاريع التي يسمح بها RLS للمستخدم الحالي */
 export async function listProjects() {

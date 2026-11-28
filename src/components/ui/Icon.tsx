@@ -4,7 +4,8 @@ import {
   Camera, ClockCounterClockwise, Archive, Bell, List, MagnifyingGlass, CaretDown, Warning, Info,
   Lock, Eye, EyeSlash, ArrowRight, ArrowLeft, X, SignOut, Export, ShieldCheck, EnvelopeSimple, Phone, Check,
   Plus, Trash, ArrowUp, ArrowDown, Copy, WhatsappLogo, PencilSimple, Link as LinkIcon, PaperPlaneTilt, Prohibit,
-  Airplane, Star,
+  Airplane, Star, GraduationCap, Trophy, SoccerBall, ForkKnife, Truck, Lightbulb, FilePdf, Image as ImageIcon,
+  VideoCamera, TextAlignRight, Hourglass, UploadSimple, HandHeart, Kanban,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { IconName } from "@/lib/roles";
@@ -20,6 +21,9 @@ const MAP: Record<IconName, PhosphorIcon> = {
   logout: SignOut, export: Export, shield: ShieldCheck, mail: EnvelopeSimple, phone: Phone, check: Check,
   plus: Plus, trash: Trash, up: ArrowUp, down: ArrowDown, copy: Copy, whatsapp: WhatsappLogo, edit: PencilSimple,
   link: LinkIcon, send: PaperPlaneTilt, block: Prohibit, flight: Airplane, star: Star,
+  course: GraduationCap, trophy: Trophy, sports: SoccerBall, meal: ForkKnife, logistics: Truck, idea: Lightbulb,
+  pdf: FilePdf, image: ImageIcon, video: VideoCamera, text: TextAlignRight, hourglass: Hourglass, upload: UploadSimple,
+  heart: HandHeart, board: Kanban,
 };
 
 export function Icon({
