@@ -59,7 +59,7 @@ export const ACTIONS: { key: string; label: string; ready: boolean }[] = [
   { key: "team.submit", label: "رفع الفريق للاعتماد", ready: true },
   { key: "team.approve", label: "اعتماد الفريق", ready: true },
   { key: "committee.plan", label: "رفع خطة اللجنة", ready: false },
-  { key: "schedule.send", label: "إرسال الجدول للفريق", ready: false },
+  { key: "schedule.send", label: "إرسال الجدول للفريق", ready: true },
   { key: "invoice.add", label: "تسجيل فاتورة", ready: false },
   { key: "media.upload", label: "رفع مواد الإعلامية", ready: false },
   { key: "minutes.close", label: "إغلاق محضر اجتماع", ready: false },
