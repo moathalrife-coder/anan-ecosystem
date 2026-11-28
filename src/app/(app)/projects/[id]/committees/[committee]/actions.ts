@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { PLAN_PARTS } from "@/lib/plans";
-import type { Committee } from "@/lib/team";
+import { PLAN_PARTS, cleanPlanData, splitGoals } from "@/lib/plans";
+import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -22,7 +22,7 @@ const itemSchema = z.object({
   item: z.uuid().nullable(),
   title: z.string().trim().min(2, "اكتب عنواناً للعنصر").max(200),
   meeting: z.uuid().nullable(),
-  data: z.record(z.string(), z.string().max(4000)),
+  data: z.record(z.string(), z.unknown()),
 });
 
 function done(project: string, c: string) {
@@ -37,17 +37,16 @@ export async function savePlanItem(input: z.input<typeof itemSchema>): Promise<R
   const v = d.data;
   const def = PLAN_PARTS[v.committee as Committee].find((p) => p.key === v.part);
   if (!def) return { ok: false, error: "جزء غير معروف" };
-  // نحفظ الحقول المعرّفة فقط، ونتجاهل الفارغ
-  const data: Record<string, string> = {};
-  for (const f of def.fields) {
-    const val = (v.data[f.key] ?? "").trim();
-    if (!val) continue;
-    if (f.type === "number" && !/^\d+(\.\d+)?$/.test(val)) return { ok: false, error: `«${f.label}» رقم` };
-    if (f.type === "select" && !f.options.includes(val)) return { ok: false, error: `اختر «${f.label}» من القائمة` };
-    if (f.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(val)) return { ok: false, error: `«${f.label}» تاريخ` };
-    data[f.key] = val;
-  }
   const supabase = await createClient();
+  const [ctx, proj] = await Promise.all([
+    supabase.rpc("plan_context", { p_project: v.project }),
+    supabase.from("projects").select("active_committees").eq("id", v.project).maybeSingle(),
+  ]);
+  const goals = splitGoals((ctx.data as { goals?: string } | null)?.goals);
+  const committees = ((proj.data?.active_committees ?? []) as Committee[]).filter((c) => c !== v.committee).map((c) => COMMITTEE_LABEL[c]);
+  const clean = cleanPlanData(def, v.data, { goals, committees });
+  if (!clean.ok) return clean;
+  const data = clean.data;
   const { error } = await supabase.rpc("save_plan_item", {
     p_project: v.project, p_committee: v.committee, p_part: v.part, p_item: v.item,
     p_title: v.title, p_meeting: def.meeting ? v.meeting : null, p_data: data,
@@ -84,4 +83,37 @@ export async function decidePart(project: string, c: string, part: string, decis
   });
   if (error) return { ok: false, error: dbError(error, "تعذّر تسجيل القرار") };
   return done(project, c);
+}
+
+export async function copyPlanItems(project: string, c: string, part: string, items: string[], meeting: string | null): Promise<Result> {
+  const p = committee.safeParse(c);
+  const ids = z.array(z.uuid()).min(1, "اختر عنصراً واحداً على الأقل").max(50).safeParse(items);
+  if (!p.success) return { ok: false, error: "لجنة غير معروفة" };
+  if (!ids.success) return { ok: false, error: ids.error.issues[0]?.message ?? "اختر عناصر صالحة" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("copy_plan_items", {
+    p_project: project, p_committee: p.data, p_part: part, p_items: ids.data, p_meeting: meeting,
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر النسخ") };
+  return done(project, c);
+}
+
+export type PastProject = { id: string; name: string; season: string | null; items: { id: string; title: string }[] };
+
+/** عناصر نفس الجزء في المشاريع الأخرى التي يراها المستخدم (للنسخ من مشروع سابق) */
+export async function pastPlanItems(project: string, c: string, part: string): Promise<PastProject[]> {
+  const p = committee.safeParse(c);
+  if (!p.success) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("committee_plan_items")
+    .select("id, title, project_id, project:projects!committee_plan_items_project_id_fkey(name, season)")
+    .eq("committee", p.data).eq("part", part).neq("project_id", project)
+    .order("project_id").order("sort").limit(300);
+  const map = new Map<string, PastProject>();
+  for (const r of (data ?? []) as unknown as { id: string; title: string; project_id: string; project: { name: string; season: string | null } | null }[]) {
+    const e = map.get(r.project_id) ?? { id: r.project_id, name: r.project?.name ?? "مشروع", season: r.project?.season ?? null, items: [] };
+    e.items.push({ id: r.id, title: r.title });
+    map.set(r.project_id, e);
+  }
+  return [...map.values()];
 }

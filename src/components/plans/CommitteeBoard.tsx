@@ -9,17 +9,20 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Pill } from "@/components/ui/Pill";
 import { Card, CardTitle, Caption } from "@/components/ui/Card";
-import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
+import { Field, FormError, Select, Textarea } from "@/components/settings/form";
 import { COMMITTEES, type Committee } from "@/lib/team";
 import { formatDate } from "@/lib/format";
 import { dayName, durTxt } from "@/lib/schedule";
 import { taskState } from "@/lib/team";
 import {
-  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE,
+  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, fieldText,
   type PartDef, type PlanItem, type PlanStatus,
 } from "@/lib/plans";
+import { COMMITTEE_LABEL } from "@/lib/team";
+import { PlanItemDialog } from "@/components/plans/PlanItemDialog";
+import { CopyMeetingDialog, CopyPastDialog } from "@/components/plans/CopyDialogs";
 import type { getCommitteePlan } from "@/lib/data/plans";
-import { decidePart, deletePlanItem, savePlanItem, submitParts } from "@/app/(app)/projects/[id]/committees/[committee]/actions";
+import { copyPlanItems, decidePart, deletePlanItem, savePlanItem, submitParts } from "@/app/(app)/projects/[id]/committees/[committee]/actions";
 
 type Data = Awaited<ReturnType<typeof getCommitteePlan>>;
 type Sec = "plan" | "tasks" | "needs" | "designs" | "budget" | "report";
@@ -58,6 +61,12 @@ export function CommitteeBoard({
   const [itemDlg, setItemDlg] = useState<{ part: PartDef; item: PlanItem | null } | null>(null);
   const [submitDlg, setSubmitDlg] = useState(false);
   const [returnDlg, setReturnDlg] = useState<PartDef | null>(null);
+  const [copyDlg, setCopyDlg] = useState<{ part: PartDef; kind: "past" | "meeting" } | null>(null);
+  const [mf, setMf] = useState<string>(""); // تصفية بحسب اللقاء
+  const meetingOpts = data.meetings.map((m, k) => ({ id: m.id, label: `اللقاء ${k + 1} · ${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` }));
+  const sources = { goals: data.goals, committees: active.filter((c) => c !== committee).map((c) => COMMITTEE_LABEL[c]) };
+  const expected = data.attendance.participants + data.attendance.team;
+  const hasMeetingParts = parts.some((p) => p.meeting) && data.meetings.length > 1;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -173,9 +182,36 @@ export function CommitteeBoard({
               </Card>
             )}
 
+            {(committee === "food" || hasMeetingParts) && (
+              <Card>
+                {committee === "food" && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none"><Icon name="users" size={20} /></span>
+                    <span className="flex-1 min-w-[160px] flex flex-col">
+                      <span className="text-[13px] text-muted">الحضور المتوقع لكل لقاء</span>
+                      <span className="font-display font-semibold text-[20px]">{expected}</span>
+                    </span>
+                    <span className="text-[13px] text-muted">{data.attendance.participants} مشاركاً · {data.attendance.team} من الفريق</span>
+                  </div>
+                )}
+                {hasMeetingParts && (
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[13px] text-muted">عرض عناصر اللقاءات</span>
+                    <div className="flex gap-2 overflow-x-auto pb-1 [&>button]:flex-none [&>button]:whitespace-nowrap">
+                      <Pill on={mf === ""} onClick={() => setMf("")}>كل اللقاءات</Pill>
+                      {data.meetings.map((m, k) => (
+                        <Pill key={m.id} on={mf === m.id} onClick={() => setMf(mf === m.id ? "" : m.id)}>اللقاء {k + 1}</Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Card>
+            )}
+
             {parts.map((p) => {
               const st = statusOf(p.key);
-              const items = itemsOf(p.key);
+              const all = itemsOf(p.key);
+              const items = p.meeting && mf ? all.filter((i) => i.meeting_id === mf || !i.meeting_id) : all;
               const editable = canWrite && (st === "draft" || st === "returned");
               const note = noteOf(p.key);
               return (
@@ -193,13 +229,13 @@ export function CommitteeBoard({
                   )}
                   {items.length === 0 ? (
                     <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
-                      لا عناصر بعد.
+                      {all.length && mf ? "لا عناصر في هذا اللقاء." : "لا عناصر بعد."}
                     </div>
                   ) : (
                     <ul className="flex flex-col gap-2">
                       {items.map((it) => {
                         const ml = meetingLabel(it.meeting_id);
-                        const preview = p.fields.map((f) => it.data[f.key] ? `${f.label}: ${it.data[f.key]}` : null).filter(Boolean).slice(0, 3);
+                        const preview = p.fields.map((f) => { const t = fieldText(f, it.data[f.key]); return t ? `${f.label}: ${t}` : null; }).filter(Boolean).slice(0, 3);
                         return (
                           <li key={it.id}>
                             <button type="button" onClick={() => setItemDlg({ part: p, item: it })}
@@ -220,6 +256,18 @@ export function CommitteeBoard({
                       <Button variant="ghost" onClick={() => setItemDlg({ part: p, item: null })}>
                         <Icon name="plus" size={16} />
                         إضافة {p.itemLabel}
+                      </Button>
+                    )}
+                    {editable && p.copyFromPast && (
+                      <Button variant="ghost" onClick={() => setCopyDlg({ part: p, kind: "past" })}>
+                        <Icon name="archive" size={16} />
+                        نسخ من مشروع سابق
+                      </Button>
+                    )}
+                    {editable && p.copyBetweenMeetings && data.meetings.length > 1 && all.some((i) => i.meeting_id) && (
+                      <Button variant="ghost" onClick={() => setCopyDlg({ part: p, kind: "meeting" })}>
+                        <Icon name="copy" size={16} />
+                        نسخ إلى لقاءات أخرى
                       </Button>
                     )}
                     {canDecide && st === "submitted" && (
@@ -321,17 +369,52 @@ export function CommitteeBoard({
       )}
 
       {itemDlg && (
-        <ItemDialog
+        <PlanItemDialog
           key={itemDlg.item?.id ?? `new-${itemDlg.part.key}`}
           part={itemDlg.part}
           item={itemDlg.item}
-          meetings={data.meetings.map((m, k) => ({ id: m.id, label: `اللقاء ${k + 1} · ${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` }))}
+          meetings={meetingOpts}
+          sources={sources}
+          defaults={{
+            meeting: itemDlg.part.meeting ? mf || null : null,
+            data: committee === "food" && itemDlg.part.key === "meals" && expected > 0 ? { count: String(expected) } : undefined,
+          }}
           editable={canWrite && ["draft", "returned"].includes(statusOf(itemDlg.part.key))}
           pending={pending}
           onClose={() => setItemDlg(null)}
           onSave={(title, meeting, d) =>
             run(() => savePlanItem({ project: projectId, committee, part: itemDlg.part.key, item: itemDlg.item?.id ?? null, title, meeting, data: d }), () => setItemDlg(null))}
           onDelete={itemDlg.item ? () => run(() => deletePlanItem(projectId, committee, itemDlg.item!.id), () => setItemDlg(null)) : undefined}
+        />
+      )}
+
+      {copyDlg?.kind === "past" && (
+        <CopyPastDialog
+          projectId={projectId}
+          committee={committee}
+          part={copyDlg.part}
+          meetings={meetingOpts}
+          pending={pending}
+          onClose={() => setCopyDlg(null)}
+          onCopy={(ids, meeting) => run(() => copyPlanItems(projectId, committee, copyDlg.part.key, ids, meeting), () => setCopyDlg(null))}
+        />
+      )}
+
+      {copyDlg?.kind === "meeting" && (
+        <CopyMeetingDialog
+          part={copyDlg.part}
+          items={itemsOf(copyDlg.part.key)}
+          meetings={meetingOpts}
+          initialFrom={mf || null}
+          pending={pending}
+          onClose={() => setCopyDlg(null)}
+          onCopy={(ids, to) => run(async () => {
+            for (const t of to) {
+              const r = await copyPlanItems(projectId, committee, copyDlg.part.key, ids, t);
+              if (!r.ok) return r;
+            }
+            return { ok: true };
+          }, () => setCopyDlg(null))}
         />
       )}
 
@@ -354,104 +437,6 @@ export function CommitteeBoard({
         />
       )}
     </>
-  );
-}
-
-function ItemDialog({
-  part, item, meetings, editable, pending, onClose, onSave, onDelete,
-}: {
-  part: PartDef;
-  item: PlanItem | null;
-  meetings: { id: string; label: string }[];
-  editable: boolean;
-  pending: boolean;
-  onClose: () => void;
-  onSave: (title: string, meeting: string | null, data: Record<string, string>) => void;
-  onDelete?: () => void;
-}) {
-  const [title, setTitle] = useState(item?.title ?? "");
-  const [meeting, setMeeting] = useState(item?.meeting_id ?? "");
-  const [vals, setVals] = useState<Record<string, string>>(item?.data ?? {});
-  const [confirmDel, setConfirmDel] = useState(false);
-  const set = (k: string, v: string) => setVals((x) => ({ ...x, [k]: v }));
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title={item ? (editable ? `تعديل: ${item.title}` : item.title) : `إضافة ${part.itemLabel}`}
-      subtitle={part.label}
-      icon="edit"
-      size="lg"
-      footer={
-        editable ? (
-          <div className={`flex flex-wrap gap-2 w-full ${onDelete ? "justify-between" : "justify-end"}`}>
-            {onDelete && (confirmDel ? (
-              <Button className="bg-danger! hover:bg-danger!" onClick={onDelete} disabled={pending}>
-                <Icon name="trash" size={16} />
-                تأكيد الحذف
-              </Button>
-            ) : (
-              <Button variant="ghost" onClick={() => setConfirmDel(true)}>
-                <Icon name="trash" size={16} />
-                حذف
-              </Button>
-            ))}
-            <span className="flex gap-2">
-              <Button variant="ghost" onClick={onClose}>إلغاء</Button>
-              <Button disabled={title.trim().length < 2 || pending} onClick={() => onSave(title.trim(), meeting || null, vals)}>
-                {item ? "حفظ" : "إضافة"}
-              </Button>
-            </span>
-          </div>
-        ) : (
-          <div className="flex justify-end"><Button variant="ghost" onClick={onClose}>إغلاق</Button></div>
-        )
-      }
-    >
-      <fieldset disabled={!editable} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
-        {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
-        <Field label={part.titleLabel}>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
-        </Field>
-        {part.meeting && (
-          <Field label="اللقاء" hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
-            <Select value={meeting} onChange={(e) => setMeeting(e.target.value)}>
-              <option value="">غير مرتبط بلقاء</option>
-              {meetings.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </Select>
-          </Field>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {part.fields.map((f) => {
-            const wide = f.type === "textarea";
-            const v = vals[f.key] ?? "";
-            return (
-              <div key={f.key} className={wide ? "sm:col-span-2" : ""}>
-                {f.type === "select" ? (
-                  <Field label={f.label} hint={f.hint}>
-                    <div className="flex flex-wrap gap-2">
-                      {f.options.map((o) => (
-                        <Pill key={o} on={v === o} onClick={() => set(f.key, v === o ? "" : o)} disabled={!editable}>{o}</Pill>
-                      ))}
-                    </div>
-                  </Field>
-                ) : f.type === "textarea" ? (
-                  <Field label={f.label} hint={f.hint}>
-                    <Textarea value={v} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} maxLength={4000} />
-                  </Field>
-                ) : (
-                  <Field label={f.label} hint={f.hint}>
-                    <Input type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "decimal" : undefined}
-                      min={f.type === "number" ? 0 : undefined} value={v} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} maxLength={300} />
-                  </Field>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </fieldset>
-    </Modal>
   );
 }
 
