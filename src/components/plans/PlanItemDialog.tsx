@@ -23,14 +23,14 @@ export function PlanItemDialog({
   meetings: { id: string; label: string }[];
   sources: Sources;
   /** قيم ابتدائية لعنصر جديد (اللقاء المختار، والعدد المحسوب…) */
-  defaults?: { meeting?: string | null; data?: PlanData };
+  defaults?: { meeting?: string | null; data?: PlanData; title?: string };
   editable: boolean;
   pending: boolean;
   onClose: () => void;
   onSave: (title: string, meeting: string | null, data: PlanData) => void;
   onDelete?: () => void;
 }) {
-  const [title, setTitle] = useState(item?.title ?? "");
+  const [title, setTitle] = useState(item?.title ?? defaults?.title ?? "");
   const [meeting, setMeeting] = useState(item?.meeting_id ?? defaults?.meeting ?? "");
   const [vals, setVals] = useState<PlanData>(item?.data ?? defaults?.data ?? {});
   const [confirmDel, setConfirmDel] = useState(false);

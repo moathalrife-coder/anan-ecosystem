@@ -2,9 +2,11 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Committee } from "@/lib/team";
 import { splitGoals, type PlanItem, type PlanPart } from "@/lib/plans";
+import { LIB_OF, type LibEntry } from "@/lib/libraries";
 
 export type CommitteeSegment = { id: string; meeting_id: string | null; title: string; duration_min: number; note: string | null };
 export type CommitteeTask = { id: string; title: string; status: string; due_on: string | null; assignee: { full_name: string } | null };
+export type SiteCheck = { item_id: string; check_title: string; ok: boolean; note: string | null; fixer: string | null; checked_at: string };
 export type CommitteeMember = { user_id: string; is_head: boolean; profile: { full_name: string } | null };
 
 export async function getCommitteePlan(projectId: string, committee: Committee) {
@@ -23,6 +25,21 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
       .eq("project_id", projectId).eq("committee", committee),
     supabase.rpc("plan_context", { p_project: projectId }),
   ]);
+  const lib = LIB_OF[committee];
+  const [entries, checks, templates] = await Promise.all([
+    lib
+      ? supabase.from("library_entries")
+          .select("id, kind, title, data, created_by, project_id, ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
+          .eq("kind", lib).eq("active", true).order("title")
+      : Promise.resolve({ data: [] }),
+    committee === "logistics"
+      ? supabase.from("site_checks").select("item_id, check_title, ok, note, fixer, checked_at").eq("project_id", projectId)
+      : Promise.resolve({ data: [] }),
+    committee === "logistics" || committee === "media"
+      ? supabase.from("template_items").select("id, group_label, title, sort")
+          .eq("kind", committee === "logistics" ? "site_check" : "media_recommendation").eq("active", true).order("sort")
+      : Promise.resolve({ data: [] }),
+  ]);
   const c = (ctx.data ?? {}) as { goals?: string; team?: number; participants?: number };
   return {
     parts: (parts.data ?? []) as PlanPart[],
@@ -34,6 +51,9 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
     goals: splitGoals(c.goals),
     /** الحضور المتوقع: المشاركون المستهدفون والفريق */
     attendance: { participants: c.participants ?? 0, team: c.team ?? 0 },
+    library: (entries.data ?? []) as unknown as LibEntry[],
+    siteChecks: (checks.data ?? []) as SiteCheck[],
+    templates: (templates.data ?? []) as { id: string; group_label: string | null; title: string; sort: number }[],
   };
 }
 

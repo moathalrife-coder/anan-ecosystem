@@ -21,8 +21,14 @@ import {
 import { COMMITTEE_LABEL } from "@/lib/team";
 import { PlanItemDialog } from "@/components/plans/PlanItemDialog";
 import { CopyMeetingDialog, CopyPastDialog } from "@/components/plans/CopyDialogs";
+import { LibraryCard } from "@/components/plans/LibraryCard";
+import { MediaRecsDialog, SiteCheckDialog, siteCheckSummary } from "@/components/plans/SiteTools";
+import { LIBS, LIB_OF, type LibEntry } from "@/lib/libraries";
 import type { getCommitteePlan } from "@/lib/data/plans";
-import { copyPlanItems, decidePart, deletePlanItem, savePlanItem, submitParts } from "@/app/(app)/projects/[id]/committees/[committee]/actions";
+import {
+  addMediaRecs, addSiteTemplate, archiveLibraryEntry, copyPlanItems, decidePart, deletePlanItem, generateMediaTasks,
+  rateLibraryEntry, removeSiteTemplate, saveLibraryEntry, savePlanItem, saveSiteChecks, submitParts,
+} from "@/app/(app)/projects/[id]/committees/[committee]/actions";
 
 type Data = Awaited<ReturnType<typeof getCommitteePlan>>;
 type Sec = "plan" | "tasks" | "needs" | "designs" | "budget" | "report";
@@ -44,7 +50,7 @@ const LATER: Record<Exclude<Sec, "plan" | "tasks">, string> = {
 };
 
 export function CommitteeBoard({
-  projectId, committee, active, data, canWrite, canSubmit, canDecide,
+  projectId, committee, active, data, canWrite, canSubmit, canDecide, userId, canEditTemplates,
 }: {
   projectId: string;
   committee: Committee;
@@ -53,6 +59,8 @@ export function CommitteeBoard({
   canWrite: boolean;
   canSubmit: boolean;
   canDecide: boolean;
+  userId: string;
+  canEditTemplates: boolean;
 }) {
   const router = useRouter();
   const def = COMMITTEES.find((c) => c.key === committee)!;
@@ -63,6 +71,11 @@ export function CommitteeBoard({
   const [returnDlg, setReturnDlg] = useState<PartDef | null>(null);
   const [copyDlg, setCopyDlg] = useState<{ part: PartDef; kind: "past" | "meeting" } | null>(null);
   const [mf, setMf] = useState<string>(""); // تصفية بحسب اللقاء
+  const [siteDlg, setSiteDlg] = useState<PlanItem | null>(null);
+  const [recsDlg, setRecsDlg] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [prefill, setPrefill] = useState<{ part: PartDef; title: string; data: PlanItem["data"] } | null>(null);
+  const lib = LIB_OF[committee];
   const meetingOpts = data.meetings.map((m, k) => ({ id: m.id, label: `اللقاء ${k + 1} · ${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` }));
   const sources = { goals: data.goals, committees: active.filter((c) => c !== committee).map((c) => COMMITTEE_LABEL[c]) };
   const expected = data.attendance.participants + data.attendance.team;
@@ -148,6 +161,13 @@ export function CommitteeBoard({
       )}
 
       <FormError error={error} />
+      {notice && (
+        <div role="status" className="rounded-[12px] bg-success-bg text-[#0d7a63] p-3 text-[14px] flex items-center gap-2">
+          <Icon name="success" size={18} />
+          <span className="flex-1">{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="إغلاق" className="w-10 h-10 inline-flex items-center justify-center cursor-pointer"><Icon name="close" size={16} /></button>
+        </div>
+      )}
 
       <div role="tablist" aria-label="أقسام اللجنة" className="flex gap-1 bg-blue-tint rounded-[12px] p-1 overflow-x-auto">
         {SECS.map((s) => (
@@ -246,6 +266,19 @@ export function CommitteeBoard({
                               </span>
                               {preview.length > 0 && <span className="text-[13px] text-muted line-clamp-2 whitespace-pre-line">{preview.join(" · ")}</span>}
                             </button>
+                            {committee === "logistics" && p.key === "sites" && (() => {
+                              const sm = siteCheckSummary(it.data.type as string | undefined, data.templates, data.siteChecks.filter((c) => c.item_id === it.id));
+                              return (
+                                <div className="flex flex-wrap items-center gap-2 px-1 pt-1.5 text-[13px]">
+                                  <Badge tone={sm.done === 0 ? "neutral" : sm.issues ? "danger" : sm.done >= sm.total ? "success" : "warning"}>
+                                    {sm.done === 0 ? "لم يُفحص" : sm.issues ? `${sm.issues} يحتاج معالجة` : sm.done >= sm.total ? "سليم" : `فُحص ${sm.done} من ${sm.total}`}
+                                  </Badge>
+                                  <button type="button" onClick={() => setSiteDlg(it)} className="min-h-10 px-2 font-semibold text-blue cursor-pointer">
+                                    فحص الموقع
+                                  </button>
+                                </div>
+                              );
+                            })()}
                           </li>
                         );
                       })}
@@ -262,6 +295,22 @@ export function CommitteeBoard({
                       <Button variant="ghost" onClick={() => setCopyDlg({ part: p, kind: "past" })}>
                         <Icon name="archive" size={16} />
                         نسخ من مشروع سابق
+                      </Button>
+                    )}
+                    {editable && committee === "media" && p.key === "recommendations" && data.templates.length > 0 && (
+                      <Button variant="ghost" onClick={() => setRecsDlg(true)}>
+                        <Icon name="book" size={16} />
+                        من مكتبة التوصيات
+                      </Button>
+                    )}
+                    {committee === "media" && p.key === "coverage" && st === "approved" && canSubmit && (
+                      <Button disabled={pending} onClick={() => run(async () => {
+                        const r = await generateMediaTasks(projectId);
+                        if (r.ok) setNotice(r.count ? `أُنشئت ${r.count} مهمة رفع مواد لمسؤول الإعلامية.` : "كل المتطلبات محوّلة لمهام مسبقاً.");
+                        return r;
+                      })}>
+                        <Icon name="task" size={16} />
+                        تحويل المتطلبات لمهام
                       </Button>
                     )}
                     {editable && p.copyBetweenMeetings && data.meetings.length > 1 && all.some((i) => i.meeting_id) && (
@@ -292,6 +341,25 @@ export function CommitteeBoard({
                 </Card>
               );
             })}
+
+            {lib && (
+              <LibraryCard
+                kind={lib}
+                entries={data.library}
+                projectId={projectId}
+                userId={userId}
+                canWrite={canWrite || canEditTemplates}
+                canUse={canWrite && LIBS[lib].target.committee === committee && ["draft", "returned"].includes(statusOf(LIBS[lib].target.part))}
+                pending={pending}
+                onSave={(entry, title, d, after) => run(() => saveLibraryEntry(projectId, committee, lib, entry, title, d), after)}
+                onArchive={(entry, after) => run(() => archiveLibraryEntry(projectId, committee, entry), after)}
+                onRate={(entry, r, n, after) => run(() => rateLibraryEntry(projectId, committee, entry, r, n), after)}
+                onUse={(e: LibEntry) => {
+                  const part = parts.find((x) => x.key === LIBS[lib].target.part)!;
+                  setPrefill({ part, title: e.title, data: e.data });
+                }}
+              />
+            )}
           </div>
 
           <aside className="w-full tabs:w-[320px] flex-none flex flex-col gap-4">
@@ -415,6 +483,48 @@ export function CommitteeBoard({
             }
             return { ok: true };
           }, () => setCopyDlg(null))}
+        />
+      )}
+
+      {prefill && (
+        <PlanItemDialog
+          key={`prefill-${prefill.title}`}
+          part={prefill.part}
+          item={null}
+          meetings={meetingOpts}
+          sources={sources}
+          defaults={{ meeting: prefill.part.meeting ? mf || null : null, data: prefill.data, title: prefill.title }}
+          editable
+          pending={pending}
+          onClose={() => setPrefill(null)}
+          onSave={(title, meeting, d) =>
+            run(() => savePlanItem({ project: projectId, committee, part: prefill.part.key, item: null, title, meeting, data: d }), () => setPrefill(null))}
+        />
+      )}
+
+      {siteDlg && (
+        <SiteCheckDialog
+          title={siteDlg.title}
+          type={siteDlg.data.type as string | undefined}
+          templates={data.templates}
+          checks={data.siteChecks.filter((c) => c.item_id === siteDlg.id)}
+          canCheck={canWrite}
+          canEditTemplate={canEditTemplates || data.members.some((m) => m.is_head && m.user_id === userId)}
+          pending={pending}
+          onClose={() => setSiteDlg(null)}
+          onSave={(rows) => run(() => saveSiteChecks(projectId, siteDlg.id, rows), () => setSiteDlg(null))}
+          onAddTpl={(t) => run(() => addSiteTemplate(projectId, siteDlg.data.type as string, t))}
+          onRemoveTpl={(id) => run(() => removeSiteTemplate(projectId, id))}
+        />
+      )}
+
+      {recsDlg && (
+        <MediaRecsDialog
+          templates={data.templates}
+          existing={itemsOf("recommendations").map((i) => i.title)}
+          pending={pending}
+          onClose={() => setRecsDlg(false)}
+          onAdd={(recs) => run(() => addMediaRecs(projectId, recs), () => setRecsDlg(false))}
         />
       )}
 

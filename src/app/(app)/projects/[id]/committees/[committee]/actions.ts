@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_PARTS, cleanPlanData, splitGoals } from "@/lib/plans";
 import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
+import { LIBS, libAsPart } from "@/lib/libraries";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -116,4 +117,102 @@ export async function pastPlanItems(project: string, c: string, part: string): P
     map.set(r.project_id, e);
   }
   return [...map.values()];
+}
+
+// ---------------------------------------------------------------------
+// المكتبات المشتركة
+// ---------------------------------------------------------------------
+const libKind = z.enum(["restaurant", "consultant", "activity"]);
+
+export async function saveLibraryEntry(project: string, c: string, kind: string, entry: string | null, title: string, raw: Record<string, unknown>): Promise<Result> {
+  const k = libKind.safeParse(kind);
+  if (!k.success) return { ok: false, error: "مكتبة غير معروفة" };
+  if (title.trim().length < 2) return { ok: false, error: "اكتب الاسم" };
+  const clean = cleanPlanData(libAsPart(LIBS[k.data]), raw, { goals: [], committees: [] });
+  if (!clean.ok) return clean;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_library_entry", {
+    p_project: project, p_kind: k.data, p_entry: entry, p_title: title.trim().slice(0, 200), p_data: clean.data,
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر الحفظ في المكتبة") };
+  return done(project, c);
+}
+
+export async function archiveLibraryEntry(project: string, c: string, entry: string): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("archive_library_entry", { p_entry: entry });
+  if (error) return { ok: false, error: dbError(error, "تعذّر الحذف من المكتبة") };
+  return done(project, c);
+}
+
+export async function rateLibraryEntry(project: string, c: string, entry: string, rating: string, note: string): Promise<Result> {
+  if (!["أ", "ب", "ج", "د"].includes(rating)) return { ok: false, error: "اختر التقييم" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rate_library_entry", {
+    p_project: project, p_entry: entry, p_rating: rating, p_note: note.trim().slice(0, 1000) || null,
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حفظ التقييم") };
+  return done(project, c);
+}
+
+// ---------------------------------------------------------------------
+// فحص المواقع
+// ---------------------------------------------------------------------
+const checkSchema = z.array(z.object({
+  title: z.string().trim().min(2).max(200),
+  ok: z.boolean().nullable(),
+  note: z.string().max(1000).optional(),
+  fixer: z.enum(["صاحب الموقع", "قائد المشروع", "مسؤول اللوجستية"]).nullable().optional(),
+})).max(60);
+
+export async function saveSiteChecks(project: string, item: string, checks: z.input<typeof checkSchema>): Promise<Result> {
+  const d = checkSchema.safeParse(checks);
+  if (!d.success) return { ok: false, error: "بيانات الفحص غير صالحة" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_site_checks", {
+    p_item: item,
+    p_checks: d.data.filter((x) => x.ok !== null).map((x) => ({ title: x.title, ok: x.ok, note: x.ok ? null : x.note?.trim() || null, fixer: x.ok ? null : x.fixer ?? null })),
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حفظ الفحص") };
+  return done(project, "logistics");
+}
+
+export async function addSiteTemplate(project: string, type: string, title: string): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_site_check_template", { p_project: project, p_type: type.trim(), p_title: title.trim().slice(0, 200) });
+  if (error) return { ok: false, error: dbError(error, "تعذّر تعديل القالب") };
+  return done(project, "logistics");
+}
+
+export async function removeSiteTemplate(project: string, id: string): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_site_check_template", { p_project: project, p_id: id });
+  if (error) return { ok: false, error: dbError(error, "تعذّر تعديل القالب") };
+  return done(project, "logistics");
+}
+
+// ---------------------------------------------------------------------
+// الإعلامية
+// ---------------------------------------------------------------------
+export async function generateMediaTasks(project: string): Promise<Result & { count?: number }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("generate_media_tasks", { p_project: project });
+  if (error) return { ok: false, error: dbError(error, "تعذّر إنشاء المهام") };
+  revalidatePath(`/projects/${project}/tasks`);
+  return { ...done(project, "media"), count: data as number };
+}
+
+/** إضافة توصيات من مكتبة الإعدادات إلى خطة الإعلامية */
+export async function addMediaRecs(project: string, recs: { title: string; kind: string | null }[]): Promise<Result> {
+  if (recs.length === 0 || recs.length > 30) return { ok: false, error: "اختر توصية واحدة على الأقل" };
+  const supabase = await createClient();
+  const kinds = ["صور", "مونتاج", "تصميم", "تصوير سناب", "إعلان"];
+  for (const r of recs) {
+    const { error } = await supabase.rpc("save_plan_item", {
+      p_project: project, p_committee: "media", p_part: "recommendations", p_item: null,
+      p_title: r.title.slice(0, 200), p_meeting: null, p_data: r.kind && kinds.includes(r.kind) ? { kind: r.kind } : {},
+    });
+    if (error) return { ok: false, error: dbError(error, "تعذّر إضافة التوصيات") };
+  }
+  return done(project, "media");
 }

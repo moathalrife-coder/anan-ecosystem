@@ -29,6 +29,8 @@ export default async function CommitteePage({ params }: PageProps<"/projects/[id
       canWrite={editor || !!me}
       canSubmit={editor || !!me?.is_head}
       canDecide={editor}
+      userId={user.id}
+      canEditTemplates={user.roles.includes("project_manager") || user.grants.includes("edit_templates")}
     />
   );
 }

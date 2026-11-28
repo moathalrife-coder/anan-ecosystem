@@ -236,7 +236,7 @@ export const PLAN_PARTS: Record<Committee, PartDef[]> = {
       ] },
   ],
   logistics: [
-    { key: "sites", label: "المواقع والزيارات", desc: "مواقع اللقاءات والفعاليات والسكن والزيارات، ونتيجة فحص كل موقع.",
+    { key: "sites", label: "المواقع والزيارات", desc: "مواقع اللقاءات والفعاليات والسكن والزيارات. لكل نوع موقع قائمة فحص خاصة، والنتيجة تظهر لقائد المشروع.",
       itemLabel: "موقع", titleLabel: "اسم الموقع", meeting: true,
       fields: [
         { key: "type", label: "النوع", type: "select", options: ["مدرسة", "استراحة", "فندق", "قاعة", "موقع زيارة"] },
@@ -247,9 +247,7 @@ export const PLAN_PARTS: Record<Committee, PartDef[]> = {
         { key: "contract", label: "التعاقد", type: "select", options: ["إيجار", "استضافة"] },
         { key: "duration", label: "المدة", type: "select", options: ["لقاء واحد", "طوال المشروع", "أيام محددة"] },
         { key: "letter", label: "خطاب الموافقة", type: "select", options: ["مطلوب", "تم استلامه"], when: { key: "contract", is: "استضافة" } },
-        { key: "visit", label: "موعد زيارة الفحص", type: "date" },
-        { key: "result", label: "نتيجة الفحص", type: "select", options: ["لم يُفحص", "سليم", "يحتاج معالجة"] },
-        { key: "issues", label: "ملاحظات الفحص", type: "textarea", when: { key: "result", is: "يحتاج معالجة" } },
+        { key: "visit", label: "موعد زيارة الفحص", type: "date", hint: "الفحص نفسه من زر «فحص الموقع» بقائمة نوعه." },
       ] },
     { key: "transport", label: "النقل والتنقلات", desc: "الرحلات، والحافلات المستأجرة، وسيارات المشرفين، ونقل الضيوف.",
       itemLabel: "رحلة", titleLabel: "الرحلة", titlePlaceholder: "مثال: من المقر إلى موقع الزيارة", meeting: true,
