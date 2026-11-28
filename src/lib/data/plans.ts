@@ -40,7 +40,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
           .eq("kind", committee === "logistics" ? "site_check" : "media_recommendation").eq("active", true).order("sort")
       : Promise.resolve({ data: [] }),
   ]);
-  const c = (ctx.data ?? {}) as { goals?: string; team?: number; participants?: number };
+  const c = (ctx.data ?? {}) as { goals?: string; team?: number; participants?: number; prizes_budget?: number };
   return {
     parts: (parts.data ?? []) as PlanPart[],
     items: (items.data ?? []) as PlanItem[],
@@ -51,6 +51,8 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
     goals: splitGoals(c.goals),
     /** الحضور المتوقع: المشاركون المستهدفون والفريق */
     attendance: { participants: c.participants ?? 0, team: c.team ?? 0 },
+    /** مبلغ بند «الجوائز» في الميزانية المعتمدة */
+    prizesBudget: Number(c.prizes_budget ?? 0),
     library: (entries.data ?? []) as unknown as LibEntry[],
     siteChecks: (checks.data ?? []) as SiteCheck[],
     templates: (templates.data ?? []) as { id: string; group_label: string | null; title: string; sort: number }[],

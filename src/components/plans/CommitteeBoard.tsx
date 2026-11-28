@@ -11,7 +11,7 @@ import { Pill } from "@/components/ui/Pill";
 import { Card, CardTitle, Caption } from "@/components/ui/Card";
 import { Field, FormError, Select, Textarea } from "@/components/settings/form";
 import { COMMITTEES, type Committee } from "@/lib/team";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatSAR } from "@/lib/format";
 import { dayName, durTxt } from "@/lib/schedule";
 import { taskState } from "@/lib/team";
 import {
@@ -266,6 +266,17 @@ export function CommitteeBoard({
                               </span>
                               {preview.length > 0 && <span className="text-[13px] text-muted line-clamp-2 whitespace-pre-line">{preview.join(" · ")}</span>}
                             </button>
+                            {committee === "sports" && p.key === "tournaments" && (() => {
+                              const nT = Array.isArray(it.data.team_names) ? (it.data.team_names as string[]).filter((x) => typeof x === "string" && x.trim()).length : 0;
+                              return (
+                                <div className="flex flex-wrap items-center gap-2 px-1 pt-1.5 text-[13px]">
+                                  <Badge tone="neutral">{nT ? `${nT} ${nT <= 10 ? "فرق" : "فريقاً"}` : "بدون فرق"}</Badge>
+                                  <Link href={`/projects/${projectId}/committees/sports/tournament/${it.id}`} className="min-h-10 px-2 inline-flex items-center font-semibold">
+                                    فتح البطولة
+                                  </Link>
+                                </div>
+                              );
+                            })()}
                             {committee === "logistics" && p.key === "sites" && (() => {
                               const sm = siteCheckSummary(it.data.type as string | undefined, data.templates, data.siteChecks.filter((c) => c.item_id === it.id));
                               return (
@@ -284,6 +295,22 @@ export function CommitteeBoard({
                       })}
                     </ul>
                   )}
+                  {committee === "motivation" && p.key === "prizes" && all.length > 0 && (() => {
+                    const cost = all.reduce((a, i) => a + (Number(i.data.cost) || 0), 0);
+                    const qty = all.reduce((a, i) => a + (Number(i.data.qty) || 0), 0);
+                    const over = data.prizesBudget > 0 && cost > data.prizesBudget;
+                    return (
+                      <div className={`rounded-[12px] p-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[14px] ${over ? "bg-danger-bg" : "bg-page"}`}>
+                        <span className="flex flex-col"><span className="text-[13px] text-muted">عدد الجوائز</span><b className="text-[17px]">{qty}</b></span>
+                        <span className="flex flex-col"><span className="text-[13px] text-muted">التكلفة التقديرية</span><b className="text-[17px]">{formatSAR(cost)}</b></span>
+                        <span className="flex flex-col">
+                          <span className="text-[13px] text-muted">بند «الجوائز» المعتمد</span>
+                          <b className="text-[17px]">{data.prizesBudget ? formatSAR(data.prizesBudget) : "غير محدد"}</b>
+                        </span>
+                        {over && <span className="sm:col-span-3 text-danger font-semibold">التكلفة تتجاوز بند الجوائز بـ{formatSAR(cost - data.prizesBudget)}.</span>}
+                      </div>
+                    );
+                  })()}
                   <div className="flex flex-wrap gap-2">
                     {editable && (
                       <Button variant="ghost" onClick={() => setItemDlg({ part: p, item: null })}>

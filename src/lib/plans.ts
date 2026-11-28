@@ -1,10 +1,11 @@
 import type { Committee } from "@/lib/team";
+import { TOUR_FORMATS } from "@/lib/tournaments";
 
 /**
  * حقول عناصر الخطة حسب اللجنة والجزء. المفاتيح تطابق private.plan_parts في القاعدة.
  * القيم تُحفظ في data (jsonb): نص، أو قائمة نصوص (multi/list)، أو صفوف (rows).
  */
-type Base = { key: string; label: string; hint?: string; when?: { key: string; is: string } };
+type Base = { key: string; label: string; hint?: string; when?: { key: string; is: string | string[] } };
 export type SubField =
   | { key: string; label: string; type: "text" | "number"; placeholder?: string }
   | { key: string; label: string; type: "select"; options: string[] };
@@ -193,14 +194,16 @@ export const PLAN_PARTS: Record<Committee, PartDef[]> = {
         { key: "meetings", label: "اللقاءات", type: "text", placeholder: "مثال: كل لقاء" },
         { key: "tools", label: "الأدوات", type: "text" },
       ] },
-    { key: "tournaments", label: "البطولات", desc: "البطولات ونظامها. الجداول والنتائج تُسجَّل أثناء التنفيذ.",
-      itemLabel: "بطولة", titleLabel: "اسم البطولة",
+    { key: "tournaments", label: "البطولات", desc: "البطولات وفرقها ونظامها. افتح البطولة لتوليد جدول المباريات وتسجيل النتائج وجدول الترتيب.",
+      itemLabel: "بطولة", titleLabel: "اسم البطولة", titlePlaceholder: "مثال: دوري كرة القدم",
       fields: [
-        { key: "game", label: "اللعبة", type: "text" },
-        { key: "format", label: "النظام", type: "select", options: ["دوري", "خروج المغلوب", "مجموعات ثم خروج المغلوب"] },
-        { key: "teams", label: "عدد الفرق", type: "number" },
+        { key: "game", label: "اللعبة", type: "text", placeholder: "مثال: كرة القدم" },
+        { key: "format", label: "النظام", type: "select", options: TOUR_FORMATS },
+        { key: "team_names", label: "الفرق", type: "list", addLabel: "فريق", placeholder: "مثال: المجموعة 1", max: 32 },
+        { key: "span", label: "المدة", type: "select", options: ["لقاء واحد", "أكثر من لقاء", "أكثر من يوم"] },
         { key: "meetings", label: "اللقاءات", type: "text", placeholder: "مثال: من اللقاء 2 إلى 6" },
-        { key: "points", label: "النقاط", type: "text", placeholder: "الفوز 3، التعادل 1" },
+        { key: "win_pts", label: "نقاط الفوز", type: "number", placeholder: "3", when: { key: "format", is: ["دوري", "مجموعات ثم خروج المغلوب"] } },
+        { key: "draw_pts", label: "نقاط التعادل", type: "number", placeholder: "1", when: { key: "format", is: ["دوري", "مجموعات ثم خروج المغلوب"] } },
       ] },
   ],
   food: [
@@ -385,7 +388,11 @@ export type PlanPart = {
 };
 
 /** هل يظهر الحقل حسب قيمة حقل آخر */
-export const fieldShown = (f: FieldDef, data: PlanData) => !f.when || data[f.when.key] === f.when.is;
+export const fieldShown = (f: FieldDef, data: PlanData) => {
+  if (!f.when) return true;
+  const v = data[f.when.key];
+  return typeof v === "string" && (Array.isArray(f.when.is) ? f.when.is.includes(v) : v === f.when.is);
+};
 
 /** نص مختصر لقيمة حقل (للمعاينة والطباعة) */
 export function fieldText(f: FieldDef, v: PlanValue | undefined): string {
