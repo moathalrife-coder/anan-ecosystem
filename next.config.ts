@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 // لذلك لا نفعّل cacheComponents في هذه المرحلة.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // رفع المرفقات (إثبات المتطلبات ومرفقات المقترح) حتى 10 ميغابايت
+  experimental: {
+    serverActions: { bodySizeLimit: "11mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

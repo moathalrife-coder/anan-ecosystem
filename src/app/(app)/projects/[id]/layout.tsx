@@ -24,8 +24,10 @@ export default async function ProjectLayout({ children, params }: LayoutProps<"/
           title={project.name}
           meta={
             <>
+              {project.type && <span>{project.type.name}</span>}
               {project.season && <span>الموسم {project.season}</span>}
               <span>قائد المشروع: {project.leader?.full_name ?? "لم يُحدد"}</span>
+              {project.stage_leader && <span>قائد المرحلة: {project.stage_leader.full_name}</span>}
             </>
           }
         />

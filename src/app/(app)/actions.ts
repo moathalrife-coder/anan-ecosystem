@@ -38,3 +38,10 @@ export async function endImpersonation() {
   revalidatePath("/", "layout");
   redirect("/");
 }
+
+/** تعليم كل الإشعارات مقروءة */
+export async function markAllNotificationsRead() {
+  const supabase = await createClient();
+  await supabase.rpc("mark_notifications_read", { p_ids: null });
+  revalidatePath("/", "layout");
+}
