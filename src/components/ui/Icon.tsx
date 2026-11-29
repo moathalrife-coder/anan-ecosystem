@@ -26,6 +26,9 @@ const MAP: Record<IconName, PhosphorIcon> = {
   heart: HandHeart, board: Kanban,
 };
 
+// رموز بسيطة: طبقة الظل في «duotone» ترسم لها مربعاً أو مثلثاً خلفها، فتُرسم بخط عادي
+const PLAIN = new Set<IconName>(["plus", "check", "close", "menu", "text", "chevron-down", "back", "forward", "up", "down"]);
+
 export function Icon({
   name,
   size = 20,
@@ -42,7 +45,7 @@ export function Icon({
   return (
     <C
       size={size}
-      weight="duotone"
+      weight={PLAIN.has(name) ? "regular" : "duotone"}
       className={className}
       aria-hidden={label ? undefined : true}
       aria-label={label}
