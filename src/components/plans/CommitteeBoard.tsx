@@ -25,6 +25,9 @@ import { LibraryCard } from "@/components/plans/LibraryCard";
 import { MediaRecsDialog, SiteCheckDialog, siteCheckSummary } from "@/components/plans/SiteTools";
 import { LIBS, LIB_OF, type LibEntry } from "@/lib/libraries";
 import type { getCommitteePlan } from "@/lib/data/plans";
+import { NeedsBoard } from "@/components/needs/NeedsBoard";
+import { DesignsBoard } from "@/components/needs/DesignsBoard";
+import type { Design, Need, StockItem } from "@/lib/needs";
 import {
   addMediaRecs, addSiteTemplate, archiveLibraryEntry, copyPlanItems, decidePart, deletePlanItem, generateMediaTasks,
   rateLibraryEntry, removeSiteTemplate, saveLibraryEntry, savePlanItem, saveSiteChecks, submitParts,
@@ -42,15 +45,13 @@ const SECS: { key: Sec; label: string; icon: "flag" | "checklist" | "package" | 
   { key: "report", label: "التقرير", icon: "pdf" },
 ];
 
-const LATER: Record<Exclude<Sec, "plan" | "tasks">, string> = {
-  needs: "طلبات الاحتياج (المستودع أولاً ثم الشراء ثم الاستعارة) تأتي في التسليم التالي من مرحلة التخطيط، وتظهر هنا وعند اللجنة اللوجستية.",
-  designs: "طلبات التصميم إلى ماي اي مع تتبع حالتها تأتي في التسليم التالي من مرحلة التخطيط.",
+const LATER: Record<"budget" | "report", string> = {
   budget: "ميزانية اللجنة والفواتير تأتي مع المرحلة المالية.",
   report: "تقرير اللجنة يُبنى تلقائياً بعد كل لقاء من الخطة وما نُفّذ فعلاً، ويأتي مع مرحلة الإغلاق.",
 };
 
 export function CommitteeBoard({
-  projectId, committee, active, data, canWrite, canSubmit, canDecide, userId, canEditTemplates,
+  projectId, committee, active, data, canWrite, canSubmit, canDecide, userId, canEditTemplates, needs, stock, designs, initialSec, openDesign,
 }: {
   projectId: string;
   committee: Committee;
@@ -61,11 +62,16 @@ export function CommitteeBoard({
   canDecide: boolean;
   userId: string;
   canEditTemplates: boolean;
+  needs: Need[];
+  stock: StockItem[];
+  designs: Design[];
+  initialSec?: Sec;
+  openDesign?: string;
 }) {
   const router = useRouter();
   const def = COMMITTEES.find((c) => c.key === committee)!;
   const parts = PLAN_PARTS[committee];
-  const [sec, setSec] = useState<Sec>("plan");
+  const [sec, setSec] = useState<Sec>(initialSec ?? "plan");
   const [itemDlg, setItemDlg] = useState<{ part: PartDef; item: PlanItem | null } | null>(null);
   const [submitDlg, setSubmitDlg] = useState(false);
   const [returnDlg, setReturnDlg] = useState<PartDef | null>(null);
@@ -176,7 +182,12 @@ export function CommitteeBoard({
               sec === s.key ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
             <Icon name={s.icon} size={18} />
             {s.label}
-            {s.key === "tasks" && data.tasks.length > 0 && <span className="text-[12px] bg-surface rounded-full px-1.5">{data.tasks.length}</span>}
+            {(() => {
+              const n = s.key === "tasks" ? data.tasks.length
+                : s.key === "needs" ? needs.filter((x) => x.status === "new" || x.status === "to_buy").length
+                  : s.key === "designs" ? designs.filter((x) => !x.cancelled && x.status === 2).length : 0;
+              return n > 0 ? <span className="text-[12px] bg-surface rounded-full px-1.5">{n}</span> : null;
+            })()}
           </button>
         ))}
       </div>
@@ -450,6 +461,29 @@ export function CommitteeBoard({
             </ul>
           )}
         </Card>
+      ) : sec === "needs" ? (
+        <NeedsBoard
+          mode={committee === "logistics" ? "project" : "committee"}
+          needs={needs}
+          stock={stock}
+          meetings={meetingOpts}
+          projectId={projectId}
+          committee={committee}
+          requestCommittees={canWrite ? [committee] : []}
+          canCancel={canWrite ? [committee] : []}
+          processable={committee === "logistics" && canWrite ? [projectId] : []}
+        />
+      ) : sec === "designs" ? (
+        <DesignsBoard
+          designs={designs}
+          meetings={meetingOpts}
+          projectId={projectId}
+          committee={committee}
+          canRequest={canWrite}
+          canApprove={canWrite ? [committee] : []}
+          isVendor={false}
+          openId={openDesign}
+        />
       ) : (
         <Card>
           <CardTitle>

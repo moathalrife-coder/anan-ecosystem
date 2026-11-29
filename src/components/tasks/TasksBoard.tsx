@@ -63,6 +63,7 @@ const ACTION_HREF: Record<string, (p: string, c: string | null) => string> = {
   "team.approve": (p) => `/projects/${p}/team`,
   "schedule.send": (p) => `/projects/${p}/schedule`,
   "committee.plan": (p, c) => (c && c !== "lead" ? `/projects/${p}/committees/${c}` : `/projects/${p}/team`),
+  "design.request": (p, c) => (c && c !== "lead" ? `/projects/${p}/committees/${c}?sec=designs` : `/projects/${p}/needs`),
 };
 
 const STATUS_COLS: { key: TaskStatus; label: string }[] = [
