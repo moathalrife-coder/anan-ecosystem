@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Card, Caption } from "@/components/ui/Card";
+import { Caption } from "@/components/ui/Card";
+import { Surface } from "@/components/ui/Section";
 import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
 import { formatDate, formatDateTime } from "@/lib/format";
 import {
@@ -116,26 +118,70 @@ export function TasksBoard(p: Props) {
   const anyFilter = q || mine !== !!p.defaultMine || fu || fc || fp;
   const current = p.tasks.find((t) => t.id === open) ?? null;
 
-  return (
-    <>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {stats.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            aria-pressed={fu === s.key}
-            onClick={() => setFu(fu === s.key ? null : s.key)}
-            className={`rounded-[14px] px-3.5 py-3 text-start flex flex-col cursor-pointer ${s.bg} ${fu === s.key ? "ring-2 ring-navy" : ""}`}
-          >
-            <span className="font-display text-[26px] font-bold leading-8">{s.v}</span>
-            <span className="text-[13.5px] font-semibold">{s.label}</span>
-          </button>
-        ))}
-      </div>
+  // «ابدأ بهذا»: أقرب مهامي المفتوحة موعداً (المتأخرة والمعادة أولاً)
+  const next =
+    !anyFilter && view === "list"
+      ? p.tasks
+          .filter((t) => t.assignee_id === p.me && (t.status === "open" || t.status === "returned"))
+          .sort((x, y) => (x.status === "returned" ? -1 : 0) - (y.status === "returned" ? -1 : 0) || (x.due_on ?? "9999").localeCompare(y.due_on ?? "9999"))[0]
+      : undefined;
+  const nextUrgent = next && (next.status === "returned" || urg(next) === "late" || urg(next) === "today");
 
-      <Card className="gap-3!">
+  return (
+    <div className="flex flex-col gap-6">
+      {/* ١. وين وصلنا: الأرقام، وكل رقم يفلتر القائمة */}
+      <Surface className="py-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3" role="group" aria-label="تصفية سريعة">
+          {stats.map((s) => {
+            const hot = s.v > 0 && (s.key === "late" || s.key === "review");
+            const on = fu === s.key;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setFu(on ? null : s.key)}
+                className={`text-start flex flex-col-reverse gap-0.5 px-3 py-1.5 rounded-[12px] cursor-pointer transition-colors sm:border-s sm:first:border-s-0 border-line ${
+                  on ? "bg-blue-tint" : "hover:bg-soft"
+                }`}
+              >
+                <span className={`text-[13px] ${on ? "text-blue font-semibold" : "text-muted"}`}>{s.label}</span>
+                <span className={`font-display text-[32px] leading-[44px] font-bold ${hot ? "text-orange" : ""}`}>{s.v}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Surface>
+
+      {/* ٢. وش المطلوب مني: أقرب مهمة كبيرة */}
+      {next && (
+        <button
+          type="button"
+          onClick={() => setOpen(next.id)}
+          className={`motion-rise group motion-lift text-start cursor-pointer bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 ${nextUrgent ? "border-orange" : "border-blue"}`}
+        >
+          <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+            <Icon name={committeeIcon(next.committee)} size={24} />
+          </span>
+          <span className="flex-1 min-w-[200px] flex flex-col gap-1">
+            <span className="text-[13px] font-semibold text-muted">ابدأ بهذه</span>
+            <span className="font-display font-semibold text-[20px] leading-8">{next.title}</span>
+            <span className="text-[13px] text-muted">
+              {p.showProject && next.project ? `${next.project.name} · ` : ""}
+              {committeeOf(next.committee)} · {next.status === "returned" ? "مُعادة للتعديل" : dueText(next.due_on, p.today)}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
+            {next.status === "returned" ? "تعديل وتسليم" : "فتح المهمة"}
+            <Icon name="forward" size={18} />
+          </span>
+        </button>
+      )}
+
+      {/* أدوات العرض والتصفية: سطر هادئ بلا صندوق */}
+      <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-[12px] bg-page p-1" role="group" aria-label="طريقة العرض">
+          <div className="inline-flex rounded-[12px] bg-[#e8eef8] p-1" role="group" aria-label="طريقة العرض">
             {(
               [
                 ["list", "قائمة", "checklist"],
@@ -167,14 +213,14 @@ export function TasksBoard(p: Props) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="اللجنة" value={fc} onChange={(e) => setFc(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line-strong bg-surface text-[14px]">
+          <select aria-label="اللجنة" value={fc} onChange={(e) => setFc(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px]">
             <option value="">كل اللجان</option>
             <option value="lead">قيادة المشروع</option>
             {COMMITTEES.map((c) => (
               <option key={c.key} value={c.key}>{c.label}</option>
             ))}
           </select>
-          <select aria-label="المسؤول" value={fp} onChange={(e) => setFp(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line-strong bg-surface text-[14px] max-w-[200px]">
+          <select aria-label="المسؤول" value={fp} onChange={(e) => setFp(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px] max-w-[200px]">
             <option value="">كل المسؤولين</option>
             {people.map((x) => (
               <option key={x.id} value={x.id}>{x.name}</option>
@@ -185,7 +231,7 @@ export function TasksBoard(p: Props) {
             aria-pressed={mine}
             onClick={() => setMine(!mine)}
             className={`inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-full text-[14px] font-semibold border cursor-pointer ${
-              mine ? "bg-blue text-white border-blue" : "bg-surface border-line-strong"
+              mine ? "bg-blue text-white border-blue" : "bg-surface border-line"
             }`}
           >
             {mine && <Icon name="check" size={16} />}
@@ -210,29 +256,47 @@ export function TasksBoard(p: Props) {
             {shown.length} من {p.tasks.length} مهمة
           </span>
         </div>
-      </Card>
+      </div>
 
+      {/* ٣. التفاصيل: المهام حسب قربها، والمكتملة مطويّة */}
       {shown.length === 0 ? (
-        <Card>
-          <Caption>{p.tasks.length === 0 ? "لا مهام بعد." : "لا مهام بهذه الفلاتر."}</Caption>
-        </Card>
+        <Surface className="py-5">
+          <Caption>{p.tasks.length === 0 ? "لا مهام بعد. ستظهر هنا مهامك ومهام فريقك." : "لا مهام بهذه الفلاتر."}</Caption>
+        </Surface>
       ) : view === "list" ? (
-        (["late", "today", "week", "later", "done"] as Urgency[]).map((u) => {
+        (["late", "today", "week", "later", "done"] as Urgency[]).map((u, i) => {
           const rows = shown.filter((t) => urg(t) === u);
           if (!rows.length) return null;
-          return (
-            <Card key={u} className="gap-2!">
-              <h2 className="m-0 flex items-center gap-2 text-[15px] font-semibold">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: URGENCY_DOT[u] }} aria-hidden />
-                {URGENCY_LABEL[u]}
-                <span className="text-muted font-normal">({rows.length})</span>
-              </h2>
+          const head = (
+            <>
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: URGENCY_DOT[u] }} aria-hidden />
+              {URGENCY_LABEL[u]}
+              <span className="text-muted font-normal">({rows.length})</span>
+            </>
+          );
+          const list = (
+            <Surface>
               <ul className="m-0 p-0 list-none flex flex-col">
                 {rows.map((t) => (
                   <Row key={t.id} t={t} today={p.today} showProject={p.showProject} onOpen={() => setOpen(t.id)} />
                 ))}
               </ul>
-            </Card>
+            </Surface>
+          );
+          return u === "done" && fu === null ? (
+            <details key={u} className="group flex flex-col gap-2 motion-rise" style={{ "--i": i } as React.CSSProperties}>
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-10 px-1 flex items-center gap-2 text-[15px] font-semibold">
+                {head}
+                <span className="text-[13px] text-blue font-semibold group-open:hidden">عرض</span>
+                <span className="text-[13px] text-blue font-semibold hidden group-open:inline">إخفاء</span>
+              </summary>
+              <div className="motion-open mt-2">{list}</div>
+            </details>
+          ) : (
+            <section key={u} className="flex flex-col gap-2 motion-rise" style={{ "--i": i } as React.CSSProperties}>
+              <h2 className="m-0 px-1 flex items-center gap-2 text-[15px] font-semibold">{head}</h2>
+              {list}
+            </section>
           );
         })
       ) : (
@@ -280,7 +344,7 @@ export function TasksBoard(p: Props) {
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -288,13 +352,13 @@ function Row({ t, today, showProject, onOpen }: { t: TaskRow; today: string; sho
   const st = taskState(t.status, t.due_on, today);
   const main = t.outputs[0]?.type ?? "text";
   return (
-    <li className="border-t border-line first:border-t-0">
-      <button type="button" onClick={onOpen} className="w-full text-start flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 min-h-12 cursor-pointer hover:bg-page rounded-[8px] px-1">
+    <li className="border-t border-line first:border-t-0 flex flex-col">
+      <button type="button" onClick={onOpen} className="text-start flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 min-h-14 cursor-pointer transition-colors hover:bg-soft rounded-[12px] -mx-3 px-3">
         <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name={committeeIcon(t.committee)} size={18} />
         </span>
         <span className="flex-1 min-w-[180px] flex flex-col">
-          <span className="font-semibold text-[14.5px]">{t.title}</span>
+          <span className="font-semibold text-[15px]">{t.title}</span>
           <span className="text-[13px] text-muted">
             {showProject && t.project ? `${t.project.name} · ` : ""}
             {committeeOf(t.committee)} · {t.assignee?.full_name}
