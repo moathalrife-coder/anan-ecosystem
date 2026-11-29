@@ -1,6 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { BudgetHead, BudgetLine, Invoice } from "@/lib/finance";
+import { SECTION_LABEL, STAGE_LABEL } from "@/lib/roles";
+import { COMMITTEE_LABEL } from "@/lib/team";
+import type { BudgetHead, BudgetLine, BudgetMove, CustodyAccount, CustodyTransfer, Invoice } from "@/lib/finance";
 
 const LINE_COLS = "id, project_id, name, grp, committee, planned, note, sort";
 const INV_COLS =
@@ -67,5 +69,76 @@ export async function invoiceInbox(userId: string, approver: boolean) {
   return {
     pending: (pending.data ?? []) as { id: string; created_at: string }[],
     returned: (returned.data ?? []) as { id: string; project_id: string; project_name: string; vendor: string; total: number; decided_at: string | null }[],
+  };
+}
+
+const TR_COLS =
+  "id, from_id, from_project, to_id, project_id, amount, purpose, note, file_path, file_name, status, reply_note, created_by, created_at, answered_at, sender:profiles!custody_transfers_from_id_fkey(full_name), receiver:profiles!custody_transfers_to_id_fkey(full_name), project:projects!custody_transfers_project_id_fkey(name)";
+
+/** حسابات العهد وتحويلاتها: لمشروع، أو كل ما يراه المستخدم */
+export async function getCustody(projectId?: string) {
+  const supabase = await createClient();
+  let tq = supabase.from("custody_transfers").select(TR_COLS).neq("status", "cancelled").order("created_at", { ascending: false }).limit(200);
+  if (projectId) tq = tq.or(`project_id.eq.${projectId},from_project.eq.${projectId}`);
+  const [acc, tr] = await Promise.all([supabase.rpc("custody_accounts", { p_project: projectId ?? null }), tq]);
+  const transfers = (tr.data ?? []) as unknown as CustodyTransfer[];
+  const paths = transfers.filter((t) => t.file_path).map((t) => t.file_path!);
+  const signed = paths.length ? (await supabase.storage.from("project-files").createSignedUrls(paths, 3600)).data ?? [] : [];
+  const url = new Map(signed.map((s) => [s.path, s.signedUrl]));
+  return {
+    accounts: ((acc.data ?? []) as CustodyAccount[]).map((a) => ({
+      ...a, received: Number(a.received), sent: Number(a.sent), spent: Number(a.spent), settled: Number(a.settled),
+      balance: Number(a.balance), pending_in: Number(a.pending_in), pending_out: Number(a.pending_out),
+    })),
+    transfers: transfers.map((t) => ({ ...t, amount: Number(t.amount), url: t.file_path ? url.get(t.file_path) ?? null : null })),
+  };
+}
+
+export async function listMoves(projectId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("budget_moves")
+    .select("id, project_id, from_line, to_line, amount, reason, status, decision_note, requested_by, created_at, decided_at, requester:profiles!budget_moves_requested_by_fkey(full_name)")
+    .eq("project_id", projectId).neq("status", "cancelled").order("created_at", { ascending: false });
+  return ((data ?? []) as unknown as BudgetMove[]).map((m) => ({ ...m, amount: Number(m.amount) }));
+}
+
+/** فواتير مدفوعة شخصياً ومعتمدة ولم تُصرف لأصحابها بعد */
+export async function listReimbursements() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("invoices").select(INV_COLS + ", payer:profiles!invoices_payer_id_fkey(full_name)")
+    .eq("status", "approved").eq("pay_method", "personal").is("reimbursed_at", null).order("decided_at").limit(300);
+  return (data ?? []) as unknown as (Invoice & { payer: { full_name: string } | null })[];
+}
+
+/** من يمكن تحويل العهدة له: قادة المراحل (بلا مشروع)، أو قائد المشروع وفريقه */
+export async function custodyRecipients(projectId: string | null) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("custody_recipients", { p_project: projectId });
+  const seen = new Set<string>();
+  const words: Record<string, string> = { ...SECTION_LABEL, ...STAGE_LABEL, ...COMMITTEE_LABEL };
+  return ((data ?? []) as { user_id: string; full_name: string; label: string }[])
+    .filter((r) => !seen.has(r.user_id) && !!seen.add(r.user_id))
+    .map((r) => ({ ...r, label: r.label.replace(/[a-z_]+/g, (w) => words[w] ?? w) }));
+}
+
+/** عهد المستخدم نفسه (في كل المشاريع وعهدة المرحلة) */
+export async function myAccounts(userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("custody_accounts", { p_project: null });
+  return ((data ?? []) as CustodyAccount[]).filter((a) => a.holder_id === userId).map((a) => ({ ...a, balance: Number(a.balance) }));
+}
+
+/** للرئيسية: عهد تنتظر تأكيدي، والمناقلات المعلّقة فيما أراه */
+export async function moneyInbox(userId: string) {
+  const supabase = await createClient();
+  const [tr, mv] = await Promise.all([
+    supabase.from("custody_transfers").select("id, project_id, amount, purpose, created_at, sender:profiles!custody_transfers_from_id_fkey(full_name)")
+      .eq("to_id", userId).eq("status", "pending"),
+    supabase.from("budget_moves").select("id, project_id, amount, requested_by, created_at, from:budget_lines!budget_moves_from_line_fkey(name), to:budget_lines!budget_moves_to_line_fkey(name)")
+      .eq("status", "pending"),
+  ]);
+  return {
+    transfers: ((tr.data ?? []) as unknown as { id: string; project_id: string | null; amount: number; purpose: string; created_at: string; sender: { full_name: string } | null }[]),
+    moves: ((mv.data ?? []) as unknown as { id: string; project_id: string; amount: number; requested_by: string | null; created_at: string; from: { name: string } | null; to: { name: string } | null }[]),
   };
 }

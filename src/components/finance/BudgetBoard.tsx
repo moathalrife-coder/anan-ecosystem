@@ -13,8 +13,12 @@ import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
 import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
 import { formatDate, formatSAR } from "@/lib/format";
-import { INVOICE_STATUS, sum, type BudgetHead, type Invoice, type LineTotals } from "@/lib/finance";
-import { cancelInvoice, decideInvoice, deleteBudgetLine, finalizeBudget, saveBudgetLine, submitInvoice } from "@/app/(app)/finance/actions";
+import { INVOICE_STATUS, sum, type BudgetHead, type BudgetMove, type CustodyAccount, type CustodyTransfer, type Invoice, type LineTotals } from "@/lib/finance";
+import {
+  answerCustody, cancelCustody, cancelInvoice, cancelMove, decideInvoice, decideMove, deleteBudgetLine, finalizeBudget, requestMove,
+  saveBudgetLine, sendCustody, submitInvoice,
+} from "@/app/(app)/finance/actions";
+import { AccountRow, MoveForm, MoveRow, MoveView, SendDialog, TransferRow, TransferView, type Recipient, type SendSource } from "./CustodyParts";
 import { InvoiceForm, InvoiceView } from "./InvoiceDialogs";
 
 type Res = { ok: boolean; error?: string };
@@ -24,9 +28,19 @@ type Res = { ok: boolean; error?: string };
  * ثم البنود، ثم الفواتير.
  */
 export function BudgetBoard({
-  projectId, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv,
+  projectId, projectName, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv,
+  moves, decidableMoves, accounts, transfers, sendSources, recipients,
 }: {
   projectId: string;
+  projectName: string;
+  moves: BudgetMove[];
+  /** المناقلات التي يعتمدها المستخدم */
+  decidableMoves: string[];
+  accounts: CustodyAccount[];
+  transfers: CustodyTransfer[];
+  /** من أين يحوّل المستخدم عهدة لفريق المشروع (فارغة = لا تحويل) */
+  sendSources: SendSource[];
+  recipients: Recipient[];
   head: BudgetHead | null;
   lines: LineTotals[];
   invoices: Invoice[];
@@ -49,6 +63,9 @@ export function BudgetBoard({
   const [form, setForm] = useState<{ edit: Invoice | null; line?: string } | null>(null);
   const [lineDlg, setLineDlg] = useState<LineTotals | "new" | null>(null);
   const [finalize, setFinalize] = useState(false);
+  const [moveDlg, setMoveDlg] = useState<BudgetMove | "new" | null>(null);
+  const [trView, setTrView] = useState<CustodyTransfer | null>(null);
+  const [sendDlg, setSendDlg] = useState(false);
   const run = (fn: () => Promise<Res>, after?: () => void) =>
     start(async () => {
       setError(null);
@@ -83,9 +100,34 @@ export function BudgetBoard({
     ? "لم تُوزَّع الميزانية على البنود بعد."
     : `صُرف ${formatSAR(spent)} من ${formatSAR(planned)}${reserved ? `، و${formatSAR(reserved)} بانتظار المحاسب` : ""}.`;
 
-  // الأهم أولاً: الفواتير المعادة لك، ثم اعتماد الميزانية لمن يوزعها، ثم الطابور للمحاسب
+  // الأهم أولاً: عهدة تنتظر تأكيدك، ثم فواتيرك المعادة، ثم مناقلة تنتظر قرارك، ثم اعتماد الميزانية، ثم رفع فاتورة
   const showFinalize = canEdit && draft;
-  const primaryUpload = !showFinalize && myReturned.length === 0;
+  const incoming = transfers.filter((t) => t.to_id === userId && t.status === "pending");
+  const toDecide = moves.filter((m) => m.status === "pending" && decidableMoves.includes(m.id));
+  const lineName = (id: string) => lines.find((l) => l.id === id)?.name ?? "";
+  const moveAvail = Object.fromEntries(lines.map((l) => [l.id, l.remaining - sum(moves.filter((m) => m.status === "pending" && m.from_line === l.id).map((m) => m.amount))]));
+  const canMove = canEdit && !draft;
+  type Feat = { key: string; icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void };
+  const feats: Feat[] = [
+    ...incoming.map((t) => ({ key: `t${t.id}`, icon: "wallet" as const, badge: <Badge tone="warning">عهدة بانتظار تأكيدك</Badge>,
+      title: `${formatSAR(t.amount)} من ${t.sender?.full_name ?? "الخزينة"}`, meta: t.purpose, action: "تأكيد الاستلام", onClick: () => setTrView(t) })),
+    ...myReturned.map((i) => ({ key: `i${i.id}`, icon: "warning" as const, badge: <Badge tone="danger">مُعادة للتصحيح</Badge>,
+      title: `${i.vendor} · ${formatSAR(Number(i.total))}`, meta: i.decision_note ?? "", action: "تصحيح", onClick: () => setForm({ edit: i }) })),
+    ...toDecide.map((m) => ({ key: `m${m.id}`, icon: "coins" as const, badge: <Badge tone="warning">مناقلة بانتظار قرارك</Badge>,
+      title: `${lineName(m.from_line)} ← ${lineName(m.to_line)} · ${formatSAR(m.amount)}`, meta: `${m.requester?.full_name ?? ""}: ${m.reason}`, action: "مراجعة", onClick: () => setMoveDlg(m) })),
+    ...(showFinalize ? [{ key: "fin", icon: "flag" as const,
+      badge: <Badge tone="warning">{cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`}</Badge>,
+      title: "اعتماد الميزانية التفصيلية",
+      meta: cap !== null && planned > cap ? "المجموع أكبر من المعتمد في المقترح. خفّض بعض البنود أولاً." : "بعد الاعتماد يتغير البند بالمناقلة فقط.",
+      action: "اعتماد", onClick: () => setFinalize(true) }] : []),
+  ];
+  const primaryUpload = feats.length === 0 && spendLines.length > 0;
+  if (primaryUpload)
+    feats.push({ key: "up", icon: "camera", badge: <Badge tone="info">{spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`}</Badge>,
+      title: "رفع فاتورة", meta: "صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب.", action: "رفع فاتورة", onClick: () => setForm({ edit: null }) });
+  const needLead = incoming.length ? "وصلتك عهدة: أكّد استلامها لتدخل رصيدك." : myReturned.length ? "فواتير أعادها المحاسب لتصحيحها."
+    : toDecide.length ? "مناقلة بين البنود تنتظر قرارك." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها."
+      : spendLines.length ? "صرفت شيئاً؟ ارفع فاتورته على بندها." : "لا شيء ينتظرك هنا.";
 
   const committeeLines = lines.filter((l) => l.grp === "committee");
   const otherLines = lines.filter((l) => l.grp !== "committee");
@@ -127,27 +169,13 @@ export function BudgetBoard({
       <Section
         order={1}
         title="المطلوب الآن"
-        lead={myReturned.length ? "فواتير أعادها المحاسب لتصحيحها." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها." : spendLines.length ? "صرفت شيئاً؟ ارفع فاتورته على بندها." : "لا شيء ينتظرك هنا."}
+        lead={needLead}
         action={spendLines.length > 0 && !primaryUpload ? (
           <Button variant="ghost" onClick={() => setForm({ edit: null })}><Icon name="camera" size={16} />رفع فاتورة</Button>
         ) : undefined}
       >
         <div className="flex flex-col gap-3">
-          {myReturned.map((i, k) => (
-            <Featured key={i.id} icon="warning" primary={k === 0} badge={<Badge tone="danger">مُعادة للتصحيح</Badge>}
-              title={`${i.vendor} · ${formatSAR(Number(i.total))}`} meta={i.decision_note ?? ""} action="تصحيح" onClick={() => setForm({ edit: i })} />
-          ))}
-          {showFinalize && (
-            <Featured icon="flag" primary={myReturned.length === 0}
-              badge={<Badge tone="warning">{cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`}</Badge>}
-              title="اعتماد الميزانية التفصيلية"
-              meta={cap !== null && planned > cap ? "المجموع أكبر من المعتمد في المقترح. خفّض بعض البنود أولاً." : "بعد الاعتماد يتغير البند بالمناقلة فقط."}
-              action="اعتماد" onClick={() => setFinalize(true)} />
-          )}
-          {primaryUpload && spendLines.length > 0 && (
-            <Featured icon="camera" primary badge={<Badge tone="info">{spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`}</Badge>}
-              title="رفع فاتورة" meta="صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب." action="رفع فاتورة" onClick={() => setForm({ edit: null })} />
-          )}
+          {feats.map(({ key, ...f }, k) => <Featured key={key} {...f} primary={k === 0} />)}
           {canDecide && waiting.length > 0 && (
             <Surface>
               <Link href="/finance" className="group no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] hover:bg-soft">
@@ -169,7 +197,8 @@ export function BudgetBoard({
 
       {/* ٣. البنود */}
       <Section order={2} title="البنود" lead={draft ? "الميزانية مسودة: يوزعها قائد المشروع ثم يعتمدها." : `اعتُمدت${head?.finalized_at ? ` في ${formatDate(head.finalized_at)}` : ""}.`}
-        action={canEdit && open ? <Button variant="link" onClick={() => setLineDlg("new")}><Icon name="plus" size={16} />إضافة بند</Button> : undefined}>
+        action={canEdit && open ? <Button variant="link" onClick={() => setLineDlg("new")}><Icon name="plus" size={16} />إضافة بند</Button>
+          : canMove ? <Button variant="link" onClick={() => setMoveDlg("new")}><Icon name="coins" size={16} />مناقلة بين البنود</Button> : undefined}>
         <Surface>
           {[["بنود اللجان", committeeLines], ["البنود العامة", otherLines]].map(([label, list]) =>
             (list as LineTotals[]).length ? (
@@ -201,8 +230,54 @@ export function BudgetBoard({
         </Surface>
       </Section>
 
-      {/* ٤. الفواتير */}
-      <Section order={3} title="الفواتير" lead={invoices.length ? `${invoices.length} ${invoices.length === 1 ? "فاتورة" : invoices.length === 2 ? "فاتورتان" : "فواتير"} على المشروع.` : "تظهر هنا كل فاتورة تُرفع على المشروع وحالتها."}>
+      {/* ٤. المناقلات */}
+      {moves.length > 0 && (
+        <Section order={3} title="المناقلات" lead="نقل مبالغ بين البنود بعد اعتماد الميزانية، مع سببها وقرارها.">
+          <Surface>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {moves.slice(0, 3).map((m) => <MoveRow key={m.id} m={m} lines={lines} onOpen={() => setMoveDlg(m)} />)}
+            </ul>
+            <MoreList count={moves.length - 3}>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {moves.slice(3).map((m) => <MoveRow key={m.id} m={m} lines={lines} onOpen={() => setMoveDlg(m)} />)}
+              </ul>
+            </MoreList>
+          </Surface>
+        </Section>
+      )}
+
+      {/* ٥. العهد */}
+      {(accounts.length > 0 || transfers.length > 0 || sendSources.length > 0) && (
+        <Section order={4} title="العهد" lead="كل ريال يُتتبَّع: من قائد المرحلة إلى قائد المشروع ثم اللجان، وكل تحويل يؤكده مستلمه."
+          action={sendSources.length > 0 ? <Button variant="link" onClick={() => setSendDlg(true)}><Icon name="wallet" size={16} />تحويل عهدة</Button> : undefined}>
+          {accounts.length > 0 ? (
+            <Surface>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {accounts.map((a) => <AccountRow key={`${a.holder_id}${a.project_id}`} a={a} />)}
+              </ul>
+              {transfers.length > 0 && (
+                <MoreList count={transfers.length}>
+                  <p className="m-0 pt-1 pb-1 text-[13px] font-semibold text-muted">سجل التحويلات</p>
+                  <ul className="m-0 p-0 list-none flex flex-col">
+                    {transfers.map((t) => <TransferRow key={t.id} t={t} onOpen={() => setTrView(t)} />)}
+                  </ul>
+                </MoreList>
+              )}
+            </Surface>
+          ) : transfers.length > 0 ? (
+            <Surface>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {transfers.map((t) => <TransferRow key={t.id} t={t} onOpen={() => setTrView(t)} />)}
+              </ul>
+            </Surface>
+          ) : (
+            <Surface><p className="m-0 py-4 text-[15px] text-muted">لا عهدة في المشروع بعد. حين تحوّل عهدة لفريق المشروع تظهر هنا مع رصيد كل صاحب عهدة.</p></Surface>
+          )}
+        </Section>
+      )}
+
+      {/* ٦. الفواتير */}
+      <Section order={5} title="الفواتير" lead={invoices.length ? `${invoices.length} ${invoices.length === 1 ? "فاتورة" : invoices.length === 2 ? "فاتورتان" : "فواتير"} على المشروع.` : "تظهر هنا كل فاتورة تُرفع على المشروع وحالتها."}>
         {invoices.length > 0 && (
           <Surface>
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -238,6 +313,25 @@ export function BudgetBoard({
           onUpload={() => { if (lineDlg !== "new") setForm({ edit: null, line: lineDlg.id }); setLineDlg(null); }}
           onOpenInvoice={(i) => { setLineDlg(null); setView(i); }} />
       )}
+      {moveDlg === "new" && (
+        <MoveForm lines={lines} available={moveAvail} pending={pending} error={error} onClose={close(() => setMoveDlg(null))}
+          onSend={(v) => run(() => requestMove({ project: projectId, ...v }), () => setMoveDlg(null))} />
+      )}
+      {moveDlg && moveDlg !== "new" && (
+        <MoveView m={moveDlg} lines={lines} canDecide={decidableMoves.includes(moveDlg.id)} mine={moveDlg.requested_by === userId}
+          pending={pending} error={error} onClose={close(() => setMoveDlg(null))}
+          onDecide={(a, note) => run(() => decideMove(projectId, moveDlg.id, a, note), () => setMoveDlg(null))}
+          onCancel={() => run(() => cancelMove(projectId, moveDlg.id), () => setMoveDlg(null))} />
+      )}
+      {trView && (
+        <TransferView t={trView} me={userId} pending={pending} error={error} onClose={close(() => setTrView(null))}
+          onAnswer={(a, note) => run(() => answerCustody(projectId, trView.id, a, note), () => setTrView(null))}
+          onCancel={() => run(() => cancelCustody(projectId, trView.id), () => setTrView(null))} />
+      )}
+      {sendDlg && (
+        <SendDialog sources={sendSources} recipients={recipients} project={projectId} projectLabel={projectName} pending={pending} error={error}
+          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(() => sendCustody(fd), () => setSendDlg(false))} />
+      )}
       {finalize && (
         <Modal open onClose={close(() => setFinalize(false))} title="اعتماد الميزانية التفصيلية" icon="flag"
           footer={<>
@@ -256,7 +350,7 @@ export function BudgetBoard({
 }
 
 function Featured({ icon, badge, title, meta, action, onClick, primary = false }: {
-  icon: "flag" | "camera" | "warning"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void; primary?: boolean;
+  icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void; primary?: boolean;
 }) {
   return (
     <button type="button" onClick={onClick}
