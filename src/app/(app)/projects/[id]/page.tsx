@@ -1,28 +1,34 @@
+import type React from "react";
 import Link from "next/link";
 import { getProject, getProjectStages } from "@/lib/data/projects";
+import { listTasks } from "@/lib/data/tasks";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PHASE_NAMES } from "@/lib/roles";
 import { canDecideAdvance, canEditProject } from "@/lib/proposals";
+import { dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { Card, CardTitle, Caption } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
+import { MoreList, Section, Surface } from "@/components/ui/Section";
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
-    <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-2 border-t border-line first:border-t-0 text-[14.5px]">
+    <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3 border-t border-line first:border-t-0 text-[15px]">
       <span className="text-muted">{k}</span>
       <span>{v}</span>
     </div>
   );
 }
 
+/** نظرة المشروع: شاشة قصصية (دليل التصميم §3) */
 export default async function ProjectOverview({ params }: PageProps<"/projects/[id]">) {
   const { id } = await params;
   const user = await getCurrentUser();
+  const today = riyadhToday();
   const project = (await getProject(id))!;
-  const { requirements, transitions } = await getProjectStages(id);
+  const [{ requirements, transitions }, tasks] = await Promise.all([getProjectStages(id), listTasks(id)]);
   const cur = project.current_phase;
   const list = requirements.filter((r) => r.phase === cur);
   const ready = list.filter((r) => r.done_at || r.exception_note).length;
@@ -31,108 +37,199 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   const pendingTr = transitions.find((t) => t.status === "pending");
   const canEdit = canEditProject(user.id, user.assignments, project);
   const canDecide = canDecideAdvance(user.assignments, project);
+  const canAdvance = canEdit && !pendingTr && cur < 6;
+
+  const open = tasks.filter((t) => t.status === "open" || t.status === "returned" || t.status === "review");
+  const late = open.filter((t) => t.status !== "review" && t.due_on && t.due_on < today);
+  const mine = open
+    .filter((t) => t.assignee_id === user.id && t.status !== "review")
+    .sort((a, b) => (a.due_on ?? "9999").localeCompare(b.due_on ?? "9999"));
+
+  const stats = [
+    { label: "جاهزية المرحلة", v: pct, unit: "٪", hot: false },
+    { label: "متطلبات ناقصة", v: missing.length, hot: missing.length > 0 },
+    { label: "مهام مفتوحة", v: open.length, hot: false },
+    { label: "مهام متأخرة", v: late.length, hot: late.length > 0 },
+  ];
 
   return (
-    <>
-      <Card label="مراحل المشروع" className="grid! gap-x-2 gap-y-3 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-        {PHASE_NAMES.map((name, i) => {
-          const n = i + 1;
-          const done = n < cur;
-          const isCur = n === cur;
-          return (
-            <Link
-              key={name}
-              href={`/projects/${project.id}/stages?phase=${n}`}
-              className="min-w-0 flex flex-col gap-2 p-1 rounded-[10px] no-underline text-navy hover:bg-page"
-            >
-              <div className={`h-1.5 rounded-full ${done ? "bg-[#0d7a63]" : isCur ? "bg-orange" : "bg-[#e8eef8]"}`} />
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] font-semibold flex-none ${
-                    done ? "bg-success-bg text-[#0d7a63]" : isCur ? "bg-orange text-navy" : "bg-[#e8eef8] text-muted"
-                  }`}
+    <div className="flex flex-col gap-8">
+      {/* ١. وين وصلنا: الرحلة والأرقام */}
+      <Section order={0} title="وين وصلنا" lead={`المشروع في مرحلة «${PHASE_NAMES[cur - 1]}»، وهي المرحلة ${cur} من ${PHASE_NAMES.length}.`}>
+        <Surface className="py-5 flex flex-col gap-5">
+          <nav aria-label="مراحل المشروع" className="grid gap-x-2 gap-y-4 grid-cols-3 tabs:grid-cols-6">
+            {PHASE_NAMES.map((name, i) => {
+              const n = i + 1;
+              const done = n < cur;
+              const isCur = n === cur;
+              const fill = done ? 100 : isCur ? pct : 0;
+              return (
+                <Link
+                  key={name}
+                  href={`/projects/${project.id}/stages?phase=${n}`}
+                  aria-current={isCur ? "step" : undefined}
+                  className="min-w-0 flex flex-col gap-2 p-1.5 -m-1.5 rounded-[10px] no-underline text-navy hover:bg-soft transition-colors"
                 >
-                  {n}
-                </span>
-                <span className="text-[14px] font-semibold">{name}</span>
+                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-[#e8eef8]"}`}>
+                    <span
+                      className={`motion-fill block h-full rounded-full ${isCur ? "bg-orange" : "bg-blue"}`}
+                      style={{ width: `${fill}%`, "--i": i } as React.CSSProperties}
+                    />
+                  </span>
+                  <span className={`text-[13px] ${isCur ? "font-semibold text-navy" : done ? "text-navy" : "text-muted"}`}>
+                    {n}. {name}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+          <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-line pt-5">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1">
+                <dt className="text-[13px] text-muted">{s.label}</dt>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}>
+                  <CountUp value={s.v} />
+                  {s.unit}
+                </dd>
               </div>
-              <span className="text-[13px] text-muted">{done ? "مكتملة" : isCur ? "المرحلة الحالية" : "لم تبدأ"}</span>
-            </Link>
-          );
-        })}
-      </Card>
+            ))}
+          </dl>
+        </Surface>
+      </Section>
 
-      {pendingTr && (
-        <div className="rounded-[16px] bg-warning-bg text-[#8f5a00] p-4 flex flex-wrap items-center gap-3">
-          <Icon name="clock" size={24} />
-          <span className="flex-1 min-w-[200px] font-semibold text-[15px]">
-            طلب الانتقال إلى «{PHASE_NAMES[pendingTr.to_phase - 1]}» بانتظار قائد المرحلة منذ {formatDateTime(pendingTr.created_at)}
-          </span>
-          {canDecide && (
-            <ButtonLink href={`/projects/${project.id}/stages`}>
-              <Icon name="view" size={18} />
-              مراجعة الطلب
-            </ButtonLink>
-          )}
-        </div>
-      )}
-
-      <div className="flex flex-col tabs:flex-row gap-4 items-start">
-        <Card className="flex-1 min-w-0 w-full">
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <CardTitle>
-              <Icon name="chart" size={24} className="text-blue" />
-              جاهزية «{PHASE_NAMES[cur - 1]}»
-            </CardTitle>
-            <span className="font-display text-[24px] font-bold">{pct}٪</span>
-          </div>
-          <div className="h-2 rounded-full bg-[#e8eef8] overflow-hidden" aria-hidden>
-            <div className="h-full bg-[#0d7a63] rounded-full" style={{ width: `${pct}%` }} />
-          </div>
-          {missing.length === 0 ? (
-            <Caption>كل متطلبات المرحلة الحالية مكتملة.</Caption>
+      {/* ٢. وش المطلوب: الانتقال المعلّق أو الناقص للانتقال، ثم مهامي */}
+      <Section
+        order={1}
+        title="المطلوب الآن"
+        lead={pendingTr ? "طلب الانتقال للمرحلة التالية ينتظر القرار." : missing.length ? "هذا ما ينقص المرحلة الحالية قبل طلب الانتقال." : "المرحلة الحالية مكتملة."}
+      >
+        <div className="flex flex-col gap-3">
+          {pendingTr ? (
+            <Featured
+              href={`/projects/${project.id}/stages`}
+              icon="flag"
+              badge={<Badge tone="warning">بانتظار قائد المرحلة</Badge>}
+              title={`الانتقال إلى «${PHASE_NAMES[pendingTr.to_phase - 1]}»`}
+              meta={`رُفع ${formatDateTime(pendingTr.created_at)}`}
+              action={canDecide ? "مراجعة الطلب" : "التفاصيل"}
+            />
+          ) : missing.length === 0 ? (
+            <Featured
+              href={`/projects/${project.id}/stages`}
+              icon="success"
+              badge={<Badge tone="success">جاهزة ١٠٠٪</Badge>}
+              title={cur < 6 ? `المرحلة جاهزة للانتقال إلى «${PHASE_NAMES[cur]}»` : "المشروع في مرحلته الأخيرة"}
+              meta={canAdvance ? "ارفع طلب الانتقال لقائد المرحلة." : "يرفع قائد المشروع طلب الانتقال."}
+              action={canAdvance ? "طلب الانتقال" : "المراحل"}
+            />
           ) : (
-            <>
-              <span className="text-[14px] font-semibold">الناقص ({missing.length})</span>
+            <Surface>
               <ul className="m-0 p-0 list-none flex flex-col">
-                {missing.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-2 py-2 border-t border-line first:border-t-0 text-[14.5px]">
-                    <Icon name="clock" size={18} className="text-muted" />
-                    <span className="flex-1 min-w-[160px]">{r.title}</span>
-                    <Badge tone={r.mode === "auto" ? "info" : "neutral"}>{r.owner_label}</Badge>
+                {missing.slice(0, 4).map((r) => (
+                  <ReqRow key={r.id} title={r.title} owner={r.owner_label} auto={r.mode === "auto"} />
+                ))}
+              </ul>
+              <MoreList count={missing.length - 4}>
+                <ul className="m-0 p-0 list-none flex flex-col">
+                  {missing.slice(4).map((r) => (
+                    <ReqRow key={r.id} title={r.title} owner={r.owner_label} auto={r.mode === "auto"} />
+                  ))}
+                </ul>
+              </MoreList>
+              <div className="border-t border-line py-3">
+                <ButtonLink href={`/projects/${project.id}/stages`} variant={canEdit ? "primary" : "link"}>
+                  {canEdit ? "إكمال المتطلبات" : "المراحل والجاهزية"}
+                  <Icon name="forward" size={16} />
+                </ButtonLink>
+              </div>
+            </Surface>
+          )}
+
+          {mine.length > 0 && (
+            <Surface>
+              <p className="m-0 pt-3 pb-1 text-[13px] font-semibold text-muted">مهامك في هذا المشروع</p>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {mine.slice(0, 3).map((t) => (
+                  <li key={t.id} className="border-t border-line first:border-t-0">
+                    <Link href={`/projects/${project.id}/tasks?t=${t.id}`} className="group no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+                      <span className="flex-1 min-w-0 flex flex-col">
+                        <span className="text-[15px] font-semibold">{t.title}</span>
+                        <span className="text-[13px] text-muted">{t.status === "returned" ? "مُعادة للتعديل" : t.due_on ? dueText(t.due_on, today) : "بلا موعد"}</span>
+                      </span>
+                      <Icon name="forward" size={16} className="text-blue transition-transform group-hover:-translate-x-1" />
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </>
+              {mine.length > 3 && (
+                <div className="border-t border-line py-2">
+                  <ButtonLink href={`/projects/${project.id}/tasks`} variant="link">كل مهامك ({mine.length})</ButtonLink>
+                </div>
+              )}
+            </Surface>
           )}
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/projects/${project.id}/stages`} variant={canEdit && !pendingTr && cur < 6 ? "primary" : "ghost"}>
-              <Icon name="checklist" size={18} />
-              {canEdit && !pendingTr && cur < 6 ? "المتطلبات وطلب الانتقال" : "المراحل والجاهزية"}
-            </ButtonLink>
-          </div>
-        </Card>
+        </div>
+      </Section>
 
-        <Card className="w-full tabs:w-[340px] flex-none">
-          <CardTitle className="text-[16px]!">
-            <Icon name="id-card" size={22} className="text-blue" />
-            عن المشروع
-          </CardTitle>
-          <div className="flex flex-col">
-            <Row k="نوع المشروع" v={project.type?.name ?? "—"} />
-            <Row k="قائد المرحلة" v={project.stage_leader?.full_name ?? "لم يُحدد"} />
-            <Row k="المدة" v={project.starts_on && project.ends_on ? `${formatDate(project.starts_on)} إلى ${formatDate(project.ends_on)}` : "—"} />
-            <Row k="عدد اللقاءات" v={project.meetings_count?.toString() ?? "—"} />
-            <Row k="العدد المستهدف" v={project.target_count?.toString() ?? "—"} />
+      {/* ٣. التفاصيل */}
+      <Section order={2} title="عن المشروع">
+        <Surface>
+          <Row k="نوع المشروع" v={project.type?.name ?? "—"} />
+          <Row k="قائد المرحلة" v={project.stage_leader?.full_name ?? "لم يُحدد"} />
+          <Row k="المدة" v={project.starts_on && project.ends_on ? `${formatDate(project.starts_on)} إلى ${formatDate(project.ends_on)}` : "—"} />
+          <Row k="عدد اللقاءات" v={project.meetings_count?.toString() ?? "—"} />
+          <Row k="العدد المستهدف" v={project.target_count?.toString() ?? "—"} />
+          <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3 border-t border-line text-[15px] items-center">
+            <span className="text-muted">الفريق</span>
+            <span>
+              <Badge tone={TEAM_STATUS_TONE[project.team_status]}>{TEAM_STATUS_LABEL[project.team_status]}</Badge>
+            </span>
           </div>
           {project.proposal_id && (
-            <Link href={`/projects/proposals/${project.proposal_id}`} className="text-[14px] inline-flex items-center gap-1.5 w-fit">
-              <Icon name="link" size={16} />
-              المقترح المعتمد
-            </Link>
+            <div className="border-t border-line py-3">
+              <Link href={`/projects/proposals/${project.proposal_id}`} className="text-[15px] inline-flex items-center gap-1.5 min-h-10">
+                <Icon name="link" size={16} />
+                المقترح المعتمد
+              </Link>
+            </div>
           )}
-        </Card>
-      </div>
-    </>
+        </Surface>
+      </Section>
+    </div>
+  );
+}
+
+function Featured({ href, icon, badge, title, meta, action }: {
+  href: string; icon: "flag" | "success"; badge: React.ReactNode; title: string; meta: string; action: string;
+}) {
+  return (
+    <Link href={href} className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange">
+      <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+        <Icon name={icon} size={24} />
+      </span>
+      <span className="flex-1 min-w-[200px] flex flex-col gap-1">
+        <span className="self-start">{badge}</span>
+        <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
+        <span className="text-[13px] text-muted">{meta}</span>
+      </span>
+      <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
+        {action}
+        <Icon name="forward" size={18} />
+      </span>
+    </Link>
+  );
+}
+
+function ReqRow({ title, owner, auto }: { title: string; owner: string; auto: boolean }) {
+  return (
+    <li className="flex items-start gap-3 py-3 border-t border-line first:border-t-0">
+      <span className="w-9 h-9 rounded-[10px] bg-warning-bg text-warning inline-flex items-center justify-center flex-none">
+        <Icon name="clock" size={18} />
+      </span>
+      <span className="flex-1 min-w-0 flex flex-col gap-1">
+        <span className="text-[15px] font-semibold">{title}</span>
+        <span className="text-[13px] text-muted">{auto ? `يكتمل تلقائياً · ${owner}` : `يؤكده ${owner}`}</span>
+      </span>
+    </li>
   );
 }
