@@ -64,7 +64,7 @@ export const ACTIONS: { key: string; label: string; ready: boolean }[] = [
   { key: "media.upload", label: "رفع مواد الإعلامية", ready: false },
   { key: "minutes.close", label: "إغلاق محضر اجتماع", ready: false },
   { key: "attendance.record", label: "تسجيل الحضور", ready: false },
-  { key: "design.request", label: "طلب تصميم", ready: false },
+  { key: "design.request", label: "طلب تصميم", ready: true },
 ];
 export const actionLabel = (k: string | null) => ACTIONS.find((a) => a.key === k)?.label ?? "إجراء في المنظومة";
 
