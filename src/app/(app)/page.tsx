@@ -19,7 +19,7 @@ import { CountUp } from "@/components/ui/CountUp";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
-type InboxItem = { key: string; title: string; meta: string; icon: IconName; state: string; tone: "warning" | "info" | "danger" | "success"; href: string; action: string };
+type InboxItem = { key: string; title: string; meta: string; icon: IconName; state: string; tone: "warning" | "info" | "danger" | "success"; href: string; action: string; group: number; at?: string | null };
 
 export default async function HomePage() {
   const user = await getCurrentUser();
@@ -50,6 +50,8 @@ export default async function HomePage() {
         state: p.step === "commission" ? "جاهز للتعميد" : "بانتظار قرارك",
         tone: p.step === "commission" ? "info" : "warning",
         href: `/projects/proposals/${p.id}`,
+        group: 1,
+        at: p.submitted_at,
         action: p.step === "commission" ? "تعميد" : "مراجعة",
       }),
     );
@@ -65,9 +67,10 @@ export default async function HomePage() {
         tone: "warning",
         href: `/projects/${p.id}/team`,
         action: "مراجعة الفريق",
+        group: 2,
       }),
     );
-  ((transitions.data ?? []) as { id: string; project_id: string; to_phase: number }[])
+  ((transitions.data ?? []) as { id: string; project_id: string; to_phase: number; created_at: string }[])
     .filter((t) => byId[t.project_id] && canDecideAdvance(user.assignments, byId[t.project_id]))
     .forEach((t) =>
       inbox.push({
@@ -79,6 +82,8 @@ export default async function HomePage() {
         tone: "warning",
         href: `/projects/${t.project_id}/stages`,
         action: "مراجعة",
+        group: 3,
+        at: t.created_at,
       }),
     );
   tasks
@@ -86,6 +91,8 @@ export default async function HomePage() {
     .forEach((t) =>
       inbox.push({
         key: `r${t.id}`,
+        group: 4,
+        at: t.created_at,
         title: `مخرج: ${t.title}`,
         meta: `${t.project?.name ?? ""} · ${t.assignee?.full_name ?? ""}`,
         icon: "checklist",
@@ -104,6 +111,8 @@ export default async function HomePage() {
     .forEach((t) =>
       inbox.push({
         key: `m${t.id}`,
+        group: 5,
+        at: t.due_on,
         title: t.title,
         meta: `${t.project?.name ?? ""} · ${committeeOf(t.committee)}`,
         icon: "clock",
@@ -113,6 +122,9 @@ export default async function HomePage() {
         action: "إنجاز",
       }),
     );
+
+  // الترتيب: نوع الطلب أولاً (قرارك يوقف غيرك)، ثم الأقدم انتظاراً داخل النوع
+  inbox.sort((a, b) => a.group - b.group || (a.at ?? "9999").localeCompare(b.at ?? "9999"));
 
   const week = new Date(Date.parse(today) + 7 * 86400000).toISOString().slice(0, 10);
   const agenda = mine.filter((t) => t.due_on && t.due_on >= today && t.due_on <= week).sort((a, b) => a.due_on!.localeCompare(b.due_on!));
