@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +19,7 @@ type Res = { ok: boolean; error?: string };
 type Reimb = Invoice & { payer: { full_name: string } | null };
 
 /** المالية (شاشة قصصية): كم ينتظر، ثم ما ينتظر قرارك، ثم الاسترداد والعهد، ثم آخر القرارات */
-export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userId, reimburse, accounts, transfers, canManage, recipients }: {
+export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userId, reimburse, accounts, transfers, canManage, recipients, projects, reports }: {
   queue: Invoice[];
   recent: Invoice[];
   remaining: Record<string, number>;
@@ -32,6 +32,9 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
   /** يصدر العهد من الخزينة ويسوّيها ويسجل الاسترداد (المحاسب ومدير المشاريع) */
   canManage: boolean;
   recipients: Recipient[];
+  /** جدول المشاريع والتقارير (تُبنى في الخادم) */
+  projects?: ReactNode;
+  reports?: ReactNode;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -181,7 +184,9 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
         </Section>
       )}
 
-      <Section order={3} title="العهد عبر المشاريع"
+      {projects}
+
+      <Section order={4} title="العهد عبر المشاريع"
         lead={accounts.length ? "من الخزينة إلى قادة المراحل، ثم المشاريع واللجان. لا يُغلق مشروع وفيه عهدة مفتوحة." : "حين تُحوَّل عهدة تظهر هنا مع رصيد كل صاحب عهدة."}
         action={canManage ? <Button variant="link" onClick={() => setSendDlg(true)}><Icon name="wallet" size={16} />تحويل عهدة</Button> : undefined}>
         {accounts.length > 0 && (
@@ -208,7 +213,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
         )}
       </Section>
 
-      <Section order={4} title="آخر القرارات" lead={recent.length ? undefined : "تظهر هنا الفواتير بعد اعتمادها أو إعادتها أو رفضها."}>
+      <Section order={5} title="آخر القرارات" lead={recent.length ? undefined : "تظهر هنا الفواتير بعد اعتمادها أو إعادتها أو رفضها."}>
         {recent.length > 0 && (
           <Surface>
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -222,6 +227,8 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
           </Surface>
         )}
       </Section>
+
+      {reports}
 
       {view && (
         <InvoiceView inv={view} remaining={remaining[view.line_id]} canDecide={canDecide} mine={false} showProject pending={pending} error={error}
