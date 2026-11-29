@@ -58,9 +58,11 @@ type Props = {
   openId?: string;
 };
 
-const ACTION_HREF: Record<string, (p: string) => string> = {
+const ACTION_HREF: Record<string, (p: string, c: string | null) => string> = {
   "team.submit": (p) => `/projects/${p}/team`,
   "team.approve": (p) => `/projects/${p}/team`,
+  "schedule.send": (p) => `/projects/${p}/schedule`,
+  "committee.plan": (p, c) => (c && c !== "lead" ? `/projects/${p}/committees/${c}` : `/projects/${p}/team`),
 };
 
 const STATUS_COLS: { key: TaskStatus; label: string }[] = [
@@ -447,7 +449,7 @@ function TaskDialog({
           <Icon name="settings" size={18} />
           <span className="flex-1 min-w-[200px]">تُغلق تلقائياً حين يُنفَّذ الإجراء: «{actionLabel(t.action_key)}». لا أحد يضغط «تم».</span>
           {t.action_key && ACTION_HREF[t.action_key] && (
-            <Link href={ACTION_HREF[t.action_key](t.project_id)} className="font-semibold">الذهاب إليه</Link>
+            <Link href={ACTION_HREF[t.action_key](t.project_id, t.committee)} className="font-semibold">الذهاب إليه</Link>
           )}
         </div>
       )}

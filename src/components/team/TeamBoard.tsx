@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
@@ -134,7 +135,9 @@ export function TeamBoard({
                       <Icon name={c.icon} size={22} />
                     </span>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <span className="font-semibold text-[15px]">{c.label}</span>
+                      <Link href={`/projects/${projectId}/committees/${c.key}`} className="font-semibold text-[15px] hover:text-blue no-underline text-inherit">
+                        {c.label} <span className="text-[13px] text-blue font-normal">· الخطة</span>
+                      </Link>
                       <span className={`text-[13px] ${ms.length === 0 || !head ? "text-[#8f5a00]" : "text-muted"}`}>
                         {ms.length === 0 ? "بدون أعضاء" : `${ms.length === 1 ? "عضو واحد" : `${ms.length} أعضاء`}${head ? "" : " · بلا مسؤول"}`}
                       </span>
