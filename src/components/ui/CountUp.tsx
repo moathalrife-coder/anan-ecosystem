@@ -13,8 +13,11 @@ function isLate() {
   return late;
 }
 
+const grouped = new Intl.NumberFormat("ar-SA-u-nu-latn", { maximumFractionDigits: 0 });
+
 /** رقم يعدّ من الصفر إلى قيمته مرة واحدة عند الظهور (دليل التصميم §6) */
-export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
+export function CountUp({ value, ms = 700, group = false }: { value: number; ms?: number; /** فواصل الآلاف للمبالغ */ group?: boolean }) {
+  const fmt = (n: number) => (group ? grouped.format(n) : String(n));
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -23,15 +26,16 @@ export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
     const t0 = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - t0) / ms));
-      el.textContent = String(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      el.textContent = fmt(Math.round(value * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     el.textContent = "0";
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      el.textContent = String(value);
+      el.textContent = fmt(value);
     };
-  }, [value, ms]);
-  return <span ref={ref}>{value}</span>;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, ms, group]);
+  return <span ref={ref}>{fmt(value)}</span>;
 }

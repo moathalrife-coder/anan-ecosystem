@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { listProjects } from "@/lib/data/projects";
 import { listProposals } from "@/lib/data/proposals";
 import { listTasks } from "@/lib/data/tasks";
+import { invoiceInbox } from "@/lib/data/finance";
+import { canApproveInvoices } from "@/lib/finance";
+import { formatSAR } from "@/lib/format";
 import { canDecideAdvance, canDecideStep, WRITER_ROLES } from "@/lib/proposals";
 import { canDecideTeam, committeeOf, dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { PHASE_NAMES, ROLE_LABEL, SECTION_LABEL, STAGE_LABEL, describeAssignment, type IconName } from "@/lib/roles";
@@ -27,12 +30,14 @@ export default async function HomePage() {
   const supabase = await createClient();
   const field = user.roles.some((r) => WRITER_ROLES.includes(r));
 
-  const [projects, proposals, tasks, transitions, reqs] = await Promise.all([
+  const approver = canApproveInvoices(user);
+  const [projects, proposals, tasks, transitions, reqs, invoices] = await Promise.all([
     field || user.roles.includes("accountant") ? listProjects() : Promise.resolve([]),
     field ? listProposals() : Promise.resolve([]),
     field ? listTasks() : Promise.resolve([]),
     field ? supabase.from("phase_transitions").select("id, project_id, to_phase, created_at").eq("status", "pending") : Promise.resolve({ data: [] }),
     field ? supabase.from("project_requirements").select("project_id, phase, done_at, exception_note") : Promise.resolve({ data: [] }),
+    invoiceInbox(user.id, approver),
   ]);
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
   const active = projects.filter((p) => p.status === "active");
@@ -102,6 +107,19 @@ export default async function HomePage() {
         action: "مراجعة",
       }),
     );
+  if (invoices.pending.length)
+    inbox.push({
+      key: "inv",
+      group: 4,
+      at: invoices.pending[0].created_at,
+      title: `${invoices.pending.length} ${invoices.pending.length === 1 ? "فاتورة" : "فواتير"} بانتظار الاعتماد`,
+      meta: "طابور المالية عبر المشاريع",
+      icon: "coins",
+      state: "بانتظار قرارك",
+      tone: "warning",
+      href: "/finance",
+      action: "مراجعة",
+    });
   const decisions = inbox.length;
 
   const mine = tasks.filter((t) => t.assignee_id === user.id && (t.status === "open" || t.status === "returned"));
@@ -122,6 +140,21 @@ export default async function HomePage() {
         action: "إنجاز",
       }),
     );
+
+  invoices.returned.forEach((i) =>
+    inbox.push({
+      key: `iv${i.id}`,
+      group: 5,
+      at: i.decided_at,
+      title: `فاتورة ${i.vendor} · ${formatSAR(Number(i.total))}`,
+      meta: i.project_name,
+      icon: "coins",
+      state: "مُعادة للتصحيح",
+      tone: "danger",
+      href: `/projects/${i.project_id}/budget?inv=${i.id}`,
+      action: "تصحيح",
+    }),
+  );
 
   // الترتيب: نوع الطلب أولاً (قرارك يوقف غيرك)، ثم الأقدم انتظاراً داخل النوع
   inbox.sort((a, b) => a.group - b.group || (a.at ?? "9999").localeCompare(b.at ?? "9999"));
