@@ -1,0 +1,383 @@
+"use client";
+
+import type React from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/Icon";
+import { Badge } from "@/components/ui/Badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
+import { Modal } from "@/components/ui/Modal";
+import { MoreList, Section, Surface } from "@/components/ui/Section";
+import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
+import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
+import { formatDate, formatSAR } from "@/lib/format";
+import { INVOICE_STATUS, sum, type BudgetHead, type Invoice, type LineTotals } from "@/lib/finance";
+import { cancelInvoice, decideInvoice, deleteBudgetLine, finalizeBudget, saveBudgetLine, submitInvoice } from "@/app/(app)/finance/actions";
+import { InvoiceForm, InvoiceView } from "./InvoiceDialogs";
+
+type Res = { ok: boolean; error?: string };
+
+/**
+ * الميزانية والمصروفات (شاشة قصصية): وين وصلنا في الصرف، ثم المطلوب منك،
+ * ثم البنود، ثم الفواتير.
+ */
+export function BudgetBoard({
+  projectId, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv,
+}: {
+  projectId: string;
+  head: BudgetHead | null;
+  lines: LineTotals[];
+  invoices: Invoice[];
+  userId: string;
+  /** يوزع البنود ويعتمدها (قائد المشروع وقائد المرحلة ومدير المشاريع) */
+  canEdit: boolean;
+  /** الميزانية مفتوحة للتوزيع (مسودة، أو لمدير المشاريع) */
+  open: boolean;
+  canDecide: boolean;
+  /** البنود التي يرفع عليها المستخدم فواتير */
+  spendable: string[];
+  /** لجان المشروع المفعلة، لإضافة بند لجنة */
+  committees: Committee[];
+  initialInv?: string;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<Invoice | null>(() => invoices.find((i) => i.id === initialInv) ?? null);
+  const [form, setForm] = useState<{ edit: Invoice | null; line?: string } | null>(null);
+  const [lineDlg, setLineDlg] = useState<LineTotals | "new" | null>(null);
+  const [finalize, setFinalize] = useState(false);
+  const run = (fn: () => Promise<Res>, after?: () => void) =>
+    start(async () => {
+      setError(null);
+      const r = await fn();
+      if (!r.ok) return setError(r.error ?? "تعذّر التنفيذ");
+      after?.();
+      router.refresh();
+    });
+  const close = (set: () => void) => () => { setError(null); set(); };
+
+  const planned = sum(lines.map((l) => l.planned));
+  const spent = sum(lines.map((l) => l.spent));
+  const reserved = sum(lines.map((l) => l.reserved));
+  const remaining = planned - spent - reserved;
+  const cap = head?.cap ?? null;
+  const draft = head?.status !== "final";
+  const over = lines.filter((l) => l.remaining < 0);
+  const remById = Object.fromEntries(lines.map((l) => [l.id, l.remaining]));
+  const spendLines = lines.filter((l) => spendable.includes(l.id)).map((l) => ({ id: l.id, name: l.name, remaining: l.remaining }));
+  const myReturned = invoices.filter((i) => i.created_by === userId && i.status === "returned");
+  const waiting = invoices.filter((i) => i.status === "pending");
+  const pctUsed = planned > 0 ? Math.min(100, Math.round(((spent + reserved) / planned) * 100)) : 0;
+  const pctSpent = planned > 0 ? Math.min(100, Math.round((spent / planned) * 100)) : 0;
+
+  const stats = [
+    { label: draft ? "الموزَّع على البنود" : "المعتمد", v: planned, hot: false },
+    { label: "المصروف", v: spent, hot: false },
+    { label: "بانتظار المحاسب", v: reserved, hot: false },
+    { label: "المتبقي", v: remaining, hot: remaining < 0 },
+  ];
+  const lead = planned === 0
+    ? "لم تُوزَّع الميزانية على البنود بعد."
+    : `صُرف ${formatSAR(spent)} من ${formatSAR(planned)}${reserved ? `، و${formatSAR(reserved)} بانتظار المحاسب` : ""}.`;
+
+  // الأهم أولاً: الفواتير المعادة لك، ثم اعتماد الميزانية لمن يوزعها، ثم الطابور للمحاسب
+  const showFinalize = canEdit && draft;
+  const primaryUpload = !showFinalize && myReturned.length === 0;
+
+  const committeeLines = lines.filter((l) => l.grp === "committee");
+  const otherLines = lines.filter((l) => l.grp !== "committee");
+  const active = invoices.filter((i) => i.status === "pending" || i.status === "returned");
+  const done = invoices.filter((i) => i.status !== "pending" && i.status !== "returned");
+
+  return (
+    <div className="flex flex-col gap-8">
+      {/* ١. وين وصلنا */}
+      <Section order={0} title="وين وصلنا" lead={lead}>
+        <Surface className="py-5 flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <span className="h-2.5 rounded-full overflow-hidden bg-[#e8eef8] flex" role="img" aria-label={`المصروف ${pctSpent}٪ والمحجوز حتى ${pctUsed}٪`}>
+              <span className="motion-fill block h-full bg-blue" style={{ width: `${pctSpent}%` } as React.CSSProperties} />
+              <span className="motion-fill block h-full bg-blue/35" style={{ width: `${pctUsed - pctSpent}%`, "--i": 1 } as React.CSSProperties} />
+            </span>
+            <span className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+              <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full bg-blue" />مصروف {pctSpent}٪</span>
+              <span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full bg-blue/35" />بانتظار المحاسب</span>
+              {cap !== null && <span>المعتمد في المقترح {formatSAR(cap)}</span>}
+            </span>
+          </div>
+          <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-line pt-5">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1 min-w-0">
+                <dt className="text-[13px] text-muted">{s.label}</dt>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold whitespace-nowrap ${s.hot ? "text-orange" : ""}`}>
+                  {s.v < 0 && "-"}
+                  <CountUp value={Math.abs(Math.round(s.v))} group />
+                  <span className="text-[13px] font-normal text-muted ms-1">ر.س</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Surface>
+      </Section>
+
+      {/* ٢. المطلوب الآن */}
+      <Section
+        order={1}
+        title="المطلوب الآن"
+        lead={myReturned.length ? "فواتير أعادها المحاسب لتصحيحها." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها." : spendLines.length ? "صرفت شيئاً؟ ارفع فاتورته على بندها." : "لا شيء ينتظرك هنا."}
+        action={spendLines.length > 0 && !primaryUpload ? (
+          <Button variant="ghost" onClick={() => setForm({ edit: null })}><Icon name="camera" size={16} />رفع فاتورة</Button>
+        ) : undefined}
+      >
+        <div className="flex flex-col gap-3">
+          {myReturned.map((i, k) => (
+            <Featured key={i.id} icon="warning" primary={k === 0} badge={<Badge tone="danger">مُعادة للتصحيح</Badge>}
+              title={`${i.vendor} · ${formatSAR(Number(i.total))}`} meta={i.decision_note ?? ""} action="تصحيح" onClick={() => setForm({ edit: i })} />
+          ))}
+          {showFinalize && (
+            <Featured icon="flag" primary={myReturned.length === 0}
+              badge={<Badge tone="warning">{cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`}</Badge>}
+              title="اعتماد الميزانية التفصيلية"
+              meta={cap !== null && planned > cap ? "المجموع أكبر من المعتمد في المقترح. خفّض بعض البنود أولاً." : "بعد الاعتماد يتغير البند بالمناقلة فقط."}
+              action="اعتماد" onClick={() => setFinalize(true)} />
+          )}
+          {primaryUpload && spendLines.length > 0 && (
+            <Featured icon="camera" primary badge={<Badge tone="info">{spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`}</Badge>}
+              title="رفع فاتورة" meta="صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب." action="رفع فاتورة" onClick={() => setForm({ edit: null })} />
+          )}
+          {canDecide && waiting.length > 0 && (
+            <Surface>
+              <Link href="/finance" className="group no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] hover:bg-soft">
+                <span className="flex-1 min-w-0 flex flex-col">
+                  <span className="text-[15px] font-semibold">{waiting.length} {waiting.length === 1 ? "فاتورة" : "فواتير"} بانتظار اعتمادك</span>
+                  <span className="text-[13px] text-muted">في طابور المالية مع فواتير المشاريع الأخرى، أو افتحها من القائمة أدناه.</span>
+                </span>
+                <Icon name="forward" size={16} className="text-blue transition-transform group-hover:-translate-x-1" />
+              </Link>
+            </Surface>
+          )}
+          {over.length > 0 && (
+            <p className="m-0 px-1 text-[14px] text-warning">
+              {over.map((l) => l.name).join("، ")}: المصروف تجاوز المعتمد. الحل بالمناقلة من بند فيه فائض.
+            </p>
+          )}
+        </div>
+      </Section>
+
+      {/* ٣. البنود */}
+      <Section order={2} title="البنود" lead={draft ? "الميزانية مسودة: يوزعها قائد المشروع ثم يعتمدها." : `اعتُمدت${head?.finalized_at ? ` في ${formatDate(head.finalized_at)}` : ""}.`}
+        action={canEdit && open ? <Button variant="link" onClick={() => setLineDlg("new")}><Icon name="plus" size={16} />إضافة بند</Button> : undefined}>
+        <Surface>
+          {[["بنود اللجان", committeeLines], ["البنود العامة", otherLines]].map(([label, list]) =>
+            (list as LineTotals[]).length ? (
+              <div key={label as string} className="border-t border-line first:border-t-0">
+                <p className="m-0 pt-3 pb-1 text-[13px] font-semibold text-muted">{label as string}</p>
+                <ul className="m-0 p-0 list-none flex flex-col">
+                  {(list as LineTotals[]).map((l, k) => (
+                    <li key={l.id} className="border-t border-line first:border-t-0 flex flex-col">
+                      <button type="button" onClick={() => setLineDlg(l)}
+                        className="text-start cursor-pointer flex flex-col gap-2 py-3 -mx-3 px-3 rounded-[12px] hover:bg-soft transition-colors">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                          <span className="text-[15px] font-semibold">{l.name}</span>
+                          <span className={`text-[13px] ${l.remaining < 0 ? "text-orange font-semibold" : "text-muted"}`}>
+                            {l.planned === 0 && l.spent + l.reserved === 0 ? "لم يُوزَّع له مبلغ" : `${formatSAR(l.spent + l.reserved)} من ${formatSAR(l.planned)} · ${l.remaining < 0 ? "تجاوز" : "يبقى"} ${formatSAR(Math.abs(l.remaining))}`}
+                          </span>
+                        </span>
+                        {l.planned > 0 && (
+                          <span className="h-1.5 rounded-full overflow-hidden bg-[#e8eef8] flex">
+                            <span className={`motion-fill block h-full ${l.remaining < 0 ? "bg-orange" : "bg-blue"}`} style={{ width: `${Math.min(100, l.pct)}%`, "--i": k } as React.CSSProperties} />
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null,
+          )}
+        </Surface>
+      </Section>
+
+      {/* ٤. الفواتير */}
+      <Section order={3} title="الفواتير" lead={invoices.length ? `${invoices.length} ${invoices.length === 1 ? "فاتورة" : invoices.length === 2 ? "فاتورتان" : "فواتير"} على المشروع.` : "تظهر هنا كل فاتورة تُرفع على المشروع وحالتها."}>
+        {invoices.length > 0 && (
+          <Surface>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {[...active, ...done].slice(0, 6).map((i) => <InvoiceRow key={i.id} i={i} onOpen={() => setView(i)} />)}
+            </ul>
+            <MoreList count={active.length + done.length - 6}>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {[...active, ...done].slice(6).map((i) => <InvoiceRow key={i.id} i={i} onOpen={() => setView(i)} />)}
+              </ul>
+            </MoreList>
+          </Surface>
+        )}
+      </Section>
+
+      {view && (
+        <InvoiceView inv={view} remaining={remById[view.line_id]} canDecide={canDecide} mine={view.created_by === userId}
+          pending={pending} error={error} onClose={close(() => setView(null))}
+          onDecide={(d, note) => run(() => decideInvoice(projectId, view.id, d, note), () => setView(null))}
+          onCancel={() => run(() => cancelInvoice(projectId, view.id), () => setView(null))}
+          onEdit={() => { setForm({ edit: view }); setView(null); }} />
+      )}
+      {form && (
+        <InvoiceForm projectId={projectId} lines={form.edit ? lines.filter((l) => spendable.includes(l.id) || l.id === form.edit!.line_id).map((l) => ({ id: l.id, name: l.name, remaining: l.remaining + (l.id === form.edit!.line_id && form.edit!.status === "pending" ? Number(form.edit!.total) : 0) })) : spendLines}
+          initial={form.edit} initialLine={form.line} pending={pending} error={error} onClose={close(() => setForm(null))}
+          onSend={(fd) => run(() => submitInvoice(fd), () => setForm(null))} />
+      )}
+      {lineDlg && (
+        <LineDialog line={lineDlg === "new" ? null : lineDlg} editable={canEdit && open} committees={committees.filter((c) => !lines.some((l) => l.committee === c))}
+          canSpend={lineDlg !== "new" && spendable.includes(lineDlg.id)} invoices={lineDlg === "new" ? [] : invoices.filter((i) => i.line_id === lineDlg.id)}
+          pending={pending} error={error} onClose={close(() => setLineDlg(null))}
+          onSave={(v) => run(() => saveBudgetLine({ project: projectId, id: lineDlg === "new" ? null : lineDlg.id, ...v }), () => setLineDlg(null))}
+          onDelete={() => lineDlg !== "new" && run(() => deleteBudgetLine(projectId, lineDlg.id), () => setLineDlg(null))}
+          onUpload={() => { if (lineDlg !== "new") setForm({ edit: null, line: lineDlg.id }); setLineDlg(null); }}
+          onOpenInvoice={(i) => { setLineDlg(null); setView(i); }} />
+      )}
+      {finalize && (
+        <Modal open onClose={close(() => setFinalize(false))} title="اعتماد الميزانية التفصيلية" icon="flag"
+          footer={<>
+            <Button variant="ghost" onClick={close(() => setFinalize(false))}>إلغاء</Button>
+            <Button disabled={pending} onClick={() => run(() => finalizeBudget(projectId), () => setFinalize(false))}>اعتماد</Button>
+          </>}>
+          <FormError error={error} />
+          <p className="m-0 text-[15px] leading-7">
+            مجموع البنود {formatSAR(planned)}{cap !== null ? ` من المعتمد في المقترح ${formatSAR(cap)}` : ""}. بعد الاعتماد يكتمل متطلب «الميزانية التفصيلية»،
+            ويصل إشعار لقائد المرحلة، ولا يتغير مبلغ بند إلا بمناقلة.
+          </p>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Featured({ icon, badge, title, meta, action, onClick, primary = false }: {
+  icon: "flag" | "camera" | "warning"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void; primary?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick}
+      className={`group motion-lift cursor-pointer text-start text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 ${primary || icon === "warning" ? "border-s-4 border-orange" : ""}`}>
+      <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+        <Icon name={icon} size={24} />
+      </span>
+      <span className="flex-1 min-w-[200px] flex flex-col gap-1">
+        <span className="self-start">{badge}</span>
+        <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
+        {meta && <span className="text-[13px] text-muted">{meta}</span>}
+      </span>
+      <span className={`inline-flex items-center gap-2 rounded-[12px] font-semibold text-[15px] min-h-11 px-5 ${primary ? "bg-blue text-white group-hover:bg-[#2d539a]" : "border border-line-strong"}`}>
+        {action}
+        <Icon name="forward" size={18} />
+      </span>
+    </button>
+  );
+}
+
+export function InvoiceRow({ i, onOpen, meta, hideStatus = false }: { i: Invoice; onOpen: () => void; meta?: string; hideStatus?: boolean }) {
+  const st = INVOICE_STATUS[i.status];
+  return (
+    <li className="border-t border-line first:border-t-0 flex flex-col">
+      <button type="button" onClick={onOpen}
+        className="cursor-pointer text-start flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+        <span className="flex-1 min-w-0 flex flex-col">
+          <span className="text-[15px] font-semibold break-words">{i.vendor}</span>
+          <span className="text-[13px] text-muted">{meta ?? [i.line?.name, i.creator?.full_name, i.spent_on ? formatDate(i.spent_on) : null].filter(Boolean).join(" · ")}</span>
+        </span>
+        <span className="flex flex-col items-end gap-1 flex-none">
+          <span className="text-[15px] font-semibold whitespace-nowrap">{formatSAR(Number(i.total))}</span>
+          {!hideStatus && <Badge tone={st.tone}>{st.label}</Badge>}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+function LineDialog({ line, editable, committees, canSpend, invoices, pending, error, onClose, onSave, onDelete, onUpload, onOpenInvoice }: {
+  line: LineTotals | null; editable: boolean; committees: Committee[]; canSpend: boolean; invoices: Invoice[]; pending: boolean; error: string | null;
+  onClose: () => void; onSave: (v: { name: string; committee: Committee | null; planned: string; note: string }) => void;
+  onDelete: () => void; onUpload: () => void; onOpenInvoice: (i: Invoice) => void;
+}) {
+  const [name, setName] = useState(line?.name ?? "");
+  const [committee, setCommittee] = useState<Committee | "">("");
+  const [planned, setPlanned] = useState(line ? String(line.planned) : "");
+  const [note, setNote] = useState(line?.note ?? "");
+  const [confirmDel, setConfirmDel] = useState(false);
+  const deletable = editable && line && invoices.length === 0;
+  return (
+    <Modal open onClose={onClose} title={line ? line.name : "إضافة بند"} subtitle={line?.committee ? COMMITTEE_LABEL[line.committee] : line ? "بند عام" : undefined} icon="coins"
+      footer={
+        <div className="flex flex-wrap justify-between gap-2 w-full">
+          <span>
+            {deletable && (confirmDel ? (
+              <Button className="bg-danger! hover:bg-danger!" disabled={pending} onClick={onDelete}>تأكيد حذف البند</Button>
+            ) : (
+              <Button variant="ghost" onClick={() => setConfirmDel(true)}>حذف البند</Button>
+            ))}
+          </span>
+          <span className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={onClose}>إغلاق</Button>
+            {canSpend && !editable && <Button onClick={onUpload}><Icon name="camera" size={16} />فاتورة على هذا البند</Button>}
+            {editable && <Button disabled={pending} onClick={() => onSave({ name, committee: committee || null, planned, note })}>حفظ</Button>}
+          </span>
+        </div>
+      }>
+      <FormError error={error} />
+      {line && (
+        <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {([["المعتمد", line.planned], ["المصروف", line.spent], ["بانتظار المحاسب", line.reserved], ["المتبقي", line.remaining]] as const).map(([l, v]) => (
+            <div key={l} className="flex flex-col">
+              <dt className="text-[13px] text-muted">{l}</dt>
+              <dd className={`m-0 text-[15px] font-semibold ${l === "المتبقي" && v < 0 ? "text-orange" : ""}`}>{formatSAR(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {editable && (
+        <>
+          {!line && (
+            <>
+              <Field label="اسم البند">
+                <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="مثل: المواصلات" />
+              </Field>
+              {committees.length > 0 && (
+                <Field label="يتبع لجنة؟" hint="بند اللجنة ترفع اللجنة فواتيره، والبند العام يرفعها قائد المشروع.">
+                  <Select value={committee} onChange={(e) => { const c = e.target.value as Committee | ""; setCommittee(c); if (c) setName(COMMITTEE_LABEL[c]); }}>
+                    <option value="">بند عام</option>
+                    {committees.map((c) => <option key={c} value={c}>{COMMITTEE_LABEL[c]}</option>)}
+                  </Select>
+                </Field>
+              )}
+            </>
+          )}
+          <Field label="المبلغ المعتمد (ريال)" hint={line && line.spent + line.reserved > 0 ? `لا يقل عن المصروف والمحجوز: ${formatSAR(line.spent + line.reserved)}` : undefined}>
+            <Input type="number" inputMode="decimal" min={0} step="0.01" value={planned} onChange={(e) => setPlanned(e.target.value)} />
+          </Field>
+          <Field label="ملاحظة (اختياري)">
+            <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+          </Field>
+        </>
+      )}
+      {!editable && line?.note && <p className="m-0 text-[14px] text-muted">{line.note}</p>}
+      {line && (
+        <div className="flex flex-col">
+          <span className="text-[13px] font-semibold text-muted pb-1">الفواتير على البند</span>
+          {invoices.length ? (
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {invoices.map((i) => <InvoiceRow key={i.id} i={i} onOpen={() => onOpenInvoice(i)} meta={[i.creator?.full_name, i.spent_on ? formatDate(i.spent_on) : null].filter(Boolean).join(" · ")} />)}
+            </ul>
+          ) : (
+            <p className="m-0 text-[14px] text-muted">لا فواتير على هذا البند بعد.</p>
+          )}
+          {canSpend && editable && (
+            <span className="pt-2"><Button variant="link" onClick={onUpload}><Icon name="camera" size={16} />فاتورة على هذا البند</Button></span>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+

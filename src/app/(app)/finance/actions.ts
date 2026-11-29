@@ -1,0 +1,139 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+
+export type Result = { ok: true } | { ok: false; error: string };
+
+const MAX_FILE = 10 * 1024 * 1024;
+const uuid = z.uuid();
+const committee = z.enum(["development", "educational", "events", "sports", "food", "logistics", "motivation", "media", "improvement"]);
+const money = (msg: string) => z.coerce.number({ error: msg }).min(0, msg).max(10_000_000, "المبلغ كبير جداً");
+
+function dbError(e: { message?: string } | null, fallback: string) {
+  const m = e?.message ?? "";
+  return /[؀-ۿ]/.test(m) ? m : fallback;
+}
+
+function refresh(project?: string) {
+  revalidatePath("/finance");
+  revalidatePath("/");
+  if (project) revalidatePath(`/projects/${project}`, "layout");
+  return { ok: true } as const;
+}
+
+// ---------------------------------------------------------------- البنود
+
+const lineSchema = z.object({
+  project: z.uuid(),
+  id: uuid.nullable(),
+  name: z.string().trim().max(80),
+  committee: committee.nullable(),
+  planned: money("اكتب المبلغ"),
+  note: z.string().trim().max(300),
+});
+
+export async function saveBudgetLine(input: z.input<typeof lineSchema>): Promise<Result> {
+  const d = lineSchema.safeParse(input);
+  if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "بيانات غير صالحة" };
+  const v = d.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_budget_line", {
+    p_project: v.project, p_id: v.id, p_name: v.name, p_committee: v.committee, p_planned: v.planned, p_note: v.note,
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حفظ البند") };
+  return refresh(v.project);
+}
+
+export async function deleteBudgetLine(project: string, id: string): Promise<Result> {
+  if (!uuid.safeParse(id).success) return { ok: false, error: "طلب غير صالح" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_budget_line", { p_id: id });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حذف البند") };
+  return refresh(project);
+}
+
+export async function finalizeBudget(project: string): Promise<Result> {
+  if (!uuid.safeParse(project).success) return { ok: false, error: "طلب غير صالح" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("finalize_budget", { p_project: project });
+  if (error) return { ok: false, error: dbError(error, "تعذّر اعتماد الميزانية") };
+  return refresh(project);
+}
+
+// ---------------------------------------------------------------- الفواتير
+
+const invoiceSchema = z.object({
+  project: z.uuid(),
+  id: uuid.nullable(),
+  line: z.uuid({ error: "اختر البند" }),
+  vendor: z.string().trim().min(2, "اكتب الجهة").max(120),
+  subtotal: money("اكتب المبلغ").refine((n) => n > 0, "اكتب المبلغ"),
+  vat: money("الضريبة رقم"),
+  kind: z.enum(["tax", "non_tax", "none"]),
+  reason: z.string().trim().max(200),
+  pay: z.enum(["custody", "personal", "org"]),
+  spentOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  note: z.string().trim().max(500),
+});
+
+/** رفع فاتورة (أو تصحيح المعادة) مع صورتها */
+export async function submitInvoice(formData: FormData): Promise<Result> {
+  const get = (k: string) => String(formData.get(k) ?? "");
+  const d = invoiceSchema.safeParse({
+    project: get("project"), id: get("id") || null, line: get("line"), vendor: get("vendor"), subtotal: get("subtotal"),
+    vat: get("vat") || "0", kind: get("kind"), reason: get("reason"), pay: get("pay"), spentOn: get("spent_on") || null, note: get("note"),
+  });
+  if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "بيانات غير صالحة" };
+  const v = d.data;
+  const file = formData.get("file");
+  const supabase = await createClient();
+  let path: string | null = null;
+  let name: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 10 ميغابايت" };
+    if (!/^(image\/|application\/pdf)/.test(file.type)) return { ok: false, error: "ارفع صورة أو ملف PDF" };
+    const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
+    path = `projects/${v.project}/invoices/${crypto.randomUUID()}-${safe}`;
+    name = file.name.slice(0, 200);
+    const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
+    if (up.error) return { ok: false, error: "تعذّر رفع الصورة" };
+  }
+  const { error } = await supabase.rpc("submit_invoice", {
+    p_id: v.id, p_line: v.line, p_vendor: v.vendor, p_subtotal: v.subtotal, p_vat: v.kind === "tax" ? v.vat : 0, p_kind: v.kind,
+    p_no_doc_reason: v.kind === "none" ? v.reason : null, p_pay: v.pay, p_payer: null, p_spent_on: v.spentOn,
+    p_file_path: path, p_file_name: name, p_note: v.note,
+  });
+  if (error) {
+    if (path) await supabase.storage.from("project-files").remove([path]);
+    return { ok: false, error: dbError(error, "تعذّر رفع الفاتورة") };
+  }
+  return refresh(v.project);
+}
+
+export async function decideInvoice(project: string, id: string, decision: "approve" | "return" | "reject", note: string): Promise<Result> {
+  if (!uuid.safeParse(id).success || !["approve", "return", "reject"].includes(decision)) return { ok: false, error: "طلب غير صالح" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("decide_invoice", { p_id: id, p_decision: decision, p_note: note.trim().slice(0, 500) || null });
+  if (error) return { ok: false, error: dbError(error, "تعذّر تسجيل القرار") };
+  return refresh(project);
+}
+
+export async function approveInvoices(ids: string[]): Promise<Result & { count?: number }> {
+  const list = z.array(z.uuid()).min(1, "اختر فاتورة").max(300).safeParse(ids);
+  if (!list.success) return { ok: false, error: list.error.issues[0]?.message ?? "طلب غير صالح" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("approve_invoices", { p_ids: list.data });
+  if (error) return { ok: false, error: dbError(error, "تعذّر الاعتماد") };
+  revalidatePath("/projects", "layout");
+  return { ...refresh(), count: Number(data ?? 0) };
+}
+
+export async function cancelInvoice(project: string, id: string): Promise<Result> {
+  if (!uuid.safeParse(id).success) return { ok: false, error: "طلب غير صالح" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_invoice", { p_id: id });
+  if (error) return { ok: false, error: dbError(error, "تعذّر سحب الفاتورة") };
+  return refresh(project);
+}
