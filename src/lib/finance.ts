@@ -101,3 +101,80 @@ export function invoiceWarnings(i: Invoice, lineRemaining: number | undefined) {
 export function canApproveInvoices(u: { roles: readonly string[]; grants: readonly string[] }) {
   return u.roles.includes("accountant") || u.roles.includes("project_manager") || u.grants.includes("approve_invoices");
 }
+
+// ---------------------------------------------------------------- العهد والمناقلات
+
+export type CustodyAccount = {
+  holder_id: string;
+  holder_name: string;
+  project_id: string | null;
+  project_name: string | null;
+  section: string | null;
+  received: number;
+  sent: number;
+  spent: number;
+  settled: number;
+  balance: number;
+  pending_in: number;
+  pending_out: number;
+  last_at: string | null;
+};
+
+export type TransferStatus = "pending" | "received" | "rejected" | "cancelled";
+export type CustodyTransfer = {
+  id: string;
+  from_id: string | null;
+  from_project: string | null;
+  to_id: string;
+  project_id: string | null;
+  amount: number;
+  purpose: string;
+  note: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  status: TransferStatus;
+  reply_note: string | null;
+  created_by: string | null;
+  created_at: string;
+  answered_at: string | null;
+  sender?: { full_name: string } | null;
+  receiver?: { full_name: string } | null;
+  project?: { name: string } | null;
+  url?: string | null;
+};
+
+export const TRANSFER_STATUS: Record<TransferStatus, { label: string; tone: Tone }> = {
+  pending: { label: "بانتظار الاستلام", tone: "warning" },
+  received: { label: "مستلمة", tone: "success" },
+  rejected: { label: "لم تُستلم", tone: "danger" },
+  cancelled: { label: "مسحوبة", tone: "neutral" },
+};
+export const CUSTODY_PURPOSES = ["عهدة المرحلة للفصل", "عهدة المشروع", "مصروفات اللجنة", "مشتريات لقاء", "طوارئ"];
+
+export type MoveStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type BudgetMove = {
+  id: string;
+  project_id: string;
+  from_line: string;
+  to_line: string;
+  amount: number;
+  reason: string;
+  status: MoveStatus;
+  decision_note: string | null;
+  requested_by: string | null;
+  created_at: string;
+  decided_at: string | null;
+  requester?: { full_name: string } | null;
+};
+export const MOVE_STATUS: Record<MoveStatus, { label: string; tone: Tone }> = {
+  pending: { label: "بانتظار الاعتماد", tone: "warning" },
+  approved: { label: "معتمدة", tone: "success" },
+  rejected: { label: "مرفوضة", tone: "danger" },
+  cancelled: { label: "مسحوبة", tone: "neutral" },
+};
+export const EMERGENCY_LINE = "الطوارئ";
+
+/** من يصدر عهدة من الخزينة ويسوّي: المحاسب ومدير المشاريع */
+export function canManageCustody(u: { roles: readonly string[] }) {
+  return u.roles.includes("accountant") || u.roles.includes("project_manager");
+}

@@ -9,24 +9,54 @@ import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { FormError } from "@/components/settings/form";
 import { formatDate, formatSAR } from "@/lib/format";
 import { committeeOf } from "@/lib/team";
-import { isClean, sum, type Invoice } from "@/lib/finance";
-import { approveInvoices, decideInvoice } from "@/app/(app)/finance/actions";
+import { isClean, sum, type CustodyAccount, type CustodyTransfer, type Invoice } from "@/lib/finance";
+import { answerCustody, approveInvoices, cancelCustody, decideInvoice, reimburseInvoices, sendCustody, settleCustody } from "@/app/(app)/finance/actions";
+import { AccountRow, SendDialog, SettleDialog, TransferRow, TransferView, type Recipient } from "./CustodyParts";
 import { InvoiceView } from "./InvoiceDialogs";
 import { InvoiceRow } from "./BudgetBoard";
 
-/** طابور المحاسب (شاشة قصصية): كم ينتظر، ثم ما ينتظر قرارك، ثم آخر القرارات */
-export function InvoiceQueue({ queue, recent, remaining, canDecide, today }: {
+type Res = { ok: boolean; error?: string };
+type Reimb = Invoice & { payer: { full_name: string } | null };
+
+/** المالية (شاشة قصصية): كم ينتظر، ثم ما ينتظر قرارك، ثم الاسترداد والعهد، ثم آخر القرارات */
+export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userId, reimburse, accounts, transfers, canManage, recipients }: {
   queue: Invoice[];
   recent: Invoice[];
   remaining: Record<string, number>;
   canDecide: boolean;
   today: string;
+  userId: string;
+  reimburse: Reimb[];
+  accounts: CustodyAccount[];
+  transfers: CustodyTransfer[];
+  /** يصدر العهد من الخزينة ويسوّيها ويسجل الاسترداد (المحاسب ومدير المشاريع) */
+  canManage: boolean;
+  recipients: Recipient[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<Invoice | null>(null);
+  const [trView, setTrView] = useState<CustodyTransfer | null>(null);
+  const [settle, setSettle] = useState<CustodyAccount | null>(null);
+  const [sendDlg, setSendDlg] = useState(false);
+  const [rPicked, setRPicked] = useState<Set<string>>(() => new Set());
+  const run = (fn: () => Promise<Res>, after?: () => void) =>
+    start(async () => {
+      setError(null);
+      const r = await fn();
+      if (!r.ok) return setError(r.error ?? "تعذّر التنفيذ");
+      after?.();
+      router.refresh();
+    });
+  const close = (set: () => void) => () => { setError(null); set(); };
+  const incoming = transfers.filter((t) => t.to_id === userId && t.status === "pending");
+  const inHand = sum(accounts.filter((a) => a.balance > 0).map((a) => a.balance));
+  const openAcc = accounts.filter((a) => a.balance !== 0 || a.pending_in > 0);
+  const closedAcc = accounts.filter((a) => !openAcc.includes(a));
+  const rChosen = reimburse.filter((i) => rPicked.has(i.id));
+  const waitingCount = queue.length + incoming.length + (canManage ? reimburse.length : 0);
   const clean = useMemo(() => queue.filter((i) => isClean(i, remaining[i.line_id])), [queue, remaining]);
   const review = queue.filter((i) => !clean.includes(i));
   const [picked, setPicked] = useState<Set<string>>(() => new Set(clean.map((i) => i.id)));
@@ -44,16 +74,16 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today }: {
     });
 
   const stats = [
-    { label: "بانتظار قرارك", v: queue.length, hot: queue.length > 0 },
-    { label: "مبلغها (ر.س)", v: Math.round(sum(queue.map((i) => i.total))), money: true },
-    { label: "سليمة للاعتماد الجماعي", v: clean.length },
+    { label: "بانتظار قرارك", v: waitingCount, hot: waitingCount > 0 },
+    { label: "فواتير منتظرة (ر.س)", v: Math.round(sum(queue.map((i) => i.total))), money: true },
+    { label: "في يد أصحاب العهد (ر.س)", v: Math.round(inHand), money: true },
     { label: "أقدم انتظار (يوم)", v: oldest, hot: oldest >= 3 },
   ];
   const meta = (i: Invoice) => [i.project_name, i.line?.name ?? committeeOf(i.committee), i.creator?.full_name].filter(Boolean).join(" · ");
 
   return (
     <div className="flex flex-col gap-8">
-      <Section order={0} title="وين وصلنا" lead={queue.length ? `${queue.length} ${queue.length === 1 ? "فاتورة تنتظر" : "فواتير تنتظر"} القرار عبر المشاريع.` : "لا شيء ينتظر القرار الآن."}>
+      <Section order={0} title="وين وصلنا" lead={waitingCount ? `${waitingCount} ${waitingCount === 1 ? "طلب ينتظر" : "طلبات تنتظر"} القرار عبر المشاريع.` : "لا شيء ينتظر القرار الآن."}>
         <Surface className="py-5">
           <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4">
             {stats.map((s) => (
@@ -72,6 +102,14 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today }: {
         lead={canDecide ? "السليمة محددة للاعتماد الجماعي. ما عليه ملاحظة أو بلا فاتورة يُفتح ويُقرر وحده." : "تقدر تفتح الفاتورة وتشوفها، والقرار للمحاسب."}>
         <FormError error={error} />
         {notice && <p role="status" className="m-0 px-1 text-[14px] text-success">{notice}</p>}
+        {incoming.length > 0 && (
+          <Surface>
+            <p className="m-0 pt-3 pb-1 text-[13px] font-semibold text-muted">عهدة بانتظار تأكيد استلامك</p>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {incoming.map((t) => <TransferRow key={t.id} t={t} showProject onOpen={() => setTrView(t)} />)}
+            </ul>
+          </Surface>
+        )}
         {queue.length === 0 ? (
           <Surface><p className="m-0 py-4 text-[15px] text-muted">كل الفواتير مقررة. أي فاتورة جديدة تُرفع تظهر هنا ويصلك إشعار بها.</p></Surface>
         ) : (
@@ -115,7 +153,62 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today }: {
         )}
       </Section>
 
-      <Section order={2} title="آخر القرارات" lead={recent.length ? undefined : "تظهر هنا الفواتير بعد اعتمادها أو إعادتها أو رفضها."}>
+      {canManage && reimburse.length > 0 && (
+        <Section order={2} title="للاسترداد" lead="فواتير دفعها أصحابها شخصياً واعتُمدت. حدّد ما صرفته لهم.">
+          <Surface>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-1">
+              <span className="text-[13px] font-semibold text-muted">{formatSAR(sum(reimburse.map((i) => i.total)))} {people(new Set(reimburse.map((i) => i.payer_id)).size)}</span>
+              <Button variant="ghost" disabled={pending || rChosen.length === 0}
+                onClick={() => run(() => reimburseInvoices(rChosen.map((i) => i.id)), () => setRPicked(new Set()))}>
+                <Icon name="check" size={16} />
+                صُرف ({rChosen.length}) · {formatSAR(sum(rChosen.map((i) => i.total)))}
+              </Button>
+            </div>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {reimburse.map((i) => (
+                <li key={i.id} className="border-t border-line first:border-t-0 flex items-center gap-1">
+                  <label className="w-10 h-10 inline-flex items-center justify-center flex-none cursor-pointer">
+                    <input type="checkbox" checked={rPicked.has(i.id)} aria-label={`تحديد ${i.vendor}`} className="w-5 h-5 accent-[var(--color-blue)]"
+                      onChange={() => setRPicked((x) => { const n = new Set(x); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} />
+                  </label>
+                  <ul className="flex-1 min-w-0 m-0 p-0 list-none flex flex-col">
+                    <InvoiceRow i={i} hideStatus onOpen={() => setView(i)} meta={`لـ ${i.payer?.full_name ?? ""} · ${i.project_name}`} />
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </Surface>
+        </Section>
+      )}
+
+      <Section order={3} title="العهد عبر المشاريع"
+        lead={accounts.length ? "من الخزينة إلى قادة المراحل، ثم المشاريع واللجان. لا يُغلق مشروع وفيه عهدة مفتوحة." : "حين تُحوَّل عهدة تظهر هنا مع رصيد كل صاحب عهدة."}
+        action={canManage ? <Button variant="link" onClick={() => setSendDlg(true)}><Icon name="wallet" size={16} />تحويل عهدة</Button> : undefined}>
+        {accounts.length > 0 && (
+          <Surface>
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {openAcc.map((a) => <AccountRow key={`${a.holder_id}${a.project_id}`} a={a} showProject onOpen={canManage ? () => setSettle(a) : undefined} />)}
+            </ul>
+            {openAcc.length === 0 && <p className="m-0 py-3 text-[15px] text-muted">كل العهد مسوّاة.</p>}
+            <MoreList count={closedAcc.length + transfers.length}>
+              {closedAcc.length > 0 && (
+                <>
+                  <p className="m-0 pt-1 pb-1 text-[13px] font-semibold text-muted">عهد مسوّاة</p>
+                  <ul className="m-0 p-0 list-none flex flex-col">
+                    {closedAcc.map((a) => <AccountRow key={`${a.holder_id}${a.project_id}`} a={a} showProject />)}
+                  </ul>
+                </>
+              )}
+              <p className="m-0 pt-3 pb-1 text-[13px] font-semibold text-muted">سجل التحويلات</p>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {transfers.map((t) => <TransferRow key={t.id} t={t} showProject onOpen={() => setTrView(t)} />)}
+              </ul>
+            </MoreList>
+          </Surface>
+        )}
+      </Section>
+
+      <Section order={4} title="آخر القرارات" lead={recent.length ? undefined : "تظهر هنا الفواتير بعد اعتمادها أو إعادتها أو رفضها."}>
         {recent.length > 0 && (
           <Surface>
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -142,9 +235,25 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today }: {
           })}
           onCancel={() => {}} onEdit={() => {}} />
       )}
+      {trView && (
+        <TransferView t={trView} me={userId} pending={pending} error={error} onClose={close(() => setTrView(null))}
+          onAnswer={(a, note) => run(() => answerCustody(trView.project_id, trView.id, a, note), () => setTrView(null))}
+          onCancel={() => run(() => cancelCustody(trView.project_id, trView.id), () => setTrView(null))} />
+      )}
+      {settle && (
+        <SettleDialog a={settle} pending={pending} error={error} onClose={close(() => setSettle(null))}
+          onSettle={(ret, note) => run(() => settleCustody(settle.holder_id, settle.project_id, settle.balance < 0 ? "0" : ret, note), () => setSettle(null))} />
+      )}
+      {sendDlg && (
+        <SendDialog sources={[{ key: "o", source: "org", fromProject: null, label: "الخزينة", available: null }]} recipients={recipients}
+          project={null} projectLabel="عهدة المرحلة لقائدها" pending={pending} error={error}
+          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(() => sendCustody(fd), () => setSendDlg(false))} />
+      )}
     </div>
   );
 }
+
+const people = (n: number) => (n === 1 ? "لشخص واحد" : n === 2 ? "لشخصين" : `لـ ${n} أشخاص`);
 
 function reasonOf(i: Invoice, rem: number | undefined) {
   if (i.kind === "none") return "بدون فاتورة";

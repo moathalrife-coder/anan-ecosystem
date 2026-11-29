@@ -5,10 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { listProjects } from "@/lib/data/projects";
 import { listProposals } from "@/lib/data/proposals";
 import { listTasks } from "@/lib/data/tasks";
-import { invoiceInbox } from "@/lib/data/finance";
-import { canApproveInvoices } from "@/lib/finance";
+import { invoiceInbox, moneyInbox } from "@/lib/data/finance";
+import { canApproveInvoices, EMERGENCY_LINE } from "@/lib/finance";
 import { formatSAR } from "@/lib/format";
-import { canDecideAdvance, canDecideStep, WRITER_ROLES } from "@/lib/proposals";
+import { canDecideAdvance, canDecideStep, isPMIn, WRITER_ROLES } from "@/lib/proposals";
 import { canDecideTeam, committeeOf, dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { PHASE_NAMES, ROLE_LABEL, SECTION_LABEL, STAGE_LABEL, describeAssignment, type IconName } from "@/lib/roles";
 import { PageBody } from "@/components/pages/PageBody";
@@ -31,13 +31,14 @@ export default async function HomePage() {
   const field = user.roles.some((r) => WRITER_ROLES.includes(r));
 
   const approver = canApproveInvoices(user);
-  const [projects, proposals, tasks, transitions, reqs, invoices] = await Promise.all([
+  const [projects, proposals, tasks, transitions, reqs, invoices, money] = await Promise.all([
     field || user.roles.includes("accountant") ? listProjects() : Promise.resolve([]),
     field ? listProposals() : Promise.resolve([]),
     field ? listTasks() : Promise.resolve([]),
     field ? supabase.from("phase_transitions").select("id, project_id, to_phase, created_at").eq("status", "pending") : Promise.resolve({ data: [] }),
     field ? supabase.from("project_requirements").select("project_id, phase, done_at, exception_note") : Promise.resolve({ data: [] }),
     invoiceInbox(user.id, approver),
+    moneyInbox(user.id),
   ]);
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
   const active = projects.filter((p) => p.status === "active");
@@ -104,6 +105,41 @@ export default async function HomePage() {
         state: "بانتظار مراجعتك",
         tone: "warning",
         href: `/projects/${t.project_id}/tasks?t=${t.id}`,
+        action: "مراجعة",
+      }),
+    );
+  money.transfers.forEach((t) =>
+    inbox.push({
+      key: `c${t.id}`,
+      group: 3,
+      at: t.created_at,
+      title: `عهدة ${formatSAR(Number(t.amount))} من ${t.sender?.full_name ?? "الخزينة"}`,
+      meta: t.project_id ? byId[t.project_id]?.name ?? t.purpose : t.purpose,
+      icon: "wallet",
+      state: "بانتظار تأكيد استلامك",
+      tone: "warning",
+      href: t.project_id ? `/projects/${t.project_id}/budget` : "/finance",
+      action: "تأكيد",
+    }),
+  );
+  money.moves
+    .filter((m) => {
+      const p = byId[m.project_id];
+      if (!p) return false;
+      if (m.from?.name === EMERGENCY_LINE) return isPMIn(user.assignments, p.section);
+      return isPMIn(user.assignments, p.section) || (canDecideAdvance(user.assignments, p) && m.requested_by !== user.id);
+    })
+    .forEach((m) =>
+      inbox.push({
+        key: `v${m.id}`,
+        group: 3,
+        at: m.created_at,
+        title: `مناقلة: ${m.from?.name ?? ""} ← ${m.to?.name ?? ""}`,
+        meta: `${byId[m.project_id].name} · ${formatSAR(Number(m.amount))}`,
+        icon: "coins",
+        state: "بانتظار قرارك",
+        tone: "warning",
+        href: `/projects/${m.project_id}/budget`,
         action: "مراجعة",
       }),
     );
