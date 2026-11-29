@@ -19,11 +19,13 @@ type Res = { ok: boolean; error?: string };
 type Reimb = Invoice & { payer: { full_name: string } | null };
 
 /** المالية (شاشة قصصية): كم ينتظر، ثم ما ينتظر قرارك، ثم الاسترداد والعهد، ثم آخر القرارات */
-export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userId, reimburse, accounts, transfers, canManage, recipients, projects, reports }: {
+export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, stageProjects = [], today, userId, reimburse, accounts, transfers, canManage, recipients, projects, reports }: {
   queue: Invoice[];
   recent: Invoice[];
   remaining: Record<string, number>;
   canDecide: boolean;
+  /** مشاريع يعتمد فواتيرها المستخدم كقائد مرحلة (عدا فواتيره) */
+  stageProjects?: string[];
   today: string;
   userId: string;
   reimburse: Reimb[];
@@ -37,6 +39,8 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
   reports?: ReactNode;
 }) {
   const router = useRouter();
+  const canInv = (i: Invoice) => canAll || (stageProjects.includes(i.project_id) && i.created_by !== userId);
+  const canDecide = canAll || stageProjects.length > 0;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,8 +66,8 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
   const waitingCount = queue.length + incoming.length + (canManage ? reimburse.length : 0);
   const clean = useMemo(() => queue.filter((i) => isClean(i, remaining[i.line_id])), [queue, remaining]);
   const review = queue.filter((i) => !clean.includes(i));
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(clean.map((i) => i.id)));
-  const chosen = clean.filter((i) => picked.has(i.id));
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(clean.filter(canInv).map((i) => i.id)));
+  const chosen = clean.filter((i) => picked.has(i.id) && canInv(i));
   const oldest = queue[0] ? Math.max(0, Math.round((Date.parse(today) - Date.parse(queue[0].created_at.slice(0, 10))) / 86400000)) : 0;
 
   const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -131,7 +135,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
                 <ul className="m-0 p-0 list-none flex flex-col">
                   {clean.map((i) => (
                     <li key={i.id} className="border-t border-line first:border-t-0 flex items-center gap-1">
-                      {canDecide && (
+                      {canInv(i) && (
                         <label className="w-10 h-10 inline-flex items-center justify-center flex-none cursor-pointer">
                           <input type="checkbox" checked={picked.has(i.id)} onChange={() => toggle(i.id)} aria-label={`تحديد ${i.vendor}`} className="w-5 h-5 accent-[var(--color-blue)]" />
                         </label>
@@ -231,7 +235,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide, today, userI
       {reports}
 
       {view && (
-        <InvoiceView inv={view} remaining={remaining[view.line_id]} canDecide={canDecide} mine={false} showProject pending={pending} error={error}
+        <InvoiceView inv={view} remaining={remaining[view.line_id]} canDecide={canInv(view)} mine={false} showProject pending={pending} error={error}
           onClose={() => { setError(null); setView(null); }}
           onDecide={(d, note) => start(async () => {
             setError(null);

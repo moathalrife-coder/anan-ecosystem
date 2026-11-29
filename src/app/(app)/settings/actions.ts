@@ -338,3 +338,14 @@ export async function deleteCalendarRow(table: "academic_terms" | "calendar_even
   if (error || !count) return { ok: false, error: dbError(error, "تعذّر الحذف") };
   return done();
 }
+
+// ------------------------------------------------------------------ صلاحيات الاعتماد
+
+/** تعديل قاعدة اعتماد عامة، أو استثناء مشروع (value = null يلغي الاستثناء) */
+export async function setApprovalRule(key: string, projectId: string | null, value: string | null): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_approval_rule", { p_key: key, p_project: projectId, p_value: value });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حفظ الصلاحية") };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

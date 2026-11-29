@@ -1,10 +1,11 @@
 import type { CurrentUser } from "@/lib/auth/session";
 import type { IconName } from "@/lib/roles";
 
-export type SettingsSection = "users" | "types" | "templates" | "calendar" | "org" | "audit";
+export type SettingsSection = "users" | "approvals" | "types" | "templates" | "calendar" | "org" | "audit";
 
 export const SETTINGS_SECTIONS: { key: SettingsSection; label: string; icon: IconName; href: string }[] = [
   { key: "users", label: "المستخدمون", icon: "users", href: "/settings/users" },
+  { key: "approvals", label: "صلاحيات الاعتماد", icon: "shield", href: "/settings/approvals" },
   { key: "types", label: "أنواع المشاريع", icon: "projects", href: "/settings/types" },
   { key: "templates", label: "القوالب", icon: "checklist", href: "/settings/templates" },
   { key: "calendar", label: "التقويم الدراسي", icon: "calendar", href: "/settings/calendar" },
@@ -25,13 +26,14 @@ export function settingsAccess(user: CurrentUser) {
   const isTop = role === "top_management";
   const tplGrant = user.grants.includes("edit_templates") && role !== "design_vendor";
   const sections: SettingsSection[] =
-    isPM || isTop ? ["users", "types", "templates", "calendar", "org", "audit"] : tplGrant ? ["types", "templates"] : [];
+    isPM || isTop ? ["users", "approvals", "types", "templates", "calendar", "org", "audit"] : tplGrant ? ["types", "templates"] : [];
   return {
     sections,
     canManageUsers: isPM && !user.impersonating,
     canEditTemplates: isPM || tplGrant,
     canEditOrg: isPM,
     canEditCalendar: isPM,
+    canEditApprovals: isPM,
     readOnly: isTop && !tplGrant,
   };
 }

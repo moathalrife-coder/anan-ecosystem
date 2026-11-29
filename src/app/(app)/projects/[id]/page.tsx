@@ -5,6 +5,7 @@ import { listTasks } from "@/lib/data/tasks";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PHASE_NAMES } from "@/lib/roles";
 import { canDecideAdvance, canEditProject } from "@/lib/proposals";
+import { getRules } from "@/lib/data/approvals";
 import { dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
@@ -28,7 +29,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   const user = await getCurrentUser();
   const today = riyadhToday();
   const project = (await getProject(id))!;
-  const [{ requirements, transitions }, tasks] = await Promise.all([getProjectStages(id), listTasks(id)]);
+  const [{ requirements, transitions }, tasks, rules] = await Promise.all([getProjectStages(id), listTasks(id), getRules()]);
   const cur = project.current_phase;
   const list = requirements.filter((r) => r.phase === cur);
   const ready = list.filter((r) => r.done_at || r.exception_note).length;
@@ -36,7 +37,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   const pct = list.length ? Math.round((ready / list.length) * 100) : 100;
   const pendingTr = transitions.find((t) => t.status === "pending");
   const canEdit = canEditProject(user.id, user.assignments, project);
-  const canDecide = canDecideAdvance(user.assignments, project);
+  const canDecide = canDecideAdvance(user.assignments, project, rules);
   const canAdvance = canEdit && !pendingTr && cur < 6;
 
   const open = tasks.filter((t) => t.status === "open" || t.status === "returned" || t.status === "review");

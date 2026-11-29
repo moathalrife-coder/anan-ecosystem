@@ -50,11 +50,13 @@ export function ProposalForm({
   types,
   assignments,
   returnNotes,
+  skipTop = false,
 }: {
   initial: ProposalDraft;
   types: TypeOption[];
   assignments: RoleAssignment[];
   returnNotes?: { card?: string | null; budget?: string | null; by?: string };
+  skipTop?: boolean;
 }) {
   const router = useRouter();
   const [v, setV] = useState<ProposalDraft>(() => ({
@@ -137,7 +139,7 @@ export function ProposalForm({
   ];
   const ready = checks.every((c) => c.ok);
   const sectionOptions: Section[] = ["boys", "girls"];
-  const first = firstStepFor(assignments, v.section, v.stage_level);
+  const first = firstStepFor(assignments, v.section, v.stage_level, skipTop);
 
   const lineRow = (l: BudgetLine, i: number) => (
     <div key={l.name} className="grid grid-cols-[minmax(0,1fr)_120px] sm:grid-cols-[150px_minmax(0,1fr)_140px] gap-2 items-center py-2 border-t border-line first:border-t-0">
@@ -372,7 +374,7 @@ export function ProposalForm({
         <Card>
           <CardTitle className="text-[16px]!">مسار الاعتماد</CardTitle>
           <Caption>يمر مقترحك بهذه الخطوات، وفي كل خطوة يمكن إعادته إليك مع ملاحظات للتعديل.</Caption>
-          <ChainPath first={first} current={null} />
+          <ChainPath first={first} current={null} skipTop={skipTop} />
         </Card>
         <div className="flex flex-col gap-2">
           <Button
