@@ -110,3 +110,41 @@ body {
     print-color-adjust: exact;
   }
 }
+
+/* ==========================================================
+   الحركة (دليل التصميم §6): قصيرة، ولها معنى، وتختفي مع «تقليل الحركة»
+   ========================================================== */
+@keyframes anan-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes anan-fill {
+  from { transform: scaleX(0); }
+}
+@keyframes anan-fade {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+/* القسم يظهر بدوره: مرّر --i (0، 1، 2…) */
+.motion-rise {
+  animation: anan-rise 480ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+/* شريط يمتلئ من بدايته (اليمين في العربية) */
+.motion-fill {
+  transform-origin: right;
+  animation: anan-fill 900ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(300ms + var(--i, 0) * 70ms);
+}
+/* بطاقة أو صف يرتفع قليلاً عند المرور */
+.motion-lift {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms, background-color 160ms;
+}
+@media (hover: hover) {
+  .motion-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-pop);
+  }
+}
+details[open] > .motion-open {
+  animation: anan-fade 220ms ease-out both;
+}

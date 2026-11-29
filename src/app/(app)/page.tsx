@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { PhaseTrack } from "@/components/ui/PhaseTrack";
+import { CountUp } from "@/components/ui/CountUp";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
@@ -148,7 +149,7 @@ export default async function HomePage() {
   return (
     <PageBody gap="gap-8">
       {/* ١. وين وصلنا: التحية والحال في جملة، والأرقام الأهم بلا صناديق */}
-      <section className="print-flat bg-navy-soft rounded-[20px] p-5 sm:p-8 text-white flex flex-col gap-6">
+      <section className="motion-rise print-flat bg-navy-soft rounded-[20px] p-5 sm:p-8 text-white flex flex-col gap-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 min-w-0">
             {scope && <span className="text-[13px] text-on-navy">{scope}</span>}
@@ -167,7 +168,7 @@ export default async function HomePage() {
             {stats.map((s) => (
               <Link key={s.label} href={s.href} className="no-underline text-white hover:text-white flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-white/15 sm:ps-5 sm:first:ps-1 rounded-[8px]">
                 <dt className="text-[13px] text-on-navy">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}>{s.v}</dd>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}><CountUp value={s.v} /></dd>
               </Link>
             ))}
           </dl>
@@ -175,7 +176,7 @@ export default async function HomePage() {
       </section>
 
       {!field ? (
-        <Section title="لوحتك">
+        <Section title="لوحتك" order={1}>
           <Surface className="py-4">
             <Caption>
               {user.assignments.length === 0
@@ -187,7 +188,7 @@ export default async function HomePage() {
       ) : (
         <>
           {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
-          <Section id="now" title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
+          <Section id="now" order={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
             {!first ? (
               <Surface className="py-6 flex items-center gap-3">
                 <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
@@ -199,7 +200,7 @@ export default async function HomePage() {
               <div className="flex flex-col gap-3">
                 <Link
                   href={first.href}
-                  className="group no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange"
+                  className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange"
                 >
                   <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
                     <Icon name={first.icon} size={24} />
@@ -233,6 +234,7 @@ export default async function HomePage() {
           {/* ٣. التفاصيل: المشاريع وأسبوعك */}
           <div className="flex flex-col tabs:flex-row gap-8 tabs:gap-6 items-start">
             <Section
+              order={2}
               className="flex-1 w-full"
               title="مشاريعك"
               lead="وين وصل كل مشروع في رحلته."
@@ -245,7 +247,7 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {active.map((p) => (
                       <li key={p.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${p.id}`} className="no-underline text-navy hover:text-navy flex flex-col gap-3 py-4">
+                        <Link href={`/projects/${p.id}`} className="no-underline text-navy hover:text-navy flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
                           <span className="flex flex-wrap items-start justify-between gap-2">
                             <span className="flex flex-col min-w-0">
                               <span className="font-semibold text-[15px]">{p.name}</span>
@@ -264,7 +266,7 @@ export default async function HomePage() {
               )}
             </Section>
 
-            <Section className="w-full tabs:w-[340px] flex-none" title="أسبوعك" lead="مواعيد مهامك في الأيام السبعة القادمة.">
+            <Section order={3} className="w-full tabs:w-[340px] flex-none" title="أسبوعك" lead="مواعيد مهامك في الأيام السبعة القادمة.">
               <Surface>
                 {agenda.length === 0 ? (
                   <Caption className="py-3">لا مواعيد على مهامك هذا الأسبوع.</Caption>
@@ -272,7 +274,7 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {agenda.map((t) => (
                       <li key={t.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2">
+                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
                           <span className={`min-w-[68px] text-center rounded-[10px] px-2 py-1.5 text-[13px] font-semibold ${t.due_on === today ? "bg-orange text-navy" : "bg-[#e8eef8]"}`}>
                             {t.due_on === today ? "اليوم" : dueText(t.due_on, today)}
                           </span>
@@ -297,7 +299,7 @@ export default async function HomePage() {
 function InboxRow({ i }: { i: InboxItem }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={i.href} className="no-underline text-navy hover:text-navy flex items-start gap-3 py-3 min-h-14">
+      <Link href={i.href} className="group no-underline text-navy hover:text-navy flex items-start gap-3 py-3 min-h-14 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
         <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name={i.icon} size={18} />
         </span>
@@ -309,7 +311,7 @@ function InboxRow({ i }: { i: InboxItem }) {
         <span className="hidden sm:inline-flex self-center"><Badge tone={i.tone}>{i.state}</Badge></span>
         <span className="self-center inline-flex items-center gap-1 text-[14px] font-semibold text-blue min-h-10">
           <span className="hidden sm:inline">{i.action}</span>
-          <Icon name="forward" size={16} />
+          <Icon name="forward" size={16} className="transition-transform group-hover:-translate-x-1" />
         </span>
       </Link>
     </li>

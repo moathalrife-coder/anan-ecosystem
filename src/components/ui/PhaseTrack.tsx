@@ -1,3 +1,4 @@
+import type React from "react";
 import { PHASE_NAMES } from "@/lib/roles";
 
 /**
@@ -13,7 +14,7 @@ export function PhaseTrack({ phase, readiness }: { phase: number; readiness: num
           const fill = n < phase ? 100 : n === phase ? (readiness ?? 0) : 0;
           return (
             <span key={n} className={`flex-1 h-2 rounded-full overflow-hidden ${n === phase ? "bg-orange/20" : "bg-[#e8eef8]"}`}>
-              <span className={`block h-full rounded-full ${n === phase ? "bg-orange" : "bg-blue"}`} style={{ width: `${fill}%` }} />
+              <span className={`motion-fill block h-full rounded-full ${n === phase ? "bg-orange" : "bg-blue"}`} style={{ width: `${fill}%`, "--i": i } as React.CSSProperties} />
             </span>
           );
         })}

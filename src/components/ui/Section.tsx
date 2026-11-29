@@ -1,3 +1,4 @@
+import type React from "react";
 import type { ReactNode } from "react";
 
 /**
@@ -10,6 +11,7 @@ export function Section({
   action,
   children,
   id,
+  order,
   className = "",
 }: {
   title: ReactNode;
@@ -17,14 +19,20 @@ export function Section({
   action?: ReactNode;
   children: ReactNode;
   id?: string;
+  /** ترتيب ظهوره في القصة (0، 1، 2…)؛ يفعّل حركة الظهور */
+  order?: number;
   className?: string;
 }) {
   return (
-    <section id={id} className={`flex flex-col gap-3 min-w-0 scroll-mt-4 ${className}`}>
+    <section
+      id={id}
+      className={`flex flex-col gap-3 min-w-0 scroll-mt-4 ${order !== undefined ? "motion-rise" : ""} ${className}`}
+      style={order !== undefined ? ({ "--i": order } as React.CSSProperties) : undefined}
+    >
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
         <div className="flex flex-col gap-0.5 min-w-0">
           <h2 className="m-0 font-display text-[20px] leading-8 font-semibold text-navy">{title}</h2>
-          {lead && <p className="m-0 text-[14px] leading-[22px] text-muted">{lead}</p>}
+          {lead && <p className="m-0 text-[15px] leading-6 text-muted">{lead}</p>}
         </div>
         {action && <div className="no-print">{action}</div>}
       </div>
@@ -52,7 +60,7 @@ export function MoreList({ count, children }: { count: number; children: ReactNo
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      {children}
+      <div className="motion-open">{children}</div>
     </details>
   );
 }
