@@ -8,12 +8,14 @@ import { listTasks } from "@/lib/data/tasks";
 import { canDecideAdvance, canDecideStep, WRITER_ROLES } from "@/lib/proposals";
 import { canDecideTeam, committeeOf, dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { PHASE_NAMES, ROLE_LABEL, SECTION_LABEL, STAGE_LABEL, describeAssignment, type IconName } from "@/lib/roles";
-import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
-import { Card, CardTitle, Caption } from "@/components/ui/Card";
+import { Caption } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { MoreList, Section, Surface } from "@/components/ui/Section";
+import { PhaseTrack } from "@/components/ui/PhaseTrack";
+import { CountUp } from "@/components/ui/CountUp";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
@@ -134,169 +136,184 @@ export default async function HomePage() {
         ? `عندك ${late.length === 1 ? "مهمة متأخرة" : `${late.length} مهام متأخرة`}.`
         : "لا شيء ينتظرك الآن.";
 
-  const stats: { label: string; scope: string; v: number; icon: IconName; tile: string; href: string; hot?: boolean }[] = [
-    { label: "تنتظر قرارك", scope: "مقترحات وفرق وانتقال مراحل ومخرجات", v: decisions, icon: "hourglass", tile: "bg-[#fdebd9] text-navy", href: "#inbox", hot: decisions > 0 },
-    { label: "مهامي المتأخرة", scope: "عليك أنت", v: late.length, icon: "clock", tile: "bg-danger-bg text-danger", href: "/tasks" },
-    { label: "مهام متأخرة", scope: "في كل مشاريعك", v: lateAll, icon: "warning", tile: "bg-warning-bg text-[#8f5a00]", href: "/tasks" },
-    { label: "مشاريع قائمة", scope: "ضمن صلاحياتك", v: active.length, icon: "projects", tile: "bg-blue-tint text-blue", href: "/projects" },
+  const stats: { label: string; v: number; href: string; hot?: boolean }[] = [
+    { label: "تنتظر قرارك", v: decisions, href: "#now", hot: decisions > 0 },
+    { label: "مهامي المتأخرة", v: late.length, href: "/tasks", hot: late.length > 0 },
+    { label: "متأخرة في مشاريعك", v: lateAll, href: "/tasks" },
+    { label: "مشاريع قائمة", v: active.length, href: "/projects" },
   ];
+  const [first, ...rest] = inbox;
+  const shown = rest.slice(0, 3);
+  const hidden = rest.slice(3);
 
   return (
-    <PageBody>
-      <TitleTile
-        crumb={scope || "لوحتي"}
-        title={`أهلاً ${user.fullName}`}
-        meta={<span>{summary}</span>}
-        actions={
-          field ? (
-            <ButtonLink href="/projects/proposals/new" variant="onNavy">
+    <PageBody gap="gap-8">
+      {/* ١. وين وصلنا: التحية والحال في جملة، والأرقام الأهم بلا صناديق */}
+      <section className="motion-rise print-flat bg-navy-soft rounded-[20px] p-5 sm:p-8 text-white flex flex-col gap-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            {scope && <span className="text-[13px] text-on-navy">{scope}</span>}
+            <h1 className="m-0 font-display text-[32px] leading-[44px] font-semibold">أهلاً {user.fullName}</h1>
+            <p className="m-0 text-[15px] leading-6 text-on-navy-strong">{summary}</p>
+          </div>
+          {field && (
+            <ButtonLink href="/projects/proposals/new" variant="onNavy" className="no-print">
               <Icon name="plus" size={18} />
               مقترح مشروع جديد
             </ButtonLink>
-          ) : undefined
-        }
-      />
-
-      {!field ? (
-        <Card>
-          <CardTitle>
-            <Icon name="info" size={24} className="text-blue" />
-            لوحتك
-          </CardTitle>
-          <Caption>
-            {user.assignments.length === 0
-              ? "لم يُسند لك دور بعد. تواصل مع مدير المشاريع."
-              : "صفحات دورك تُبنى في مراحلها القادمة، وتظهر هنا أرقامها وما ينتظرك فيها."}
-          </Caption>
-        </Card>
-      ) : (
-        <>
-          <div className="grid gap-3 grid-cols-2 tabs:grid-cols-4">
+          )}
+        </div>
+        {field && (
+          <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-white/15 pt-5">
             {stats.map((s) => (
-              <Link
-                key={s.label}
-                href={s.href}
-                className={`rounded-[16px] bg-surface p-4 flex flex-col gap-2 no-underline text-navy hover:text-navy shadow-[var(--shadow-card)] ${
-                  s.hot ? "ring-2 ring-orange" : ""
-                }`}
-              >
-                <span className={`w-10 h-10 rounded-[12px] inline-flex items-center justify-center ${s.tile}`}>
-                  <Icon name={s.icon} size={22} />
-                </span>
-                <span className="font-display text-[28px] font-bold leading-8">{s.v}</span>
-                <span className="flex flex-col">
-                  <span className="text-[14.5px] font-semibold">{s.label}</span>
-                  <span className="text-[12.5px] text-muted">{s.scope}</span>
-                </span>
+              <Link key={s.label} href={s.href} className="no-underline text-white hover:text-white flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-white/15 sm:ps-5 sm:first:ps-1 rounded-[8px]">
+                <dt className="text-[13px] text-on-navy">{s.label}</dt>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}><CountUp value={s.v} /></dd>
               </Link>
             ))}
-          </div>
+          </dl>
+        )}
+      </section>
 
-          <div className="flex flex-col tabs:flex-row gap-4 items-start">
-            <Card className="flex-1 min-w-0 w-full">
-              <span id="inbox" aria-hidden />
-              <CardTitle>
-                <Icon name="hourglass" size={24} className="text-blue" />
-                تنتظرك
-              </CardTitle>
-              {inbox.length === 0 ? (
+      {!field ? (
+        <Section title="لوحتك" order={1}>
+          <Surface className="py-4">
+            <Caption>
+              {user.assignments.length === 0
+                ? "لم يُسند لك دور بعد. تواصل مع مدير المشاريع."
+                : "صفحات دورك تُبنى في مراحلها القادمة، وتظهر هنا أرقامها وما ينتظرك فيها."}
+            </Caption>
+          </Surface>
+        </Section>
+      ) : (
+        <>
+          {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
+          <Section id="now" order={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
+            {!first ? (
+              <Surface className="py-6 flex items-center gap-3">
+                <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
+                  <Icon name="check" size={22} />
+                </span>
                 <Caption>لا شيء ينتظرك الآن. ستظهر هنا القرارات المطلوبة منك والمهام المتأخرة.</Caption>
-              ) : (
-                <ul className="m-0 p-0 list-none flex flex-col">
-                  {inbox.map((i) => (
-                    <li key={i.key} className="border-t border-line first:border-t-0">
-                      <Link href={i.href} className="no-underline text-navy hover:text-navy flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 min-h-12">
-                        <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-                          <Icon name={i.icon} size={18} />
-                        </span>
-                        <span className="flex-1 min-w-[180px] flex flex-col">
-                          <span className="font-semibold text-[14.5px]">{i.title}</span>
-                          <span className="text-[13px] text-muted">{i.meta}</span>
-                        </span>
-                        <Badge tone={i.tone}>{i.state}</Badge>
-                        <span className="text-[14px] font-semibold text-blue">{i.action}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card className="w-full tabs:w-[360px] flex-none">
-              <CardTitle className="text-[16px]!">
-                <Icon name="calendar" size={22} className="text-blue" />
-                الأيام السبعة القادمة
-              </CardTitle>
-              {agenda.length === 0 ? (
-                <Caption>لا مواعيد على مهامك في الأيام السبعة القادمة. مواعيد اللقاءات تظهر هنا بعد بناء الجدول.</Caption>
-              ) : (
-                <ul className="m-0 p-0 list-none flex flex-col gap-2">
-                  {agenda.map((t) => (
-                    <li key={t.id}>
-                      <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-navy hover:text-navy flex items-center gap-3 min-h-11">
-                        <span
-                          className={`min-w-[64px] text-center rounded-[10px] px-2 py-1.5 text-[12.5px] font-semibold ${
-                            t.due_on === today ? "bg-orange text-navy" : "bg-[#e8eef8]"
-                          }`}
-                        >
-                          {t.due_on === today ? "اليوم" : dueText(t.due_on, today)}
-                        </span>
-                        <span className="flex-1 min-w-0 flex flex-col">
-                          <span className="text-[14px] font-semibold">{t.title}</span>
-                          <span className="text-[12.5px] text-muted">{t.project?.name}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          </div>
-
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>
-                <Icon name="projects" size={24} className="text-blue" />
-                المشاريع القائمة
-              </CardTitle>
-              <ButtonLink href="/projects" variant="link">كل المشاريع</ButtonLink>
-            </div>
-            {active.length === 0 ? (
-              <Caption>لا مشاريع قائمة ضمن صلاحياتك.</Caption>
+              </Surface>
             ) : (
-              <ul className="m-0 p-0 list-none flex flex-col">
-                {active.map((p) => {
-                  const pct = readiness(p.id, p.current_phase);
-                  return (
-                    <li key={p.id} className="border-t border-line first:border-t-0">
-                      <Link href={`/projects/${p.id}`} className="no-underline text-navy hover:text-navy grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 items-center py-3">
-                        <span className="flex flex-col min-w-0">
-                          <span className="font-semibold text-[15px]">{p.name}</span>
-                          <span className="text-[13px] text-muted">
-                            {STAGE_LABEL[p.stage_level]} · {SECTION_LABEL[p.section]} · {p.leader?.full_name ?? "بلا قائد"}
-                          </span>
-                        </span>
-                        <span className="flex flex-col gap-1 min-w-0">
-                          <span className="text-[13px]">
-                            {p.current_phase}. {PHASE_NAMES[p.current_phase - 1]}
-                            {pct !== null && <span className="text-muted"> · جاهزية {pct}٪</span>}
-                          </span>
-                          <span className="h-1.5 rounded-full bg-[#e8eef8] overflow-hidden" aria-hidden>
-                            <span className="block h-full rounded-full bg-blue" style={{ width: `${pct ?? 0}%` }} />
-                          </span>
-                        </span>
-                        <span>
-                          <Badge tone={TEAM_STATUS_TONE[p.team_status]}>الفريق: {TEAM_STATUS_LABEL[p.team_status]}</Badge>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="flex flex-col gap-3">
+                <Link
+                  href={first.href}
+                  className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange"
+                >
+                  <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+                    <Icon name={first.icon} size={24} />
+                  </span>
+                  <span className="flex-1 min-w-[200px] flex flex-col gap-1">
+                    <span className="self-start"><Badge tone={first.tone}>{first.state}</Badge></span>
+                    <span className="font-display font-semibold text-[20px] leading-8">{first.title}</span>
+                    <span className="text-[13px] text-muted">{first.meta}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
+                    {first.action}
+                    <Icon name="forward" size={18} />
+                  </span>
+                </Link>
+                {shown.length > 0 && (
+                  <Surface>
+                    <ul className="m-0 p-0 list-none flex flex-col">
+                      {shown.map((i) => <InboxRow key={i.key} i={i} />)}
+                    </ul>
+                    <MoreList count={hidden.length}>
+                      <ul className="m-0 p-0 list-none flex flex-col">
+                        {hidden.map((i) => <InboxRow key={i.key} i={i} />)}
+                      </ul>
+                    </MoreList>
+                  </Surface>
+                )}
+              </div>
             )}
-          </Card>
+          </Section>
+
+          {/* ٣. التفاصيل: المشاريع وأسبوعك */}
+          <div className="flex flex-col tabs:flex-row gap-8 tabs:gap-6 items-start">
+            <Section
+              order={2}
+              className="flex-1 w-full"
+              title="مشاريعك"
+              lead="وين وصل كل مشروع في رحلته."
+              action={<ButtonLink href="/projects" variant="link">كل المشاريع</ButtonLink>}
+            >
+              {active.length === 0 ? (
+                <Surface className="py-4"><Caption>لا مشاريع قائمة ضمن صلاحياتك.</Caption></Surface>
+              ) : (
+                <Surface>
+                  <ul className="m-0 p-0 list-none flex flex-col">
+                    {active.map((p) => (
+                      <li key={p.id} className="border-t border-line first:border-t-0">
+                        <Link href={`/projects/${p.id}`} className="no-underline text-navy hover:text-navy flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+                          <span className="flex flex-wrap items-start justify-between gap-2">
+                            <span className="flex flex-col min-w-0">
+                              <span className="font-semibold text-[15px]">{p.name}</span>
+                              <span className="text-[13px] text-muted">
+                                {STAGE_LABEL[p.stage_level]} · {SECTION_LABEL[p.section]} · {p.leader?.full_name ?? "بلا قائد"}
+                              </span>
+                            </span>
+                            {p.team_status !== "approved" && <Badge tone={TEAM_STATUS_TONE[p.team_status]}>الفريق: {TEAM_STATUS_LABEL[p.team_status]}</Badge>}
+                          </span>
+                          <PhaseTrack phase={p.current_phase} readiness={readiness(p.id, p.current_phase)} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Surface>
+              )}
+            </Section>
+
+            <Section order={3} className="w-full tabs:w-[340px] flex-none" title="أسبوعك" lead="مواعيد مهامك في الأيام السبعة القادمة.">
+              <Surface>
+                {agenda.length === 0 ? (
+                  <Caption className="py-3">لا مواعيد على مهامك هذا الأسبوع.</Caption>
+                ) : (
+                  <ul className="m-0 p-0 list-none flex flex-col">
+                    {agenda.map((t) => (
+                      <li key={t.id} className="border-t border-line first:border-t-0">
+                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+                          <span className={`min-w-[68px] text-center rounded-[10px] px-2 py-1.5 text-[13px] font-semibold ${t.due_on === today ? "bg-orange text-navy" : "bg-[#e8eef8]"}`}>
+                            {t.due_on === today ? "اليوم" : dueText(t.due_on, today)}
+                          </span>
+                          <span className="flex-1 min-w-0 flex flex-col">
+                            <span className="text-[15px] font-semibold">{t.title}</span>
+                            <span className="text-[13px] text-muted">{t.project?.name}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Surface>
+            </Section>
+          </div>
         </>
       )}
     </PageBody>
+  );
+}
+
+function InboxRow({ i }: { i: InboxItem }) {
+  return (
+    <li className="border-t border-line first:border-t-0">
+      <Link href={i.href} className="group no-underline text-navy hover:text-navy flex items-start gap-3 py-3 min-h-14 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+        <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+          <Icon name={i.icon} size={18} />
+        </span>
+        <span className="flex-1 min-w-0 flex flex-col gap-1">
+          <span className="font-semibold text-[15px]">{i.title}</span>
+          <span className="text-[13px] text-muted">{i.meta}</span>
+          <span className="self-start sm:hidden"><Badge tone={i.tone}>{i.state}</Badge></span>
+        </span>
+        <span className="hidden sm:inline-flex self-center"><Badge tone={i.tone}>{i.state}</Badge></span>
+        <span className="self-center inline-flex items-center gap-1 text-[14px] font-semibold text-blue min-h-10">
+          <span className="hidden sm:inline">{i.action}</span>
+          <Icon name="forward" size={16} className="transition-transform group-hover:-translate-x-1" />
+        </span>
+      </Link>
+    </li>
   );
 }
