@@ -17,13 +17,16 @@ import { ProposalForm } from "@/components/proposals/ProposalForm";
 import { ProposalSheet } from "@/components/proposals/ProposalSheet";
 import { CommissionPanel } from "@/components/proposals/ReviewPanel";
 import { ChainPath, type StepInfo } from "@/components/proposals/ChainPath";
+import { getRules } from "@/lib/data/approvals";
+import { ruleFor } from "@/lib/approvals";
 
 export const metadata: Metadata = { title: "مقترح مشروع" };
 
 export default async function ProposalPage({ params }: PageProps<"/projects/proposals/[pid]">) {
   const { pid } = await params;
   const user = await getCurrentUser();
-  const found = await getProposal(pid);
+  const [found, rules] = await Promise.all([getProposal(pid), getRules()]);
+  const skipTop = ruleFor(rules, "proposal_chain", null) === "skip_top";
   if (!found) notFound();
   const { proposal: p, approvals, names } = found;
   const supabase = await createClient();
@@ -46,6 +49,7 @@ export default async function ProposalPage({ params }: PageProps<"/projects/prop
           meta={<Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>}
         />
         <ProposalForm
+          skipTop={skipTop}
           types={types}
           assignments={user.assignments}
           initial={{ ...p, attachments }}
@@ -92,7 +96,7 @@ export default async function ProposalPage({ params }: PageProps<"/projects/prop
     <>
       <Card>
         <CardTitle className="text-[16px]!">مسار الاعتماد</CardTitle>
-        <ChainPath first={chainFirst} current={p.status === "commissioned" ? "commission" : p.step} status={p.status} done={done} authorLabel={`المقترِح: ${p.author?.full_name ?? ""}`} />
+        <ChainPath skipTop={skipTop} first={chainFirst} current={p.status === "commissioned" ? "commission" : p.step} status={p.status} done={done} authorLabel={`المقترِح: ${p.author?.full_name ?? ""}`} />
       </Card>
       {notes.length > 0 && (
         <Card>

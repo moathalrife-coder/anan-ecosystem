@@ -6,6 +6,8 @@ import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
 import { Forbidden } from "@/components/pages/Forbidden";
 import { ProposalForm } from "@/components/proposals/ProposalForm";
+import { getRules } from "@/lib/data/approvals";
+import { ruleFor } from "@/lib/approvals";
 
 export const metadata: Metadata = { title: "مقترح مشروع جديد" };
 
@@ -18,6 +20,7 @@ export default async function NewProposalPage() {
     <PageBody>
       <TitleTile crumb="المشاريع / مقترح جديد" title="مقترح مشروع جديد" meta={<span>البطاقة والميزانية التقديرية إلزاميتان</span>} />
       <ProposalForm
+        skipTop={ruleFor(await getRules(), "proposal_chain", null) === "skip_top"}
         types={types}
         assignments={user.assignments}
         initial={{

@@ -7,8 +7,10 @@ import { listProposals } from "@/lib/data/proposals";
 import { listTasks } from "@/lib/data/tasks";
 import { invoiceInbox, moneyInbox } from "@/lib/data/finance";
 import { canApproveInvoices, EMERGENCY_LINE } from "@/lib/finance";
+import { getRules } from "@/lib/data/approvals";
+import { canDecideMove, stageApprovesInvoices } from "@/lib/approvals";
 import { formatSAR } from "@/lib/format";
-import { canDecideAdvance, canDecideStep, isPMIn, WRITER_ROLES } from "@/lib/proposals";
+import { canDecideAdvance, canDecideStep, WRITER_ROLES } from "@/lib/proposals";
 import { canDecideTeam, committeeOf, dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { PHASE_NAMES, ROLE_LABEL, SECTION_LABEL, STAGE_LABEL, describeAssignment, type IconName } from "@/lib/roles";
 import { PageBody } from "@/components/pages/PageBody";
@@ -31,13 +33,14 @@ export default async function HomePage() {
   const field = user.roles.some((r) => WRITER_ROLES.includes(r));
 
   const approver = canApproveInvoices(user);
+  const rules = await getRules();
   const [projects, proposals, tasks, transitions, reqs, invoices, money] = await Promise.all([
     field || user.roles.includes("accountant") ? listProjects() : Promise.resolve([]),
     field ? listProposals() : Promise.resolve([]),
     field ? listTasks() : Promise.resolve([]),
     field ? supabase.from("phase_transitions").select("id, project_id, to_phase, created_at").eq("status", "pending") : Promise.resolve({ data: [] }),
     field ? supabase.from("project_requirements").select("project_id, phase, done_at, exception_note") : Promise.resolve({ data: [] }),
-    invoiceInbox(user.id, approver),
+    invoiceInbox(user.id, approver || user.roles.includes("stage_leader")),
     moneyInbox(user.id),
   ]);
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
@@ -77,7 +80,7 @@ export default async function HomePage() {
       }),
     );
   ((transitions.data ?? []) as { id: string; project_id: string; to_phase: number; created_at: string }[])
-    .filter((t) => byId[t.project_id] && canDecideAdvance(user.assignments, byId[t.project_id]))
+    .filter((t) => byId[t.project_id] && canDecideAdvance(user.assignments, byId[t.project_id], rules))
     .forEach((t) =>
       inbox.push({
         key: `x${t.id}`,
@@ -126,8 +129,7 @@ export default async function HomePage() {
     .filter((m) => {
       const p = byId[m.project_id];
       if (!p) return false;
-      if (m.from?.name === EMERGENCY_LINE) return isPMIn(user.assignments, p.section);
-      return isPMIn(user.assignments, p.section) || (canDecideAdvance(user.assignments, p) && m.requested_by !== user.id);
+      return canDecideMove(user.assignments, p, rules, m, m.from?.name === EMERGENCY_LINE, user.id);
     })
     .forEach((m) =>
       inbox.push({
@@ -143,12 +145,15 @@ export default async function HomePage() {
         action: "مراجعة",
       }),
     );
-  if (invoices.pending.length)
+  // الفواتير: لمن يعتمدها دائماً، أو لقائد المرحلة في المشاريع التي تسمح له القاعدة فيها
+  const myInvoices = approver ? invoices.pending
+    : invoices.pending.filter((i) => byId[i.project_id] && stageApprovesInvoices(user.assignments, byId[i.project_id], rules) && i.created_by !== user.id);
+  if (myInvoices.length)
     inbox.push({
       key: "inv",
       group: 4,
-      at: invoices.pending[0].created_at,
-      title: `${invoices.pending.length} ${invoices.pending.length === 1 ? "فاتورة" : "فواتير"} بانتظار الاعتماد`,
+      at: myInvoices[0].created_at,
+      title: `${myInvoices.length} ${myInvoices.length === 1 ? "فاتورة" : "فواتير"} بانتظار الاعتماد`,
       meta: "طابور المالية عبر المشاريع",
       icon: "coins",
       state: "بانتظار قرارك",

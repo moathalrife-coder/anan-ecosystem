@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getRules } from "@/lib/data/approvals";
+import { isPMOf, isStageLeaderOf, ruleFor } from "@/lib/approvals";
 import { notFound } from "next/navigation";
 import { getProject } from "@/lib/data/projects";
 import { getCommitteePlan } from "@/lib/data/plans";
@@ -19,8 +21,8 @@ export default async function CommitteePage({ params, searchParams }: PageProps<
   const def = COMMITTEES.find((c) => c.key === committee);
   if (!def) notFound();
   const c = def.key as Committee;
-  const [user, project, data, needs, stock, designs] = await Promise.all([
-    getCurrentUser(), getProject(id), getCommitteePlan(id, c),
+  const [user, project, data, rules, needs, stock, designs] = await Promise.all([
+    getCurrentUser(), getProject(id), getCommitteePlan(id, c), getRules(),
     listNeeds(id, c === "logistics" ? undefined : c), getStock(), listDesigns(id, c),
   ]);
   const p = project!;
@@ -34,7 +36,7 @@ export default async function CommitteePage({ params, searchParams }: PageProps<
       data={data}
       canWrite={editor || !!me}
       canSubmit={editor || !!me?.is_head}
-      canDecide={editor}
+      canDecide={editor && (ruleFor(rules, "plan_approval", p.id) === "project_leader" || isPMOf(user.assignments, p) || isStageLeaderOf(user.assignments, p))}
       userId={user.id}
       canEditTemplates={user.roles.includes("project_manager") || user.grants.includes("edit_templates")}
       needs={needs}

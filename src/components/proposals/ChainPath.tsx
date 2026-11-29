@@ -3,9 +3,9 @@ import { STEP_LABEL, STEP_ORDER, type ProposalStatus, type ProposalStep } from "
 import type { RoleAssignment, Section, StageLevel } from "@/lib/roles";
 
 /** أول خطوة في السلسلة حسب أدوار الكاتب (مرآة لـ submit_proposal في القاعدة) */
-export function firstStepFor(a: RoleAssignment[], s: Section, l: StageLevel): ProposalStep {
+export function firstStepFor(a: RoleAssignment[], s: Section, l: StageLevel, skipTop = false): ProposalStep {
   const inSec = (x: RoleAssignment) => x.section === null || x.section === s;
-  if (a.some((x) => x.role === "project_manager" && inSec(x))) return "top_management";
+  if (a.some((x) => x.role === "project_manager" && inSec(x))) return skipTop ? "commission" : "top_management";
   if (a.some((x) => x.role === "stage_leader" && inSec(x) && x.stage_level === l)) return "project_manager";
   if (a.some((x) => x.role === "top_management" && inSec(x))) return "project_manager";
   return "stage_leader";
@@ -30,14 +30,17 @@ export function ChainPath({
   status = "draft",
   done = {},
   authorLabel = "أنت",
+  skipTop = false,
 }: {
   first: ProposalStep;
   current: ProposalStep | null;
   status?: ProposalStatus;
   done?: Partial<Record<ProposalStep | "author", StepInfo>>;
   authorLabel?: string;
+  /** قاعدة «بدون الإدارة العليا» (تبقى الخطوة إن سبق اتخاذ قرار فيها) */
+  skipTop?: boolean;
 }) {
-  const steps = STEP_ORDER.slice(STEP_ORDER.indexOf(first));
+  const steps = STEP_ORDER.slice(STEP_ORDER.indexOf(first)).filter((st) => !(skipTop && st === "top_management" && !done.top_management && current !== "top_management"));
   const curIdx = current ? steps.indexOf(current) : -1;
   const rows: { title: string; sub: string; state: "done" | "current" | "pending" | "stopped"; stateLabel: string; date?: string }[] = [
     {

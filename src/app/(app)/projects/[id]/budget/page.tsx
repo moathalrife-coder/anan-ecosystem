@@ -3,7 +3,9 @@ import { getProject } from "@/lib/data/projects";
 import { getTeam } from "@/lib/data/team";
 import { custodyRecipients, getBudget, getCustody, listMoves, myAccounts } from "@/lib/data/finance";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canDecideAdvance, canEditProject, isPMIn } from "@/lib/proposals";
+import { canEditProject, isPMIn } from "@/lib/proposals";
+import { getRules } from "@/lib/data/approvals";
+import { canDecideMove, stageApprovesInvoices } from "@/lib/approvals";
 import { canApproveInvoices, canManageCustody, EMERGENCY_LINE, lineTotals } from "@/lib/finance";
 import type { Committee } from "@/lib/team";
 import { BudgetBoard } from "@/components/finance/BudgetBoard";
@@ -14,8 +16,8 @@ export const metadata: Metadata = { title: "الميزانية والمصروف�
 export default async function ProjectBudgetPage({ params, searchParams }: PageProps<"/projects/[id]/budget">) {
   const { id } = await params;
   const { inv } = await searchParams;
-  const [user, project, { members }, { head, lines, invoices }, moves, custody] = await Promise.all([
-    getCurrentUser(), getProject(id), getTeam(id), getBudget(id), listMoves(id), getCustody(id),
+  const [user, project, { members }, { head, lines, invoices }, moves, custody, rules] = await Promise.all([
+    getCurrentUser(), getProject(id), getTeam(id), getBudget(id), listMoves(id), getCustody(id), getRules(),
   ]);
   const p = project!;
   const editor = canEditProject(user.id, user.assignments, p);
@@ -24,12 +26,11 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
   const totals = lineTotals(lines, invoices);
   const spendable = totals.filter((l) => editor || (l.committee !== null && mine.has(l.committee))).map((l) => l.id);
 
-  // المناقلة: من الطوارئ لمدير المشاريع، وغيرها لقائد المرحلة (لا يعتمد ما طلبه بنفسه) أو مدير المشاريع
-  const decidableMoves = moves.filter((m) => {
-    if (m.status !== "pending") return false;
-    if (totals.find((l) => l.id === m.from_line)?.name === EMERGENCY_LINE) return pm;
-    return pm || (canDecideAdvance(user.assignments, p) && m.requested_by !== user.id);
-  }).map((m) => m.id);
+  // المناقلة: حسب صلاحيات الاعتماد (الطوارئ لها قاعدتها)، ولا يعتمد أحد ما طلبه بنفسه عدا مدير المشاريع
+  const decidableMoves = moves
+    .filter((m) => m.status === "pending" &&
+      canDecideMove(user.assignments, p, rules, m, totals.find((l) => l.id === m.from_line)?.name === EMERGENCY_LINE, user.id))
+    .map((m) => m.id);
 
   // من أين يحوّل: عهدته في المشروع، أو عهدة المرحلة لقائدها، أو الخزينة للمحاسب ومدير المشاريع
   const own = editor || custody.accounts.some((a) => a.holder_id === user.id) ? await myAccounts(user.id) : [];
@@ -50,7 +51,7 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
       userId={user.id}
       canEdit={editor}
       open={head?.status !== "final" || pm}
-      canDecide={canApproveInvoices(user)}
+      canDecide={canApproveInvoices(user) || stageApprovesInvoices(user.assignments, p, rules)}
       spendable={spendable}
       committees={p.active_committees}
       initialInv={typeof inv === "string" ? inv : undefined}

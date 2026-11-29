@@ -63,11 +63,11 @@ export async function getInvoiceQueue() {
 export async function invoiceInbox(userId: string, approver: boolean) {
   const supabase = await createClient();
   const [pending, returned] = await Promise.all([
-    approver ? supabase.from("invoices").select("id, created_at").eq("status", "pending").order("created_at").limit(300) : Promise.resolve({ data: [] }),
+    approver ? supabase.from("invoices").select("id, project_id, created_by, created_at").eq("status", "pending").order("created_at").limit(300) : Promise.resolve({ data: [] }),
     supabase.from("invoices").select("id, project_id, project_name, vendor, total, decided_at").eq("status", "returned").eq("created_by", userId).limit(50),
   ]);
   return {
-    pending: (pending.data ?? []) as { id: string; created_at: string }[],
+    pending: (pending.data ?? []) as { id: string; project_id: string; created_by: string | null; created_at: string }[],
     returned: (returned.data ?? []) as { id: string; project_id: string; project_name: string; vendor: string; total: number; decided_at: string | null }[],
   };
 }

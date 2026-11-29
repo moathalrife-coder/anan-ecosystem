@@ -1,4 +1,5 @@
 import type { IconName, Role, RoleAssignment, Section, StageLevel } from "@/lib/roles";
+import { ruleFor, type RuleRow } from "@/lib/approvals";
 
 /** بنود الميزانية التقديرية كما في التصميم (Proposal) */
 export type BudgetLine = { name: string; group: "committee" | "type" | "general"; note?: string; amount: number };
@@ -76,12 +77,13 @@ export function canEditProject(userId: string, a: RoleAssignment[], p: ProjectSc
   );
 }
 
-/** من يعتمد الانتقال بين المراحل: قائد المرحلة في نطاقه أو مدير المشاريع */
-export function canDecideAdvance(a: RoleAssignment[], p: ProjectScope) {
+/** من يعتمد الانتقال بين المراحل: مدير المشاريع، وقائد المرحلة في نطاقه ما لم تجعلها القاعدة لمدير المشاريع فقط */
+export function canDecideAdvance(a: RoleAssignment[], p: ProjectScope & { id: string }, rules: RuleRow[] = []) {
   const inSec = (x: RoleAssignment) => x.section === null || x.section === p.section;
   return (
     a.some((x) => x.role === "project_manager" && inSec(x)) ||
-    a.some((x) => x.role === "stage_leader" && inSec(x) && x.stage_level === p.stage_level)
+    (ruleFor(rules, "phase_advance", p.id) === "stage_leader" &&
+      a.some((x) => x.role === "stage_leader" && inSec(x) && x.stage_level === p.stage_level))
   );
 }
 
