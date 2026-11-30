@@ -16,9 +16,9 @@ import {
   CLOSES, DURS, END_OPTS, PREPS, SEND_TO, TIME_OPTS, dayName, durTxt, fmtTime,
   type Meeting, type Segment, type Window,
 } from "@/lib/schedule";
-import type { ScheduleData } from "@/lib/data/schedule";
+import type { MeetingRequest, ScheduleData } from "@/lib/data/schedule";
 import {
-  deleteMeeting, resetProgram, saveDefaults, saveMeeting, saveProgram, sendSchedule,
+  deleteMeeting, requestMeetingChange, resetProgram, saveDefaults, saveMeeting, saveProgram, sendSchedule,
 } from "@/app/(app)/projects/[id]/schedule/actions";
 
 type Seg = Segment;
@@ -34,6 +34,7 @@ export function ScheduleBoard({
   expectedMeetings,
   startsOn,
   endsOn,
+  locked,
 }: {
   projectId: string;
   data: ScheduleData;
@@ -42,9 +43,14 @@ export function ScheduleBoard({
   expectedMeetings: number | null;
   startsOn: string | null;
   endsOn: string | null;
+  /** أُرسل الجدول للفريق والمشروع جارٍ: تغيير التاريخ والإضافة والحذف تحتاج اعتماداً */
+  locked: boolean;
 }) {
   const router = useRouter();
-  const { schedule, meetings, types } = data;
+  const { schedule, meetings, types, requests } = data;
+  const reqOf = (id: string) => requests.find((r) => r.meeting_id === id) ?? null;
+  const adds = requests.filter((r) => r.action === "add");
+  const reqHref = (r: MeetingRequest) => `/projects/${projectId}/changes?c=${r.id}`;
   const [sec, setSec] = useState<"meets" | "prog">("meets");
   const [pi, setPi] = useState<string | null>(null);
   const [segDlg, setSegDlg] = useState<{ index: number | null } | null>(null);
@@ -110,9 +116,11 @@ export function ScheduleBoard({
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
           <span className="text-[13px] text-muted">
-            {schedule.sent_at
-              ? `آخر إرسال ${formatDateTime(schedule.sent_at)}. أي تعديل بعده يصل الفريق حين ترسل التحديث.`
-              : "يضعه قائد المشروع أول التخطيط ويرسله للفريق، لأن اللجان تخطط عليه."}
+            {locked
+              ? `آخر إرسال ${formatDateTime(schedule.sent_at!)}. تغيير تاريخ لقاء أو إضافته أو حذفه يحتاج اعتماد قائد المرحلة ثم مدير المشاريع، أما الوقت والمكان والبرنامج فتُحفظ مباشرة.`
+              : schedule.sent_at
+                ? `آخر إرسال ${formatDateTime(schedule.sent_at)}. أي تعديل بعده يصل الفريق حين ترسل التحديث.`
+                : "يضعه قائد المشروع أول التخطيط ويرسله للفريق، لأن اللجان تخطط عليه."}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -184,6 +192,7 @@ export function ScheduleBoard({
               {meetings.map((m, k) => {
                 const o = over(m);
                 const outside = (startsOn && m.meeting_date < startsOn) || (endsOn && m.meeting_date > endsOn);
+                const rq = reqOf(m.id);
                 return (
                   <li key={m.id} className="border-t border-line first:border-t-0">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
@@ -204,6 +213,14 @@ export function ScheduleBoard({
                           {m.place ?? schedule.base_place ?? "مقر اللقاءات"}
                         </span>
                         {outside && <span className="text-[13px] text-[#8f5a00]">خارج مدة المشروع في البطاقة.</span>}
+                        {rq && (
+                          <Link href={reqHref(rq)} className="text-[13px] text-[#8f5a00] font-semibold inline-flex items-center gap-1 underline-offset-2 hover:underline min-h-6">
+                            <Icon name="clock" size={14} />
+                            {rq.action === "delete"
+                              ? "طلب حذف بانتظار الاعتماد"
+                              : `طلب نقله إلى ${dayName(rq.date!)} ${formatDate(rq.date!)} بانتظار الاعتماد`}
+                          </Link>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={o ? "danger" : m.own_program ? "info" : "neutral"}>
@@ -224,6 +241,21 @@ export function ScheduleBoard({
                   </li>
                 );
               })}
+            </ul>
+          )}
+          {adds.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {adds.map((r) => (
+                <li key={r.id}>
+                  <Link href={reqHref(r)} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-dashed border-line-strong p-3 text-[14px] hover:bg-page">
+                    <Icon name="plus" size={18} className="text-muted" />
+                    <span className="flex-1 min-w-[160px]">
+                      لقاء جديد {r.date ? `${dayName(r.date)} ${formatDate(r.date)}` : ""}
+                    </span>
+                    <Badge tone="warning">بانتظار الاعتماد</Badge>
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
           <Caption>
@@ -395,6 +427,8 @@ export function ScheduleBoard({
           schedule={schedule}
           meeting={winDlg.kind === "meeting" ? meetings.find((m) => m.id === winDlg.id) ?? null : null}
           number={winDlg.kind === "meeting" ? nOf(winDlg.id) : meetings.length + 1}
+          locked={locked}
+          request={winDlg.kind === "meeting" ? reqOf(winDlg.id) : null}
           progLen={winDlg.kind === "meeting" ? sum(segsOf(meetings.find((m) => m.id === winDlg.id) ?? null)) : sum(tplSegs)}
           pending={pending}
           onClose={() => setWinDlg(null)}
@@ -404,6 +438,8 @@ export function ScheduleBoard({
             run(() => saveMeeting({ project: projectId, meeting: id, date, win: w, place, notifyLogistics: notify }), () => setWinDlg(null))}
           onDelete={(id) =>
             run(() => deleteMeeting(projectId, id), () => { setWinDlg(null); if (pi === id) setPi(null); })}
+          onRequest={(action, id, date, w, place, reason) =>
+            run(() => requestMeetingChange({ project: projectId, meeting: id, action, date, win: w, place, reason }), () => setWinDlg(null))}
         />
       )}
 
@@ -530,18 +566,24 @@ function SegmentDialog({
 }
 
 function WindowDialog({
-  target, schedule, meeting, number, progLen, pending, onClose, onSaveDefaults, onSaveMeeting, onDelete,
+  target, schedule, meeting, number, progLen, locked, request, pending, onClose, onSaveDefaults, onSaveMeeting, onDelete, onRequest,
 }: {
   target: WinTarget;
   schedule: ScheduleData["schedule"];
   meeting: Meeting | null;
   number: number;
   progLen: number;
+  locked: boolean;
+  request: MeetingRequest | null;
   pending: boolean;
   onClose: () => void;
   onSaveDefaults: (w: { start: number; end: number; prep: number; close: number }, place: string) => void;
   onSaveMeeting: (id: string | null, date: string, w: { start: number; end: number; prep: number; close: number }, place: string, notify: boolean) => void;
   onDelete: (id: string) => void;
+  onRequest: (
+    action: "move" | "add" | "delete", id: string | null, date: string | null,
+    w: { start: number; end: number; prep: number; close: number } | null, place: string, reason: string,
+  ) => void;
 }) {
   const base = meeting ?? schedule;
   const [s, setS] = useState(base.start_min);
@@ -553,10 +595,30 @@ function WindowDialog({
   const [place, setPlace] = useState(target.kind === "tpl" ? schedule.base_place ?? "" : meeting?.place ?? "");
   const [notify, setNotify] = useState(true);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [reason, setReason] = useState("");
   const len = e - s;
   const isTpl = target.kind === "tpl";
   const w = { start: s, end: e, prep: p, close: c };
   const valid = len > 0 && (isTpl || (!!date && (!other || place.trim().length > 1)));
+  // بعد إرسال الجدول: التاريخ الجديد أو اللقاء الجديد أو الحذف يذهب للاعتماد
+  const ask = locked && !isTpl && (target.kind === "new" || (!!meeting && date !== meeting.meeting_date));
+  const askDel = locked && confirmDel;
+  const reasonOk = reason.trim().length >= 3;
+  const reasonBox = (
+    <div className="rounded-[12px] bg-warning-bg p-3 flex flex-col gap-3">
+      <p className="m-0 text-[14px] text-[#8f5a00] flex gap-2">
+        <Icon name="warning" size={18} className="flex-none mt-0.5" />
+        {askDel
+          ? "الجدول أُرسل للفريق، فحذف اللقاء يحتاج اعتماد قائد المرحلة ثم مدير المشاريع. يُحذف بعد الاعتماد ويُبلَّغ الفريق."
+          : target.kind === "new"
+            ? "الجدول أُرسل للفريق، فإضافة لقاء تحتاج اعتماد قائد المرحلة ثم مدير المشاريع. يُضاف بعد الاعتماد ويُبلَّغ الفريق."
+            : "الجدول أُرسل للفريق، فتغيير التاريخ يحتاج اعتماد قائد المرحلة ثم مدير المشاريع. يتغيّر بعد الاعتماد ويُبلَّغ الفريق."}
+      </p>
+      <Field label="سبب التغيير">
+        <Textarea value={reason} onChange={(ev) => setReason(ev.target.value)} rows={2} maxLength={500} placeholder="مثال: تعارض مع الاختبارات" />
+      </Field>
+    </div>
+  );
 
   return (
     <Modal
@@ -568,11 +630,15 @@ function WindowDialog({
       size="lg"
       footer={
         <div className={`flex flex-wrap gap-2 w-full ${meeting ? "justify-between" : "justify-end"}`}>
-          {meeting && (
+          {meeting && !request && (
             confirmDel ? (
-              <Button className="bg-danger! hover:bg-danger!" onClick={() => onDelete(meeting.id)} disabled={pending}>
+              <Button
+                className="bg-danger! hover:bg-danger!"
+                onClick={() => (locked ? onRequest("delete", meeting.id, null, null, "", reason) : onDelete(meeting.id))}
+                disabled={pending || (locked && !reasonOk)}
+              >
                 <Icon name="trash" size={16} />
-                تأكيد حذف اللقاء
+                {locked ? "إرسال طلب الحذف" : "تأكيد حذف اللقاء"}
               </Button>
             ) : (
               <Button variant="ghost" onClick={() => setConfirmDel(true)}>
@@ -583,22 +649,37 @@ function WindowDialog({
           )}
           <span className="flex gap-2">
             <Button variant="ghost" onClick={onClose}>إلغاء</Button>
-            <Button
-              disabled={!valid || pending}
-              onClick={() => (isTpl ? onSaveDefaults(w, place) : onSaveMeeting(meeting?.id ?? null, date, w, other ? place : "", other && notify))}
-            >
-              {target.kind === "new" ? "إضافة" : "حفظ"}
-            </Button>
+            {!askDel && (
+              <Button
+                disabled={!valid || pending || (ask && !reasonOk)}
+                onClick={() =>
+                  isTpl
+                    ? onSaveDefaults(w, place)
+                    : ask
+                      ? onRequest(target.kind === "new" ? "add" : "move", meeting?.id ?? null, date, w, other ? place : "", reason)
+                      : onSaveMeeting(meeting?.id ?? null, date, w, other ? place : "", other && notify)}
+              >
+                {ask ? "إرسال للاعتماد" : target.kind === "new" ? "إضافة" : "حفظ"}
+              </Button>
+            )}
           </span>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
+        {askDel ? reasonBox : <>
+        {request && (
+          <div className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3 text-[14px] flex gap-2">
+            <Icon name="clock" size={18} className="flex-none mt-0.5" />
+            على هذا اللقاء طلب {request.action === "delete" ? "حذف" : "تغيير تاريخ"} بانتظار الاعتماد، فلا يتغيّر تاريخه حتى يُبتّ فيه. الوقت والمكان يُحفظان مباشرة.
+          </div>
+        )}
         {!isTpl && (
           <Field label="التاريخ" hint={date ? dayName(date) : undefined}>
-            <Input type="date" value={date} onChange={(ev) => setDate(ev.target.value)} />
+            <Input type="date" value={date} onChange={(ev) => setDate(ev.target.value)} disabled={!!request} />
           </Field>
         )}
+        {ask && reasonBox}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="يبدأ اللقاء">
             <Select value={s} onChange={(ev) => setS(Number(ev.target.value))}>
@@ -656,6 +737,7 @@ function WindowDialog({
             )}
           </>
         )}
+        </>}
       </div>
     </Modal>
   );
