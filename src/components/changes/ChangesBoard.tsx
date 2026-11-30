@@ -12,7 +12,7 @@ import { Field, FormError, Input, Textarea } from "@/components/settings/form";
 import { formatDate } from "@/lib/format";
 import type { Committee } from "@/lib/team";
 import {
-  BEFORE_HINT, CHANGE_KINDS, KIND, changeTitle, MANUAL_KINDS, STATUS, affectedLabel, needsApproval,
+  BEFORE_HINT, CHANGE_KINDS, KIND, changeTitle, statusLabel, MANUAL_KINDS, STATUS, affectedLabel, needsApproval,
   type Change, type ChangeKind,
 } from "@/lib/changes";
 import { cancelChange, decideChange, recordChange } from "@/app/(app)/projects/[id]/changes/actions";
@@ -26,6 +26,7 @@ export function ChangesBoard(props: {
   userId: string;
   committees: Committee[];
   focus: string | null;
+  approvalText: string;
 }) {
   const { changes } = props;
   const [f, setF] = useState<ChangeKind | null>(null);
@@ -90,10 +91,10 @@ export function ChangesBoard(props: {
 
       {cur && (
         <ViewDialog key={cur.id} c={cur} projectId={props.projectId} onClose={() => setOpen(null)}
-          canDecide={props.canDecide.includes(cur.id)}
+          canDecide={props.canDecide.includes(cur.id)} twoStep={props.approvalText.includes("ثم")}
           canCancel={cur.status === "pending" && (cur.requested_by === props.userId || props.editor)} />
       )}
-      {adding && <NewDialog projectId={props.projectId} committees={props.committees} onClose={() => setAdding(false)} />}
+      {adding && <NewDialog projectId={props.projectId} committees={props.committees} approvalText={props.approvalText} onClose={() => setAdding(false)} />}
     </div>
   );
 }
@@ -111,7 +112,7 @@ function Row({ c, onOpen }: { c: Change; onOpen: () => void }) {
           {line && <span className="text-[14px] text-navy/80 truncate">{line}</span>}
           <span className="text-[13px] text-muted">{[c.by, formatDate(c.created_at)].filter(Boolean).join(" · ")}</span>
         </span>
-        <Badge tone={STATUS[c.status].tone}>{STATUS[c.status].label}</Badge>
+        <Badge tone={STATUS[c.status].tone}>{statusLabel(c)}</Badge>
       </button>
     </li>
   );
@@ -126,8 +127,8 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function ViewDialog({ c, projectId, onClose, canDecide, canCancel }: {
-  c: Change; projectId: string; onClose: () => void; canDecide: boolean; canCancel: boolean;
+function ViewDialog({ c, projectId, onClose, canDecide, canCancel, twoStep }: {
+  c: Change; projectId: string; onClose: () => void; canDecide: boolean; canCancel: boolean; twoStep: boolean;
 }) {
   const [dec, setDec] = useState<"ok" | "no">("ok");
   const [note, setNote] = useState("");
@@ -137,9 +138,9 @@ function ViewDialog({ c, projectId, onClose, canDecide, canCancel }: {
   const k = KIND[c.kind];
   const appr =
     c.status === "recorded" ? "لا يحتاج" :
-    c.status === "pending" ? "بانتظار الاعتماد" :
+    c.status === "pending" ? [c.stager ? `اعتمده قائد المرحلة ${c.stager}${c.stage_at ? ` · ${formatDate(c.stage_at)}` : ""}، ` : "", statusLabel(c)].join("") :
     c.status === "cancelled" ? `سحبه صاحبه${c.decided_at ? ` · ${formatDate(c.decided_at)}` : ""}` :
-    [c.status === "approved" ? "اعتمده" : "رفضه", c.decider, c.decided_at ? formatDate(c.decided_at) : null].filter(Boolean).join(" · ");
+    [c.stager ? `قائد المرحلة ${c.stager}، ثم` : null, c.status === "approved" ? "اعتمده" : "رفضه", c.decider, c.decided_at ? formatDate(c.decided_at) : null].filter(Boolean).join(" · ");
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) => start(async () => {
     setError(null);
     const r = await fn();
@@ -203,7 +204,7 @@ function ViewDialog({ c, projectId, onClose, canDecide, canCancel }: {
             </div>
           </div>
           <Field label={dec === "no" ? "سبب الرفض" : "ملاحظة (اختيارية)"}
-            hint={dec === "ok" ? (c.kind === "card" ? "يُطبَّق التعديل على البطاقة وتُحفظ نسخة جديدة، ويصل إشعار لمن يتأثر." : "يصل إشعار لمن يتأثر.") : "يصل لمن طلب التغيير."}>
+            hint={dec === "ok" ? (c.step === "stage" && twoStep ? "بعد اعتمادك ينتقل لمدير المشاريع، ولا يسري حتى يعتمده." : c.kind === "card" ? "يُطبَّق التعديل على البطاقة وتُحفظ نسخة جديدة، ويصل إشعار لمن يتأثر." : "يصل إشعار لمن يتأثر.") : "يصل لمن طلب التغيير."}>
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
           </Field>
         </div>
@@ -212,7 +213,7 @@ function ViewDialog({ c, projectId, onClose, canDecide, canCancel }: {
   );
 }
 
-function NewDialog({ projectId, committees, onClose }: { projectId: string; committees: Committee[]; onClose: () => void }) {
+function NewDialog({ projectId, committees, approvalText, onClose }: { projectId: string; committees: Committee[]; approvalText: string; onClose: () => void }) {
   const [kind, setKind] = useState<ChangeKind>("date");
   const [title, setTitle] = useState("");
   const [before, setBefore] = useState("");
@@ -265,7 +266,7 @@ function NewDialog({ projectId, committees, onClose }: { projectId: string; comm
         </div>
       </div>
       <p className="m-0 rounded-[12px] bg-page px-3.5 py-3 text-[14px]">
-        {need ? "يحتاج اعتماد قائد المرحلة قبل أن يسري، ويصل إشعار لمن يتأثر بعد الاعتماد." : "يُسجَّل مباشرة ويصل إشعار لمن يتأثر."}
+        {need ? `${approvalText} قبل أن يسري، ويصل إشعار لمن يتأثر بعد الاعتماد.` : "يُسجَّل مباشرة ويصل إشعار لمن يتأثر."}
       </p>
     </Modal>
   );

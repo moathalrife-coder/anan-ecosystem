@@ -3,10 +3,13 @@ import { createClient } from "@/lib/supabase/server";
 import type { CardData, CardVersion, Change } from "@/lib/changes";
 
 const COLS =
-  "id, kind, title, before_text, after_text, reason, affected, status, payload, version, move_id, requested_by, created_at, decided_at, decision_note, by:profiles!project_changes_requested_by_fkey(full_name), decider:profiles!project_changes_decided_by_fkey(full_name)";
+  "id, kind, title, before_text, after_text, reason, affected, status, payload, step, stage_at, version, move_id, requested_by, created_at, decided_at, decision_note, by:profiles!project_changes_requested_by_fkey(full_name), decider:profiles!project_changes_decided_by_fkey(full_name), stager:profiles!project_changes_stage_by_fkey(full_name)";
 
-type Raw = Omit<Change, "by" | "decider"> & { by: { full_name: string } | null; decider: { full_name: string } | null };
-const flat = (r: Raw): Change => ({ ...r, affected: r.affected ?? [], by: r.by?.full_name ?? null, decider: r.decider?.full_name ?? null });
+type Who = { full_name: string } | null;
+type Raw = Omit<Change, "by" | "decider" | "stager"> & { by: Who; decider: Who; stager: Who };
+const flat = (r: Raw): Change => ({
+  ...r, affected: r.affected ?? [], by: r.by?.full_name ?? null, decider: r.decider?.full_name ?? null, stager: r.stager?.full_name ?? null,
+});
 
 /** سجل التغييرات في المشروع، الأحدث أولاً */
 export async function getChanges(projectId: string, limit = 500): Promise<Change[]> {

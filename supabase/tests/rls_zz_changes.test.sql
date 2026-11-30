@@ -51,8 +51,18 @@ select test.login('00000000-0000-0000-0000-000000000003');
 select test.throws($$select public.decide_change((select id from public.project_changes where title = 'موعد اللقاء 3'), false, '')$$,
                    'الرفض يحتاج سبباً');
 select public.decide_change((select id from public.project_changes where title = 'موعد اللقاء 3'), true, null);
-select test.ok((select status = 'approved' and decided_by = '00000000-0000-0000-0000-000000000003' from public.project_changes where title = 'موعد اللقاء 3'),
-               'قائد المرحلة يعتمد التغيير');
+select test.ok((select status = 'pending' and step = 'pm' and stage_by = '00000000-0000-0000-0000-000000000003' from public.project_changes where title = 'موعد اللقاء 3'),
+               'اعتماد قائد المرحلة خطوة أولى، ثم ينتقل لمدير المشاريع');
+select test.throws($$select public.decide_change((select id from public.project_changes where title = 'موعد اللقاء 3'), true, null)$$,
+                   'قائد المرحلة لا يعتمد خطوة مدير المشاريع');
+reset role;
+select test.ok(exists (select 1 from public.notifications where kind = 'change.pending' and user_id = '00000000-0000-0000-0000-000000000002'),
+               'بعد اعتماد قائد المرحلة يصل إشعار لمدير المشاريع');
+set role authenticated;
+select test.login('00000000-0000-0000-0000-000000000002');
+select public.decide_change((select id from public.project_changes where title = 'موعد اللقاء 3'), true, null);
+select test.ok((select status = 'approved' and decided_by = '00000000-0000-0000-0000-000000000002' from public.project_changes where title = 'موعد اللقاء 3'),
+               'مدير المشاريع يعتمد بعد قائد المرحلة');
 
 -- طلب تعديل البطاقة
 select test.login('00000000-0000-0000-0000-000000000004');
@@ -73,6 +83,10 @@ select test.ok((select payload = '{"name":"أشبال عنان 6 (معدّل)","
 
 select test.login('00000000-0000-0000-0000-000000000003');
 select public.decide_change((select id from public.project_changes where kind = 'card' and status = 'pending'), true, null);
+select test.ok((select name = 'أشبال عنان 6' from public.projects where id = '10000000-0000-0000-0000-000000000001'),
+               'لا يُطبَّق تعديل البطاقة بعد اعتماد قائد المرحلة وحده');
+select test.login('00000000-0000-0000-0000-000000000002');
+select public.decide_change((select id from public.project_changes where kind = 'card' and status = 'pending'), true, null);
 select test.ok((select name = 'أشبال عنان 6 (معدّل)' and target_count = 50 from public.projects where id = '10000000-0000-0000-0000-000000000001'),
                'الاعتماد يطبّق التعديل على البطاقة');
 select test.ok((select count(*) = 2 from public.project_card_versions where project_id = '10000000-0000-0000-0000-000000000001'),
@@ -83,7 +97,7 @@ select test.ok((select data ->> 'name' = 'أشبال عنان 6' from public.pro
 
 -- صلاحية الاعتماد قابلة للتغيير
 select test.login('00000000-0000-0000-0000-000000000002');
-select public.set_approval_rule('change_approval', '10000000-0000-0000-0000-000000000001', 'project_manager');
+select public.set_approval_rule('change_approval', '10000000-0000-0000-0000-000000000001', 'pm_only');
 select test.login('00000000-0000-0000-0000-000000000004');
 select public.record_change('10000000-0000-0000-0000-000000000001', 'place', 'مكان اللقاء 4', 'المدرسة', 'قاعة بديلة', 'صيانة في المدرسة', '{logistics}');
 select test.login('00000000-0000-0000-0000-000000000003');
@@ -92,6 +106,14 @@ select test.throws($$select public.decide_change((select id from public.project_
 select test.login('00000000-0000-0000-0000-000000000002');
 select public.decide_change((select id from public.project_changes where title = 'مكان اللقاء 4'), false, 'القاعة غير مناسبة');
 select test.ok((select status = 'rejected' from public.project_changes where title = 'مكان اللقاء 4'), 'مدير المشاريع يرفض بسبب');
+select public.set_approval_rule('change_approval', '10000000-0000-0000-0000-000000000001', 'stage_only');
+select test.login('00000000-0000-0000-0000-000000000004');
+select public.record_change('10000000-0000-0000-0000-000000000001', 'date', 'موعد اللقاء 6', 'السبت', 'الأحد', 'إجازة رسمية', '{}');
+select test.login('00000000-0000-0000-0000-000000000003');
+select public.decide_change((select id from public.project_changes where title = 'موعد اللقاء 6'), true, null);
+select test.ok((select status = 'approved' from public.project_changes where title = 'موعد اللقاء 6'),
+               'إذا القاعدة لقائد المرحلة فقط فاعتماده نهائي');
+select test.login('00000000-0000-0000-0000-000000000002');
 select public.set_approval_rule('change_approval', '10000000-0000-0000-0000-000000000001', null);
 
 -- السحب

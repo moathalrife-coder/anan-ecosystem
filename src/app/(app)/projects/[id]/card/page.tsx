@@ -10,7 +10,8 @@ import { STAGE_LABEL } from "@/lib/roles";
 import { riyadhToday } from "@/lib/team";
 import { CardBoard, type CardFacts } from "@/components/card/CardBoard";
 import { getCardVersions, getChanges } from "@/lib/data/changes";
-import type { CardData } from "@/lib/changes";
+import { changeApprovalText, type CardData } from "@/lib/changes";
+import { getRules } from "@/lib/data/approvals";
 
 export const metadata: Metadata = { title: "البطاقة والملف" };
 
@@ -19,9 +20,9 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
   const sp = await searchParams;
   const [user, project] = await Promise.all([getCurrentUser(), getProject(id)]);
   const p = project!;
-  const [prop, mk, sched, { members }, docs, versions, changes] = await Promise.all([
+  const [prop, mk, sched, { members }, docs, versions, changes, rules] = await Promise.all([
     p.proposal_id ? getProposal(p.proposal_id) : Promise.resolve(null),
-    getMarketing(id), getSchedule(id), getTeam(id), getDocuments(id), getCardVersions(id), getChanges(id, 50),
+    getMarketing(id), getSchedule(id), getTeam(id), getDocuments(id), getCardVersions(id), getChanges(id, 50), getRules(),
   ]);
   const canEdit = canEditProject(user.id, user.assignments, p);
   const admin = user.assignments.some((a) => (a.role === "project_manager" || a.role === "top_management") && (a.section === null || a.section === p.section));
@@ -90,6 +91,7 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
         pending: pendingCard ? { id: pendingCard.id, title: pendingCard.title } : null,
         canRequest: canEdit && p.status === "active",
         openVersion: Number.isInteger(v) && v > 0 ? v : null,
+        approvalText: changeApprovalText(rules, id),
       }}
     />
   );

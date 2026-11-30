@@ -1,6 +1,6 @@
 -- المرحلة 7 (د): سجل التغييرات، وطلبات تعديل البطاقة ونسخها.
 -- كل ما تغيّر بعد اعتماد المشروع: ماذا، ولماذا، ومن قرر، ومن تأثر.
--- الموعد والمكان وتعديل البطاقة تحتاج اعتماداً. المناقلات المعتمدة تدخل السجل تلقائياً.
+-- الموعد والمكان وتعديل البطاقة تحتاج اعتماداً: قائد المرحلة ثم مدير المشاريع (قابل للتغيير). المناقلات المعتمدة تدخل السجل تلقائياً.
 -- تعديل البطاقة يُطبَّق بعد اعتماده ويُحفظ نسخة مرقّمة يمكن الرجوع لها.
 
 -- =====================================================================
@@ -55,6 +55,9 @@ create table public.project_changes (
   affected      text[] not null default '{}',
   status        text not null check (status in ('recorded', 'pending', 'approved', 'rejected', 'cancelled')),
   payload       jsonb,
+  step          text check (step in ('stage', 'pm')),
+  stage_by      uuid references public.profiles (id),
+  stage_at      timestamptz,
   version       int,
   move_id       uuid unique references public.budget_moves (id) on delete cascade,
   requested_by  uuid references public.profiles (id),
@@ -95,17 +98,25 @@ language sql immutable set search_path = '' as $$
     when 'move_normal'      then array['stage_leader', 'project_manager', 'project_leader']
     when 'move_emergency'   then array['project_manager', 'stage_leader', 'project_leader']
     when 'invoice_approval' then array['accountant', 'accountant_or_stage']
-    when 'change_approval'  then array['stage_leader', 'project_manager']
+    when 'change_approval'  then array['stage_then_pm', 'stage_only', 'pm_only']
   end
 $$;
 
--- من يعتمد التغيير: مدير المشاريع، أو قائد المرحلة إن سمحت القاعدة. لا يعتمد أحد طلبه
+-- أول خطوة اعتماد: قائد المرحلة، إلا إذا كانت القاعدة لمدير المشاريع فقط أو كان الطالب قائد المرحلة نفسه
+create function private.change_first_step(pid uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select case when private.rule('change_approval', p.id) = 'pm_only'
+                or private.has_role_in('stage_leader', p.section, p.stage_level) then 'pm' else 'stage' end
+    from public.projects p where p.id = pid
+$$;
+
+-- من يقرر الآن: مدير المشاريع في أي خطوة، وقائد المرحلة في خطوته. لا يعتمد أحد طلبه
 create function private.can_decide_change(c public.project_changes) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select c.requested_by is distinct from private.effective_uid() and exists (
+  select c.status = 'pending' and c.requested_by is distinct from private.effective_uid() and exists (
     select 1 from public.projects p where p.id = c.project_id and (
       private.has_role_in('project_manager', p.section, null)
-      or (private.rule('change_approval', p.id) = 'stage_leader' and private.has_role_in('stage_leader', p.section, p.stage_level))))
+      or (c.step = 'stage' and private.has_role_in('stage_leader', p.section, p.stage_level))))
 $$;
 
 -- من يتأثر: لجان بعينها، أو كل الفريق، أو أولياء الأمور (يُسجَّل الآن، ويصلهم لاحقاً مع واتساب)
@@ -139,8 +150,7 @@ declare pr public.projects; v_title text;
 begin
   select * into pr from public.projects where id = c.project_id;
   v_title := 'تغيير بانتظار اعتمادك: ' || pr.name;
-  if private.rule('change_approval', pr.id) = 'stage_leader'
-     and pr.stage_leader_id is not null and pr.stage_leader_id is distinct from c.requested_by then
+  if c.step = 'stage' and pr.stage_leader_id is not null and pr.stage_leader_id is distinct from c.requested_by then
     perform private.notify(pr.stage_leader_id, 'change.pending', v_title, c.title, '/projects/' || pr.id || '/changes?c=' || c.id);
   else
     perform private.notify_role('project_manager', pr.section, null, 'change.pending', v_title, c.title,
@@ -170,10 +180,11 @@ begin
   if length(btrim(coalesce(p_after, ''))) < 1 then raise exception 'اكتب ما صار بعد التغيير' using errcode = 'check_violation'; end if;
   if length(btrim(coalesce(p_reason, ''))) < 3 then raise exception 'اكتب السبب' using errcode = 'check_violation'; end if;
   v_need := p_kind in ('date', 'place');
-  insert into public.project_changes (project_id, kind, title, before_text, after_text, reason, affected, status, requested_by)
+  insert into public.project_changes (project_id, kind, title, before_text, after_text, reason, affected, status, step, requested_by)
   values (p_project, p_kind, left(btrim(p_title), 120), nullif(left(btrim(coalesce(p_before, '')), 1000), ''),
           left(btrim(p_after), 1000), left(btrim(p_reason), 500), private.check_affected(p_affected),
-          case when v_need then 'pending' else 'recorded' end, private.effective_uid())
+          case when v_need then 'pending' else 'recorded' end,
+          case when v_need then private.change_first_step(p_project) end, private.effective_uid())
   returning * into c;
   if v_need then
     perform private.notify_change_approvers(c);
@@ -249,10 +260,10 @@ begin
     raise exception 'النهاية قبل البداية' using errcode = 'check_violation';
   end if;
 
-  insert into public.project_changes (project_id, kind, title, before_text, after_text, reason, affected, status, payload, requested_by)
+  insert into public.project_changes (project_id, kind, title, before_text, after_text, reason, affected, status, step, payload, requested_by)
   values (p_project, 'card', 'تعديل البطاقة: ' || (select string_agg(private.card_label(x), '، ') from jsonb_object_keys(nw) x),
           array_to_string(b, E'\n'), array_to_string(a, E'\n'), left(btrim(p_reason), 500),
-          private.check_affected(p_affected), 'pending', nw, private.effective_uid())
+          private.check_affected(p_affected), 'pending', private.change_first_step(p_project), nw, private.effective_uid())
   returning * into c;
   perform private.notify_change_approvers(c);
   perform private.write_audit('change.card_request', 'project_changes', c.id::text,
@@ -294,21 +305,35 @@ declare c public.project_changes; pr public.projects; v_n int;
 begin
   select * into c from public.project_changes where id = p_id for update;
   if not found then raise exception 'التغيير غير موجود' using errcode = 'check_violation'; end if;
-  if not private.can_decide_change(c) then
-    raise exception 'يعتمد التغيير قائد المرحلة أو مدير المشاريع، ولا يعتمد أحد طلبه' using errcode = 'insufficient_privilege';
-  end if;
   if c.status <> 'pending' then raise exception 'التغيير ليس بانتظار القرار' using errcode = 'check_violation'; end if;
+  if not private.can_decide_change(c) then
+    raise exception 'يعتمد التغيير قائد المرحلة ثم مدير المشاريع، ولا يعتمد أحد طلبه' using errcode = 'insufficient_privilege';
+  end if;
   if not coalesce(p_approve, false) and length(btrim(coalesce(p_note, ''))) < 3 then
     raise exception 'اكتب سبب الرفض' using errcode = 'check_violation';
   end if;
   select * into pr from public.projects where id = c.project_id;
+  -- اعتماد قائد المرحلة خطوة أولى، ثم ينتقل لمدير المشاريع
+  if p_approve and c.step = 'stage' and private.rule('change_approval', pr.id) = 'stage_then_pm'
+     and not private.has_role_in('project_manager', pr.section, null)
+     and not exists (select 1 from public.user_roles ur where ur.user_id = c.requested_by and ur.role = 'project_manager'
+                      and (ur.section is null or ur.section = pr.section)) then
+    update public.project_changes set step = 'pm', stage_by = private.effective_uid(), stage_at = now(),
+           decision_note = nullif(left(btrim(coalesce(p_note, '')), 500), '')
+     where id = p_id returning * into c;
+    perform private.notify_change_approvers(c);
+    perform private.write_audit('change.stage_approve', 'project_changes', p_id::text,
+      jsonb_build_object('project', pr.name, 'kind', c.kind, 'title', c.title), c.decision_note, pr.section);
+    return;
+  end if;
   if p_approve and c.kind = 'card' then
     if pr.status <> 'active' then raise exception 'المشروع ليس جارياً' using errcode = 'check_violation'; end if;
     v_n := private.apply_card_change(c);
   end if;
   update public.project_changes
      set status = case when p_approve then 'approved' else 'rejected' end, version = v_n,
-         decided_by = private.effective_uid(), decided_at = now(), decision_note = nullif(left(btrim(coalesce(p_note, '')), 500), '')
+         decided_by = private.effective_uid(), decided_at = now(),
+         decision_note = coalesce(nullif(left(btrim(coalesce(p_note, '')), 500), ''), decision_note)
    where id = p_id returning * into c;
   if p_approve then
     perform private.notify_affected(c, 'اعتُمد تغيير في ' || pr.name);
@@ -389,6 +414,7 @@ revoke execute on function private.card_snapshot(uuid) from public, anon;
 revoke execute on function private.card_label(text) from public, anon;
 revoke execute on function private.card_text(text, jsonb) from public, anon;
 revoke execute on function private.can_decide_change(public.project_changes) from public, anon;
+revoke execute on function private.change_first_step(uuid) from public, anon, authenticated;
 revoke execute on function private.check_affected(text[]) from public, anon;
 revoke execute on function private.notify_affected(public.project_changes, text) from public, anon, authenticated;
 revoke execute on function private.notify_change_approvers(public.project_changes) from public, anon, authenticated;

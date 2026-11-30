@@ -19,6 +19,7 @@ export type CardChangeProps = {
   pending: { id: string; title: string } | null;
   canRequest: boolean;
   openVersion: number | null;
+  approvalText: string;
 };
 
 const show = (k: keyof CardData, v: CardData[keyof CardData]) =>
@@ -40,7 +41,7 @@ export function CardChangeBar(p: CardChangeProps) {
           <Button variant="ghost" onClick={() => { setPrefill(null); setDlg("req"); }}><Icon name="edit" size={18} />طلب تعديل</Button>
         )}
       </div>
-      {dlg === "req" && <RequestDialog projectId={p.projectId} current={p.current} prefill={prefill} onClose={() => setDlg(null)} />}
+      {dlg === "req" && <RequestDialog projectId={p.projectId} current={p.current} prefill={prefill} approvalText={p.approvalText} onClose={() => setDlg(null)} />}
       {dlg === "ver" && (
         <VersionsDialog versions={p.versions} focus={p.openVersion} canRestore={p.canRequest && !p.pending}
           onRestore={(d) => { setPrefill(d); setDlg("req"); }} onClose={() => setDlg(null)} />
@@ -58,7 +59,9 @@ export function PendingCardNote({ projectId, pending }: { projectId: string; pen
   );
 }
 
-function RequestDialog({ projectId, current, prefill, onClose }: { projectId: string; current: CardData; prefill: CardData | null; onClose: () => void }) {
+function RequestDialog({ projectId, current, prefill, approvalText, onClose }: {
+  projectId: string; current: CardData; prefill: CardData | null; approvalText: string; onClose: () => void;
+}) {
   const [d, setD] = useState<CardData>(prefill ?? current);
   const [reason, setReason] = useState(prefill ? "استرجاع نسخة سابقة من البطاقة" : "");
   const [team, setTeam] = useState(true);
@@ -100,7 +103,7 @@ function RequestDialog({ projectId, current, prefill, onClose }: { projectId: st
       </div>
       <p className="m-0 rounded-[12px] bg-page px-3.5 py-3 text-[14px]">
         {changed.length
-          ? `سيتغير: ${changed.map((k) => CARD_FIELDS.find((f) => f.key === k)!.label).join("، ")}. يعتمده قائد المرحلة، ثم يُطبَّق ويُسجَّل في سجل التغييرات.`
+          ? `سيتغير: ${changed.map((k) => CARD_FIELDS.find((f) => f.key === k)!.label).join("، ")}. ${approvalText}، ثم يُطبَّق ويُسجَّل في سجل التغييرات.`
           : "عدّل ما تريد تغييره، وسيُرسل ما تغيّر فقط."}
       </p>
     </Modal>

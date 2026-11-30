@@ -7,7 +7,7 @@ import { PHASE_NAMES } from "@/lib/roles";
 import { canDecideAdvance, canEditProject } from "@/lib/proposals";
 import { getRules } from "@/lib/data/approvals";
 import { getChanges } from "@/lib/data/changes";
-import { KIND, STATUS, changeTitle } from "@/lib/changes";
+import { KIND, STATUS, changeTitle, statusLabel } from "@/lib/changes";
 import { dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
@@ -214,7 +214,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
                       <span className="text-[15px] font-semibold truncate">{changeTitle(c)}</span>
                       <span className="text-[13px] text-muted">{formatDate(c.created_at)}</span>
                     </span>
-                    <Badge tone={STATUS[c.status].tone}>{STATUS[c.status].label}</Badge>
+                    <Badge tone={STATUS[c.status].tone}>{statusLabel(c)}</Badge>
                   </Link>
                 </li>
               ))}

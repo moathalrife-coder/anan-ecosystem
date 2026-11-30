@@ -70,8 +70,9 @@ export const APPROVAL_POINTS: {
   {
     key: "change_approval", label: "التغييرات بعد اعتماد المشروع", hint: "تغيير موعد أو مكان، وطلب تعديل البطاقة. لا يعتمد أحد طلبه.", perProject: true,
     options: [
-      { value: "stage_leader", label: "قائد المرحلة (ومدير المشاريع)" },
-      { value: "project_manager", label: "مدير المشاريع فقط" },
+      { value: "stage_then_pm", label: "قائد المرحلة، ثم مدير المشاريع" },
+      { value: "stage_only", label: "قائد المرحلة فقط" },
+      { value: "pm_only", label: "مدير المشاريع فقط" },
     ],
   },
 ];

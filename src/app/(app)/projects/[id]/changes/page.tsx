@@ -4,7 +4,7 @@ import { getChanges } from "@/lib/data/changes";
 import { getRules } from "@/lib/data/approvals";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canEditProject } from "@/lib/proposals";
-import { canDecideChange } from "@/lib/changes";
+import { canDecideChange, changeApprovalText } from "@/lib/changes";
 import { ChangesBoard } from "@/components/changes/ChangesBoard";
 
 export const metadata: Metadata = { title: "سجل التغييرات" };
@@ -16,7 +16,7 @@ export default async function ProjectChangesPage({ params, searchParams }: PageP
   const p = project!;
   const editor = canEditProject(user.id, user.assignments, p);
   const active = p.status === "active";
-  const decide = changes.filter((c) => c.status === "pending" && canDecideChange(user.assignments, p, rules, c, user.id)).map((c) => c.id);
+  const decide = changes.filter((c) => canDecideChange(user.assignments, p, c, user.id)).map((c) => c.id);
   const focus = typeof sp.c === "string" && changes.some((c) => c.id === sp.c) ? sp.c : null;
   return (
     <ChangesBoard
@@ -28,6 +28,7 @@ export default async function ProjectChangesPage({ params, searchParams }: PageP
       userId={user.id}
       committees={p.active_committees}
       focus={focus}
+      approvalText={changeApprovalText(rules, id)}
     />
   );
 }

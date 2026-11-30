@@ -53,6 +53,9 @@ export type Change = {
   affected: string[];
   status: ChangeStatus;
   payload: Record<string, unknown> | null;
+  step: "stage" | "pm" | null;
+  stage_at: string | null;
+  stager: string | null;
   version: number | null;
   move_id: string | null;
   requested_by: string | null;
@@ -61,6 +64,17 @@ export type Change = {
   decision_note: string | null;
   by: string | null;
   decider: string | null;
+};
+
+/** حالة التغيير بخطوة اعتماده */
+export const statusLabel = (c: { status: ChangeStatus; step: "stage" | "pm" | null }) =>
+  c.status === "pending" ? (c.step === "stage" ? "بانتظار قائد المرحلة" : "بانتظار مدير المشاريع") : STATUS[c.status].label;
+
+/** نص مسار الاعتماد حسب القاعدة */
+export const APPROVAL_TEXT: Record<string, string> = {
+  stage_then_pm: "يعتمده قائد المرحلة ثم مدير المشاريع",
+  stage_only: "يعتمده قائد المرحلة",
+  pm_only: "يعتمده مدير المشاريع",
 };
 
 /** عنوان التغيير مع نوعه (عنوان طلب البطاقة يحمل نوعه أصلاً) */
@@ -98,8 +112,8 @@ export function cardDiff(a: CardData, b: CardData) {
 
 type Scope = { id: string; section: Section; stage_level: StageLevel };
 /** مرآة لـ private.can_decide_change (للعرض فقط) */
-export function canDecideChange(a: RoleAssignment[], p: Scope, rules: RuleRow[], c: { requested_by: string | null }, userId: string) {
-  if (c.requested_by === userId) return false;
-  if (isPMOf(a, p)) return true;
-  return ruleFor(rules, "change_approval", p.id) === "stage_leader" && isStageLeaderOf(a, p);
+export function canDecideChange(a: RoleAssignment[], p: Scope, c: { requested_by: string | null; status: ChangeStatus; step: "stage" | "pm" | null }, userId: string) {
+  if (c.status !== "pending" || c.requested_by === userId) return false;
+  return isPMOf(a, p) || (c.step === "stage" && isStageLeaderOf(a, p));
 }
+export const changeApprovalText = (rules: RuleRow[], projectId: string) => APPROVAL_TEXT[ruleFor(rules, "change_approval", projectId)] ?? APPROVAL_TEXT.stage_then_pm;
