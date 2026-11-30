@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/Icon";
 import { Mark } from "@/components/ui/Mark";
 import { DropMenu } from "./DropMenu";
+import { SuggestButton } from "@/components/suggestions/SuggestButton";
 import { NavList } from "./Rail";
 import Link from "next/link";
 import { markAllNotificationsRead, setActiveRole, signOut } from "@/app/(app)/actions";
@@ -92,6 +93,8 @@ export function Header({
           </DropMenu>
         )}
 
+        <SuggestButton />
+
         <DropMenu
           summaryLabel={notices.unread ? `الإشعارات، ${notices.unread} غير مقروء` : "الإشعارات"}
           summaryClassName={`${onNavyBtn} w-10 hover:bg-white/10 relative`}
@@ -166,6 +169,10 @@ export function Header({
               ))}
             </div>
           </div>
+          <Link href="/suggestions" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+            <Icon name="idea" size={20} />
+            اقتراحاتي
+          </Link>
           <form action={signOut} className="border-t border-line pt-1">
             <button type="submit" className="w-full flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-start cursor-pointer hover:bg-danger-bg hover:text-danger">
               <Icon name="logout" size={20} />
