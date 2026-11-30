@@ -11,12 +11,14 @@ import { Modal } from "@/components/ui/Modal";
 import { Field, FormError, Input, Select, Textarea } from "@/components/settings/form";
 import { SECTION_LABEL, STAGE_LABEL, type IconName, type Section, type StageLevel } from "@/lib/roles";
 import { formatDate } from "@/lib/format";
-import { LIBRARIES, recSource, type KnowledgeRec, type LibraryEntry, type PastProject } from "@/lib/knowledge";
+import { LIBRARIES, recSource, type KnowledgeRec, type LibraryEntry, type PastProject, type SeasonProject } from "@/lib/knowledge";
+import { SeasonsReport } from "@/components/knowledge/SeasonsReport";
 import { addKnowledge, removeKnowledge, applyKnowledge } from "@/app/(app)/knowledge/actions";
 
 type Props = {
   recs: KnowledgeRec[];
   past: PastProject[];
+  seasons: SeasonProject[];
   libraries: LibraryEntry[];
   categories: string[];
   addSections: Section[];
@@ -24,7 +26,7 @@ type Props = {
   myProjects: { id: string; name: string; section: Section }[];
   canPeople: boolean;
   canTemplates: boolean;
-  initial: "recs" | "projects" | "libs";
+  initial: "recs" | "projects" | "seasons" | "libs";
 };
 
 const STAGES: StageLevel[] = ["primary", "intermediate", "secondary"];
@@ -32,7 +34,7 @@ const stageShort = (s: StageLevel) => STAGE_LABEL[s].replace("المرحلة ", 
 
 export function KnowledgeBoard(p: Props) {
   const [sec, setSec] = useState(p.initial);
-  const tabs: [Props["initial"], string, IconName][] = [["recs", "التوصيات", "idea"], ["projects", "المشاريع السابقة", "archive"], ["libs", "المكتبات والأدلة", "book"]];
+  const tabs: [Props["initial"], string, IconName][] = [["recs", "التوصيات", "idea"], ["projects", "المشاريع السابقة", "archive"], ["seasons", "مقارنة المواسم", "chart"], ["libs", "المكتبات والأدلة", "book"]];
   return (
     <div className="flex flex-col gap-6">
       <div role="tablist" aria-label="أقسام المعرفة" className="flex flex-wrap gap-1 bg-blue-tint rounded-[12px] p-1 self-start">
@@ -45,7 +47,7 @@ export function KnowledgeBoard(p: Props) {
           </button>
         ))}
       </div>
-      {sec === "recs" ? <Recs {...p} /> : sec === "projects" ? <Past past={p.past} /> : <Libs {...p} />}
+      {sec === "recs" ? <Recs {...p} /> : sec === "projects" ? <Past past={p.past} /> : sec === "seasons" ? <SeasonsReport seasons={p.seasons} /> : <Libs {...p} />}
     </div>
   );
 }
