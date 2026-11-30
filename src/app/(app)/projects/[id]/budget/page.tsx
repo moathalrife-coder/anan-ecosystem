@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "الميزانية والمصروف�
 
 export default async function ProjectBudgetPage({ params, searchParams }: PageProps<"/projects/[id]/budget">) {
   const { id } = await params;
-  const { inv } = await searchParams;
+  const { inv, upload } = await searchParams;
   const [user, project, { members }, { head, lines, invoices }, moves, custody, rules] = await Promise.all([
     getCurrentUser(), getProject(id), getTeam(id), getBudget(id), listMoves(id), getCustody(id), getRules(),
   ]);
@@ -55,6 +55,7 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
       spendable={spendable}
       committees={p.active_committees}
       initialInv={typeof inv === "string" ? inv : undefined}
+      initialUpload={upload === "1"}
       moves={moves}
       decidableMoves={decidableMoves}
       accounts={custody.accounts}

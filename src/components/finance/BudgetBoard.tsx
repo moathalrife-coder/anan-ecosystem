@@ -28,7 +28,7 @@ type Res = { ok: boolean; error?: string };
  * ثم البنود، ثم الفواتير.
  */
 export function BudgetBoard({
-  projectId, projectName, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv,
+  projectId, projectName, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv, initialUpload,
   moves, decidableMoves, accounts, transfers, sendSources, recipients,
 }: {
   projectId: string;
@@ -55,12 +55,13 @@ export function BudgetBoard({
   /** لجان المشروع المفعلة، لإضافة بند لجنة */
   committees: Committee[];
   initialInv?: string;
+  initialUpload?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<Invoice | null>(() => invoices.find((i) => i.id === initialInv) ?? null);
-  const [form, setForm] = useState<{ edit: Invoice | null; line?: string } | null>(null);
+  const [form, setForm] = useState<{ edit: Invoice | null; line?: string } | null>(initialUpload && spendable.length > 0 ? { edit: null } : null);
   const [lineDlg, setLineDlg] = useState<LineTotals | "new" | null>(null);
   const [finalize, setFinalize] = useState(false);
   const [moveDlg, setMoveDlg] = useState<BudgetMove | "new" | null>(null);
