@@ -9,6 +9,8 @@ import { getHelpNote } from "@/app/(app)/guide/actions";
 import type { HelpNote } from "@/lib/guide";
 import { Md } from "./Md";
 import { Why } from "./GuideBoard";
+import { useTour } from "@/components/tour/Tour";
+import { TOURS, tourKeyFor } from "@/lib/tour";
 
 /** زر «؟» في الشريط العلوي: لماذا هذه الصفحة هكذا، من الدليل، مع رابط للشرح الكامل */
 export function HelpButton() {
@@ -28,6 +30,9 @@ export function HelpButton() {
     });
   };
   const data = note?.path === pathname ? note.data : null;
+  const tourCtx = useTour();
+  const tour = tourKeyFor(pathname);
+  const runTour = () => { setOpen(false); setTimeout(() => tourCtx.start(tour ? [tour] : ["general"]), 60); };
 
   return (
     <>
@@ -41,17 +46,20 @@ export function HelpButton() {
           title={data ? data.title : "مساعدة"} subtitle="لماذا صُمّمت هذه الصفحة هكذا"
           footer={
             <>
-              <Button variant="ghost" onClick={() => setOpen(false)}>إغلاق</Button>
-              <ButtonLink href={data ? `/guide#${data.id}` : "/guide"} onClick={() => setOpen(false)}>
+              <ButtonLink variant="ghost" href={data ? `/guide#${data.id}` : "/guide"} onClick={() => setOpen(false)}>
                 <Icon name="book" size={18} />
-                الشرح كاملاً في الدليل
+                الدليل
               </ButtonLink>
+              <Button onClick={runTour}>
+                <Icon name="forward" size={18} />
+                {tour ? TOURS[tour].label : "جولة عامة في الموقع"}
+              </Button>
             </>
           }>
           {pending || (!data && !failed && note?.path !== pathname) ? (
             <p className="m-0 text-[15px] text-muted" role="status">لحظة…</p>
           ) : failed || !data ? (
-            <p className="m-0 text-[15px]">تعذّر فتح الشرح الآن. افتح الدليل كاملاً من الزر بالأسفل.</p>
+            <p className="m-0 text-[15px]">تعذّر فتح الشرح الآن. افتح «الدليل» من الزر بالأسفل.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {data.lead && <Md text={data.lead} />}
