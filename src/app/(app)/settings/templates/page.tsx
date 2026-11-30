@@ -5,6 +5,7 @@ import { settingsSection } from "@/lib/settings-guard";
 import { Forbidden } from "@/components/pages/Forbidden";
 import { RequirementsEditor, type Requirement } from "@/components/settings/RequirementsEditor";
 import { TemplateItemsEditor, type TemplateItem } from "@/components/settings/TemplateItemsEditor";
+import { CommitteeTasksEditor, type CommitteeTemplate } from "@/components/settings/CommitteeTasksEditor";
 import { TEMPLATE_TABS } from "@/lib/templates";
 
 export const metadata: Metadata = { title: "القوالب" };
@@ -25,6 +26,12 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/settin
       .order("phase")
       .order("sort");
     body = <RequirementsEditor items={(data ?? []) as Requirement[]} canEdit={canEdit} />;
+  } else if (tab.key === "committee_tasks") {
+    const { data } = await supabase
+      .from("committee_task_templates")
+      .select("id, committee, stage, title, description, output, days_before, sort, active")
+      .order("sort");
+    body = <CommitteeTasksEditor items={(data ?? []) as CommitteeTemplate[]} canEdit={canEdit} />;
   } else {
     const { data } = await supabase
       .from("template_items")

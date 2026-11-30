@@ -26,7 +26,19 @@ export type FieldSegment = { id: string; meeting_id: string | null; title: strin
 export type FieldKid = { id: string; name: string; age: number | null; group_id: string | null; health: Health | null; diet: string | null };
 export type FieldGroup = { id: string; name: string; supervisor_id: string | null; supervisor: string | null };
 export type FieldNote = { id: string; participant_id: string; meeting_id: string | null; body: string; by: string; mine: boolean; at: string };
-export type FieldTask = { id: string; title: string; committee: string | null; due_on: string | null; status: string };
+export type FieldTask = {
+  id: string;
+  title: string;
+  committee: string | null;
+  due_on: string | null;
+  status: string;
+  stage: "planning" | "prep" | "execution" | "closing" | null;
+  meeting_id: string | null;
+  assignee_id: string;
+  assignee: string | null;
+  /** تُنجز بضغطة: مخرجها تأكيد فقط */
+  quick: boolean;
+};
 
 /** برنامج اللقاء بأوقاته: يبدأ من وقت اللقاء ويتتابع */
 export function timeline(m: FieldMeeting, segs: FieldSegment[]) {

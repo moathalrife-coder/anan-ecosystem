@@ -37,15 +37,29 @@ export const OWNER_SUGGESTIONS = [
 export type TemplateKind = "site_check" | "media_recommendation" | "segment_type" | "knowledge_category";
 
 export const TEMPLATE_TABS: {
-  key: "stages" | TemplateKind;
+  key: "stages" | "committee_tasks" | TemplateKind;
   label: string;
   desc: string;
   groupLabel?: string;
   hasColor?: boolean;
 }[] = [
   { key: "stages", label: "متطلبات المراحل", desc: "ما يلزم لكل مرحلة من المراحل الست، ومصدر كل متطلب." },
+  { key: "committee_tasks", label: "مهام اللجان", desc: "مهام كل لجنة في الإعداد والتنفيذ والإغلاق، تتولد لكل لقاء." },
   { key: "site_check", label: "فحص المواقع", desc: "بنود فحص كل نوع موقع.", groupLabel: "نوع الموقع" },
   { key: "media_recommendation", label: "توصيات الإعلامية", desc: "ما يُقترح تصويره لكل نوع مادة.", groupLabel: "نوع المادة" },
   { key: "segment_type", label: "أنواع الفقرات", desc: "أنواع فقرات برنامج اللقاء وألوانها.", hasColor: true },
   { key: "knowledge_category", label: "تصنيفات المعرفة", desc: "تصنيفات التوصيات في قاعدة المعرفة." },
 ];
+
+export type CommitteeStage = "prep" | "execution" | "closing";
+export const COMMITTEE_STAGES: { key: CommitteeStage; label: string; when: string }[] = [
+  { key: "prep", label: "الإعداد", when: "قبل اللقاء" },
+  { key: "execution", label: "التنفيذ", when: "أثناء اللقاء" },
+  { key: "closing", label: "الإغلاق", when: "بعد اللقاء" },
+];
+export const TASK_STAGE_LABEL: Record<string, string> = {
+  planning: "التخطيط",
+  prep: "الإعداد",
+  execution: "التنفيذ",
+  closing: "الإغلاق",
+};

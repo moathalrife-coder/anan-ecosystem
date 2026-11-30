@@ -240,6 +240,81 @@ export async function saveTemplateItem(input: z.input<typeof itemSchema>): Promi
   return done();
 }
 
+// ------------------------------------------------------------------ مهام اللجان
+
+const committeeTaskSchema = z
+  .object({
+    id: z.uuid().optional(),
+    committee: z.enum(["development", "educational", "events", "sports", "food", "logistics", "motivation", "media", "improvement"]),
+    stage: z.enum(["prep", "execution", "closing"]),
+    title: z.string().trim().min(3, "اكتب المهمة").max(150, "العنوان طويل"),
+    description: z.string().trim().max(500).nullable(),
+    output: z.enum(["check", "text", "image", "video", "pdf", "link"]),
+    days_before: z.number().int().min(0).max(14),
+    active: z.boolean(),
+  });
+
+export async function saveCommitteeTemplate(input: z.input<typeof committeeTaskSchema>): Promise<ActionResult> {
+  const parsed = committeeTaskSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "بيانات ناقصة" };
+  const { id, ...row } = parsed.data;
+  if (row.stage !== "prep") row.days_before = 0;
+  if (row.description === "") row.description = null;
+  const supabase = await createClient();
+  if (id) {
+    const { error } = await supabase.from("committee_task_templates").update(row).eq("id", id);
+    if (error) return { ok: false, error: dbError(error, "تعذّر الحفظ") };
+  } else {
+    const { data: last } = await supabase
+      .from("committee_task_templates")
+      .select("sort")
+      .eq("committee", row.committee)
+      .eq("stage", row.stage)
+      .order("sort", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const { error } = await supabase.from("committee_task_templates").insert({ ...row, sort: (last?.sort ?? 0) + 1 });
+    if (error) return { ok: false, error: dbError(error, "تعذّر الإضافة") };
+  }
+  return done();
+}
+
+export async function deleteCommitteeTemplate(id: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error, count } = await supabase.from("committee_task_templates").delete({ count: "exact" }).eq("id", id);
+  if (error || !count) return { ok: false, error: dbError(error, "تعذّر الحذف") };
+  return done();
+}
+
+export async function moveCommitteeTemplate(id: string, dir: -1 | 1): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: row } = await supabase.from("committee_task_templates").select("committee, stage").eq("id", id).maybeSingle();
+  if (!row) return { ok: false, error: "المهمة غير موجودة" };
+  const { data: siblings } = await supabase
+    .from("committee_task_templates")
+    .select("id, sort")
+    .eq("committee", row.committee)
+    .eq("stage", row.stage)
+    .order("sort");
+  const list = siblings ?? [];
+  const i = list.findIndex((x) => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return { ok: true };
+  const [a, b] = [list[i], list[j]];
+  const r1 = await supabase.from("committee_task_templates").update({ sort: b.sort === a.sort ? a.sort + dir : b.sort }).eq("id", a.id);
+  const r2 = await supabase.from("committee_task_templates").update({ sort: a.sort }).eq("id", b.id);
+  if (r1.error || r2.error) return { ok: false, error: "تعذّر الترتيب" };
+  return done();
+}
+
+export async function applyCommitteeTemplates(): Promise<{ ok: true; added: number } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("apply_committee_templates");
+  if (error) return { ok: false, error: dbError(error, "تعذّر التطبيق") };
+  revalidatePath("/", "layout");
+  return { ok: true, added: Number(data ?? 0) };
+}
+
 // ------------------------------------------------------------------ بيانات المؤسسة
 
 const orgSchema = z.object({
