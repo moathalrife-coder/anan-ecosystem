@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { Badge } from "@/components/ui/Badge";
 import { Section, Surface } from "@/components/ui/Section";
 import { formatDate, formatSAR } from "@/lib/format";
 import { STEP_LABEL, type ProposalStep } from "@/lib/proposals";
@@ -12,6 +11,7 @@ import type { AutoDoc, Doc, ElKey, MarketingFile } from "@/lib/marketing";
 import type { Org } from "@/lib/data/card";
 import { MarketingSection } from "./MarketingSection";
 import { DocumentsSection } from "./DocumentsSection";
+import { CardChangeBar, PendingCardNote, type CardChangeProps } from "@/components/changes/CardChange";
 
 export type CardFacts = {
   name: string;
@@ -57,6 +57,7 @@ export function CardBoard(props: {
   userId: string;
   today: string;
   orgEditable: boolean;
+  change: CardChangeProps;
 }) {
   const [sec, setSec] = useState<Sec>(props.initial);
   const pick = (s: Sec) => {
@@ -80,7 +81,7 @@ export function CardBoard(props: {
         ))}
       </div>
 
-      {sec === "card" && <CardSection f={props.facts} />}
+      {sec === "card" && <CardSection f={props.facts} change={props.change} />}
       {sec === "mkt" && (
         <MarketingSection projectId={props.projectId} facts={props.facts} editable={props.editable} {...props.mk}
           required={props.required} people={props.people} meetings={props.meetings} segTitles={props.segTitles} orgEditable={props.orgEditable} />
@@ -102,7 +103,7 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function CardSection({ f }: { f: CardFacts }) {
+function CardSection({ f, change }: { f: CardFacts; change: CardChangeProps }) {
   const period = f.startsOn && f.endsOn ? `من ${formatDate(f.startsOn)} إلى ${formatDate(f.endsOn)}` : f.startsOn ? `يبدأ ${formatDate(f.startsOn)}` : "لم تُحدد";
   const blocks: { title: string; icon: IconName; rows: [string, React.ReactNode][] }[] = [
     { title: "الأساسيات", icon: "id-card", rows: [
@@ -126,8 +127,10 @@ function CardSection({ f }: { f: CardFacts }) {
     ] },
   ];
   return (
-    <Section order={0} title="بطاقة المشروع" lead="البطاقة كما اعتُمدت في المقترح. للقراءة فقط."
-      action={<Badge tone="success"><Icon name="check" size={14} />معتمدة</Badge>}>
+    <Section order={0} title="بطاقة المشروع"
+      lead={change.versions.length > 1 ? "البطاقة بآخر تعديل معتمد. أي تعديل يكون بطلب يُعتمد ويُحفظ نسخة." : "البطاقة كما اعتُمدت في المقترح. أي تعديل يكون بطلب يُعتمد ويُحفظ نسخة."}
+      action={<CardChangeBar {...change} />}>
+      {change.pending && <PendingCardNote projectId={change.projectId} pending={change.pending} />}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {blocks.map((b) => (
           <Surface key={b.title} className="py-4">
@@ -139,7 +142,7 @@ function CardSection({ f }: { f: CardFacts }) {
         ))}
       </div>
       <p className="m-0 px-1 text-[14px] text-muted flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>أي تعديل على البطاقة بعد اعتمادها يكون بطلب تغيير يُعتمد ويُحفظ نسخة، وهذا يأتي مع «سجل التغييرات».</span>
+        <Link href={`/projects/${change.projectId}/changes`} className="inline-flex items-center gap-1 min-h-10 font-semibold">سجل التغييرات<Icon name="forward" size={16} /></Link>
         {f.proposalId && <Link href={`/projects/proposals/${f.proposalId}`} className="inline-flex items-center gap-1 min-h-10 font-semibold">المقترح الأصلي<Icon name="forward" size={16} /></Link>}
       </p>
     </Section>

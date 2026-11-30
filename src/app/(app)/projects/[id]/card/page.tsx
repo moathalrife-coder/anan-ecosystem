@@ -9,6 +9,8 @@ import { canEditProject, total } from "@/lib/proposals";
 import { STAGE_LABEL } from "@/lib/roles";
 import { riyadhToday } from "@/lib/team";
 import { CardBoard, type CardFacts } from "@/components/card/CardBoard";
+import { getCardVersions, getChanges } from "@/lib/data/changes";
+import type { CardData } from "@/lib/changes";
 
 export const metadata: Metadata = { title: "البطاقة والملف" };
 
@@ -17,9 +19,9 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
   const sp = await searchParams;
   const [user, project] = await Promise.all([getCurrentUser(), getProject(id)]);
   const p = project!;
-  const [prop, mk, sched, { members }, docs] = await Promise.all([
+  const [prop, mk, sched, { members }, docs, versions, changes] = await Promise.all([
     p.proposal_id ? getProposal(p.proposal_id) : Promise.resolve(null),
-    getMarketing(id), getSchedule(id), getTeam(id), getDocuments(id),
+    getMarketing(id), getSchedule(id), getTeam(id), getDocuments(id), getCardVersions(id), getChanges(id, 50),
   ]);
   const canEdit = canEditProject(user.id, user.assignments, p);
   const admin = user.assignments.some((a) => (a.role === "project_manager" || a.role === "top_management") && (a.section === null || a.section === p.section));
@@ -39,9 +41,9 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
     meetings: p.meetings_count ?? pr?.meetings_count ?? null,
     place: sched.schedule.base_place,
     target: p.target_count ?? pr?.target_count ?? null,
-    weekly: pr?.weekly_assignments ?? false,
-    idea: pr?.idea ?? null,
-    goals: (pr?.goals ?? "").split(/\n+/).map((g) => g.replace(/^[\s\-•\d.)]+/, "").trim()).filter(Boolean),
+    weekly: p.weekly_assignments,
+    idea: (p.idea ?? pr?.idea ?? "").trim() || null,
+    goals: (p.goals ?? pr?.goals ?? "").split(/\n+/).map((g) => g.replace(/^[\s\-•\d.)]+/, "").trim()).filter(Boolean),
     budget: pr ? { total: total(pr.budget), lines: pr.budget.length } : null,
     author: pr ? { name: pr.author?.full_name ?? null, at: pr.submitted_at ?? pr.created_at } : null,
     approvals: approvals.map((a) => ({ who: (a.actor_id && prop?.names[a.actor_id]) || null, step: a.step, at: a.at })),
@@ -56,6 +58,12 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
   for (const m of members) if (!people.has(m.user_id)) people.set(m.user_id, { id: m.user_id, name: m.full_name, role: m.is_head ? "مسؤول لجنة" : "مشرف" });
 
   const segTitles = [...new Set(sched.segments.map((s) => s.title.trim()))].filter(Boolean);
+  const current: CardData = {
+    name: p.name, starts_on: facts.startsOn, ends_on: facts.endsOn, meetings_count: facts.meetings, target_count: facts.target,
+    weekly: p.weekly_assignments, idea: facts.idea, goals: (p.goals ?? pr?.goals ?? "").trim() || null,
+  };
+  const pendingCard = changes.find((c) => c.kind === "card" && c.status === "pending");
+  const v = Number(sp.v);
   const sec = sp.sec === "mkt" || sp.sec === "files" ? sp.sec : "card";
 
   return (
@@ -77,6 +85,12 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
       userId={user.id}
       today={riyadhToday()}
       orgEditable={admin}
+      change={{
+        projectId: id, current, versions,
+        pending: pendingCard ? { id: pendingCard.id, title: pendingCard.title } : null,
+        canRequest: canEdit && p.status === "active",
+        openVersion: Number.isInteger(v) && v > 0 ? v : null,
+      }}
     />
   );
 }
