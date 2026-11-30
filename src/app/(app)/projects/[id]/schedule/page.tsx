@@ -20,6 +20,7 @@ export default async function SchedulePage({ params }: PageProps<"/projects/[id]
       expectedMeetings={p.meetings_count}
       startsOn={p.starts_on}
       endsOn={p.ends_on}
+      locked={data.schedule.sent_version > 0 && p.status === "active"}
     />
   );
 }

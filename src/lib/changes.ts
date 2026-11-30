@@ -19,8 +19,6 @@ export const KIND = Object.fromEntries(CHANGE_KINDS.map((k) => [k.key, k])) as R
 
 /** الأنواع التي تُسجَّل يدوياً من «تسجيل تغيير» (الميزانية من المناقلات، والبطاقة من طلب التعديل) */
 export const MANUAL_KINDS: ChangeKind[] = ["date", "place", "team", "count", "program", "other"];
-/** ما يحتاج اعتماداً قبل أن يسري (مرآة للقاعدة) */
-export const needsApproval = (k: ChangeKind) => k === "date" || k === "place" || k === "card";
 
 export const BEFORE_HINT: Partial<Record<ChangeKind, [string, string]>> = {
   date: ["الموعد السابق", "الموعد الجديد"],

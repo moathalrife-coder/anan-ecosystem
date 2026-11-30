@@ -6,6 +6,8 @@ set client_min_messages = warning;
 -- تجهيز: مشروع قائم، ولقاء أمس ولقاء بعد أسبوع، ومجموعتان (مشرف الأولى 12 من الرياضية)، وثلاثة مشاركين
 reset role;
 update public.projects set status = 'active' where id = '10000000-0000-0000-0000-000000000001';
+-- الجدول هنا مسودة (لم يُرسل)، فحذف اللقاء لا يحتاج اعتماداً
+update public.project_schedules set sent_version = 0 where project_id = '10000000-0000-0000-0000-000000000001';
 delete from public.meetings where project_id = '10000000-0000-0000-0000-000000000001';
 insert into public.team_members (project_id, user_id, committee) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 'sports')

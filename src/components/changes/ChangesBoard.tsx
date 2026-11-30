@@ -12,7 +12,7 @@ import { Field, FormError, Input, Textarea } from "@/components/settings/form";
 import { formatDate } from "@/lib/format";
 import type { Committee } from "@/lib/team";
 import {
-  BEFORE_HINT, CHANGE_KINDS, KIND, changeTitle, statusLabel, MANUAL_KINDS, STATUS, affectedLabel, needsApproval,
+  BEFORE_HINT, CHANGE_KINDS, KIND, changeTitle, statusLabel, MANUAL_KINDS, STATUS, affectedLabel,
   type Change, type ChangeKind,
 } from "@/lib/changes";
 import { cancelChange, decideChange, recordChange } from "@/app/(app)/projects/[id]/changes/actions";
@@ -66,7 +66,7 @@ export function ChangesBoard(props: {
       )}
 
       <Section order={1} title="سجل التغييرات"
-        lead="كل ما تغيّر بعد اعتماد المشروع: ماذا، ولماذا، ومن قرر، ومن تأثر. الموعد والمكان وتعديل البطاقة تحتاج اعتماداً، والمناقلات المعتمدة تُسجَّل هنا تلقائياً. يُحفظ السجل كاملاً في الأرشيف عند الإغلاق."
+        lead="كل ما تغيّر بعد اعتماد المشروع: ماذا، ولماذا، ومن قرر، ومن تأثر. تغيير تاريخ لقاء أو إضافته أو حذفه بعد إرسال الجدول، وتعديل البطاقة، يحتاجان اعتماداً، والمناقلات المعتمدة تُسجَّل هنا تلقائياً. يُحفظ السجل كاملاً في الأرشيف عند الإغلاق."
         action={props.canRecord ? <Button onClick={() => setAdding(true)}><Icon name="plus" size={18} />تسجيل تغيير</Button> : undefined}>
         {kinds.length > 1 && (
           <div className="flex gap-2 overflow-x-auto [&>button]:flex-none [&>button]:whitespace-nowrap">
@@ -94,7 +94,7 @@ export function ChangesBoard(props: {
           canDecide={props.canDecide.includes(cur.id)} twoStep={props.approvalText.includes("ثم")}
           canCancel={cur.status === "pending" && (cur.requested_by === props.userId || props.editor)} />
       )}
-      {adding && <NewDialog projectId={props.projectId} committees={props.committees} approvalText={props.approvalText} onClose={() => setAdding(false)} />}
+      {adding && <NewDialog projectId={props.projectId} committees={props.committees} onClose={() => setAdding(false)} />}
     </div>
   );
 }
@@ -204,7 +204,7 @@ function ViewDialog({ c, projectId, onClose, canDecide, canCancel, twoStep }: {
             </div>
           </div>
           <Field label={dec === "no" ? "سبب الرفض" : "ملاحظة (اختيارية)"}
-            hint={dec === "ok" ? (c.step === "stage" && twoStep ? "بعد اعتمادك ينتقل لمدير المشاريع، ولا يسري حتى يعتمده." : c.kind === "card" ? "يُطبَّق التعديل على البطاقة وتُحفظ نسخة جديدة، ويصل إشعار لمن يتأثر." : "يصل إشعار لمن يتأثر.") : "يصل لمن طلب التغيير."}>
+            hint={dec === "ok" ? (c.step === "stage" && twoStep ? "بعد اعتمادك ينتقل لمدير المشاريع، ولا يسري حتى يعتمده." : c.kind === "card" ? "يُطبَّق التعديل على البطاقة وتُحفظ نسخة جديدة، ويصل إشعار لمن يتأثر." : c.payload?.action ? "يُطبَّق على الجدول تلقائياً، ويصل إشعار لمن يتأثر." : "يصل إشعار لمن يتأثر.") : "يصل لمن طلب التغيير."}>
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
           </Field>
         </div>
@@ -213,7 +213,7 @@ function ViewDialog({ c, projectId, onClose, canDecide, canCancel, twoStep }: {
   );
 }
 
-function NewDialog({ projectId, committees, approvalText, onClose }: { projectId: string; committees: Committee[]; approvalText: string; onClose: () => void }) {
+function NewDialog({ projectId, committees, onClose }: { projectId: string; committees: Committee[]; onClose: () => void }) {
   const [kind, setKind] = useState<ChangeKind>("date");
   const [title, setTitle] = useState("");
   const [before, setBefore] = useState("");
@@ -222,7 +222,6 @@ function NewDialog({ projectId, committees, approvalText, onClose }: { projectId
   const [who, setWho] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const need = needsApproval(kind);
   const hint = BEFORE_HINT[kind] ?? ["قبل", "بعد"];
   const opts = [...committees, "team", "parents"];
   const tog = (x: string) => setWho((w) => (w.includes(x) ? w.filter((y) => y !== x) : [...w, x]));
@@ -236,7 +235,7 @@ function NewDialog({ projectId, committees, approvalText, onClose }: { projectId
             setError(null);
             const r = await recordChange(projectId, { kind, title, before, after, reason, affected: who });
             if (r.ok) onClose(); else setError(r.error);
-          })}>{pending ? "جارٍ الحفظ…" : need ? "إرسال للاعتماد" : "تسجيل"}</Button>
+          })}>{pending ? "جارٍ الحفظ…" : "تسجيل"}</Button>
         </>
       }>
       <FormError error={error} />
@@ -246,10 +245,10 @@ function NewDialog({ projectId, committees, approvalText, onClose }: { projectId
           {MANUAL_KINDS.map((k) => <Pill key={k} on={kind === k} onClick={() => setKind(k)}>{KIND[k].label}</Pill>)}
         </div>
         <span className="text-[13px] text-muted">
-          المناقلات تُسجَّل تلقائياً من <Link href={`/projects/${projectId}/budget`}>الميزانية</Link>، وتعديل البطاقة يُطلب من <Link href={`/projects/${projectId}/card`}>البطاقة</Link>.
+          المناقلات تُسجَّل تلقائياً من <Link href={`/projects/${projectId}/budget`}>الميزانية</Link>، وتعديل البطاقة يُطلب من <Link href={`/projects/${projectId}/card`}>البطاقة</Link>، وتغيير تاريخ لقاء أو إضافته أو حذفه من <Link href={`/projects/${projectId}/schedule`}>الجدول</Link>.
         </span>
       </div>
-      <Field label="ما الذي تغيّر" hint="مثل: موعد اللقاء 3، أو اعتذار مشرف الفعاليات.">
+      <Field label="ما الذي تغيّر" hint="مثل: اعتذار مشرف الفعاليات، أو تغيير فقرة في البرنامج.">
         <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
       </Field>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -266,7 +265,7 @@ function NewDialog({ projectId, committees, approvalText, onClose }: { projectId
         </div>
       </div>
       <p className="m-0 rounded-[12px] bg-page px-3.5 py-3 text-[14px]">
-        {need ? `${approvalText} قبل أن يسري، ويصل إشعار لمن يتأثر بعد الاعتماد.` : "يُسجَّل مباشرة ويصل إشعار لمن يتأثر."}
+        يُسجَّل مباشرة للتوثيق ويصل إشعار لمن يتأثر.
       </p>
     </Modal>
   );

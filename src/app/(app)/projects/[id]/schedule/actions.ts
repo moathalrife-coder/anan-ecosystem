@@ -68,6 +68,33 @@ export async function deleteMeeting(project: string, meeting: string): Promise<R
   return done(project);
 }
 
+const requestSchema = z.object({
+  project: z.uuid(),
+  meeting: z.uuid().nullable(),
+  action: z.enum(["move", "add", "delete"]),
+  date: z.iso.date().nullable(),
+  win: win.nullable(),
+  place: z.string().max(300),
+  reason: z.string().trim().min(3, "اكتب سبب التغيير").max(500),
+});
+
+/** بعد إرسال الجدول: تغيير التاريخ أو إضافة لقاء أو حذفه يُرسل للاعتماد */
+export async function requestMeetingChange(input: z.input<typeof requestSchema>): Promise<Result> {
+  const d = requestSchema.safeParse(input);
+  if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "بيانات غير صالحة" };
+  const v = d.data;
+  if (v.action !== "delete" && (!v.date || !v.win)) return { ok: false, error: "حدد تاريخ اللقاء ووقته" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_meeting_change", {
+    p_project: v.project, p_meeting: v.meeting, p_action: v.action, p_date: v.date,
+    p_start: v.win?.start ?? null, p_end: v.win?.end ?? null, p_prep: v.win?.prep ?? null, p_close: v.win?.close ?? null,
+    p_place: v.place.trim(), p_reason: v.reason,
+  });
+  if (error) return { ok: false, error: dbError(error, "تعذّر إرسال الطلب") };
+  revalidatePath(`/projects/${v.project}`, "layout");
+  return { ok: true };
+}
+
 const segSchema = z.object({
   title: z.string().trim().min(2, "اكتب اسم الفقرة").max(120),
   type_id: z.uuid().nullable(),
