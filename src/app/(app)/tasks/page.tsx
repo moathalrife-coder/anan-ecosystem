@@ -4,7 +4,7 @@ import { canSeeNav } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { listProjects } from "@/lib/data/projects";
 import { getDeliveries, listTasks } from "@/lib/data/tasks";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject } from "@/lib/proposals";
 import { riyadhToday, type Committee } from "@/lib/team";
 import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
@@ -24,7 +24,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
     supabase.from("team_members").select("project_id, committee").eq("user_id", user.id).eq("is_head", true),
   ]);
   const deliveries = await getDeliveries(tasks.map((t) => t.id));
-  const editable = projects.filter((p) => canEditProject(user.id, user.assignments, p)).map((p) => p.id);
+  const editable = projects.filter((p) => canWriteProject(user.id, user.assignments, p)).map((p) => p.id);
   const headMap: Record<string, Committee[]> = {};
   (heads.data ?? []).forEach((h) => (headMap[h.project_id as string] ??= []).push(h.committee as Committee));
   const mineCount = tasks.filter((t) => t.assignee_id === user.id && t.status !== "done").length;

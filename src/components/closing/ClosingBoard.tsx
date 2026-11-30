@@ -17,6 +17,7 @@ import {
   type FeedbackForm, type Goal, type GoalLevel, type Rating, type ScoreRow, type Scores, type Who,
 } from "@/lib/closing";
 import type { ClosingData } from "@/lib/data/closing";
+import { CloseView, type CloseProps } from "@/components/closing/CloseView";
 import {
   closeFeedback, completeEvaluation, decideReport, openFeedback, rateMember, reopenEvaluation, saveEvaluation, saveReport, submitReport,
 } from "@/app/(app)/projects/[id]/closing/actions";
@@ -34,7 +35,8 @@ export function ClosingBoard(props: {
   userId: string;
   leaderId: string | null;
   base: string;
-  initial: "eval" | "report";
+  initial: "eval" | "report" | "close";
+  close: CloseProps;
 }) {
   const router = useRouter();
   const [sec, setSec] = useState(props.initial);
@@ -68,7 +70,7 @@ export function ClosingBoard(props: {
   return (
     <div className="flex flex-col gap-6">
       <div role="tablist" aria-label="أقسام الإغلاق" className="flex flex-wrap gap-1 bg-blue-tint rounded-[12px] p-1 self-start">
-        {([["eval", "التقييم الختامي", "star"], ["report", "التقرير الختامي", "chart"]] as const).map(([k, label, icon]) => (
+        {([["eval", "التقييم الختامي", "star"], ["report", "التقرير الختامي", "chart"], ["close", "الإغلاق", "lock"]] as const).map(([k, label, icon]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
             className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
               sec === k ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
@@ -78,7 +80,7 @@ export function ClosingBoard(props: {
         ))}
       </div>
 
-      {!props.started && (
+      {!props.started && sec !== "close" && (
         <div className="rounded-[12px] bg-blue-tint p-3 text-[14px] flex gap-2">
           <Icon name="info" size={18} className="flex-none mt-0.5" />
           التقييم الختامي والتقرير يبدآن من مرحلة التنفيذ والمتابعة.
@@ -239,8 +241,10 @@ export function ClosingBoard(props: {
             ))}
           </div>
         </>
-      ) : (
+      ) : sec === "report" ? (
         <ReportView {...props} complete={complete} pending={pending} run={run} goals={goals} scores={scores} raters={raters} />
+      ) : (
+        <CloseView projectId={props.projectId} data={props.data} close={props.close} pending={pending} run={run} />
       )}
     </div>
   );

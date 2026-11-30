@@ -6,7 +6,7 @@ import { getProject } from "@/lib/data/projects";
 import { getCommitteePlan } from "@/lib/data/plans";
 import { getStock, listDesigns, listNeeds } from "@/lib/data/needs";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject, isLocked } from "@/lib/proposals";
 import { COMMITTEES, type Committee } from "@/lib/team";
 import { CommitteeBoard } from "@/components/plans/CommitteeBoard";
 
@@ -26,8 +26,8 @@ export default async function CommitteePage({ params, searchParams }: PageProps<
     listNeeds(id, c === "logistics" ? undefined : c), getStock(), listDesigns(id, c),
   ]);
   const p = project!;
-  const editor = canEditProject(user.id, user.assignments, p);
-  const me = data.members.find((m) => m.user_id === user.id);
+  const editor = canWriteProject(user.id, user.assignments, p);
+  const me = isLocked(p) ? undefined : data.members.find((m) => m.user_id === user.id);
   return (
     <CommitteeBoard
       projectId={p.id}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getProject } from "@/lib/data/projects";
 import { getClosing } from "@/lib/data/closing";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject } from "@/lib/proposals";
+import { canDecideAdvance, canEditProject, canWriteProject, isLocked, isPMIn } from "@/lib/proposals";
+import { getRules } from "@/lib/data/approvals";
 import { isPMOf, isStageLeaderOf } from "@/lib/approvals";
 import { siteUrl } from "@/lib/env";
 import { ClosingBoard } from "@/components/closing/ClosingBoard";
@@ -12,12 +13,15 @@ export const metadata: Metadata = { title: "الإغلاق والأرشيف" };
 export default async function ClosingPage({ params, searchParams }: PageProps<"/projects/[id]/closing">) {
   const { id } = await params;
   const sp = await searchParams;
-  const [user, project] = await Promise.all([getCurrentUser(), getProject(id)]);
+  const [user, project, rules] = await Promise.all([getCurrentUser(), getProject(id), getRules()]);
   const p = project!;
   const editor = canEditProject(user.id, user.assignments, p);
   const data = await getClosing(id, editor);
   const r = data.report;
-  const canDecide = !!r && r.status === "submitted" && r.submitted_by !== user.id
+  const locked = isLocked(p);
+  const writer = canWriteProject(user.id, user.assignments, p);
+  const pendingClose = data.closures.find((c) => c.status === "pending");
+  const canDecide = !locked && !!r && r.status === "submitted" && r.submitted_by !== user.id
     && (isPMOf(user.assignments, p) || isStageLeaderOf(user.assignments, p));
   return (
     <ClosingBoard
@@ -25,13 +29,21 @@ export default async function ClosingPage({ params, searchParams }: PageProps<"/
       projectName={p.name}
       data={data}
       cardGoals={p.goals}
-      editable={editor && p.status === "active" && p.current_phase >= 5}
+      editable={writer && p.status === "active" && p.current_phase >= 5}
       started={p.current_phase >= 5}
       canDecide={canDecide}
       userId={user.id}
       leaderId={p.leader_id}
       base={siteUrl()}
-      initial={sp.s === "report" ? "report" : "eval"}
+      initial={sp.s === "report" || sp.s === "close" ? sp.s : "eval"}
+      close={{
+        closed: locked,
+        closedAt: p.closed_at,
+        phase: p.current_phase,
+        canRequest: writer && p.status === "active" && p.current_phase === 6,
+        canDecide: !locked && !!pendingClose && pendingClose.requested_by !== user.id && canDecideAdvance(user.assignments, p, rules),
+        canReopen: p.status === "closed" && isPMIn(user.assignments, p.section),
+      }}
     />
   );
 }

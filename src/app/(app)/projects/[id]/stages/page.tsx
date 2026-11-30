@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getProject, getProjectStages } from "@/lib/data/projects";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canDecideAdvance, canEditProject, isPMIn } from "@/lib/proposals";
+import { canDecideAdvance, canWriteProject, isLocked, isPMIn } from "@/lib/proposals";
 import { StagesBoard } from "@/components/projects/StagesBoard";
 import { getRules } from "@/lib/data/approvals";
 
@@ -20,9 +20,9 @@ export default async function StagesPage({ params, searchParams }: PageProps<"/p
       currentPhase={project.current_phase}
       requirements={requirements}
       transitions={transitions}
-      canEdit={canEditProject(user.id, user.assignments, project)}
-      canDecide={canDecideAdvance(user.assignments, project, rules)}
-      isPM={isPMIn(user.assignments, project.section)}
+      canEdit={canWriteProject(user.id, user.assignments, project)}
+      canDecide={!isLocked(project) && canDecideAdvance(user.assignments, project, rules)}
+      isPM={!isLocked(project) && isPMIn(user.assignments, project.section)}
       initialPhase={ph >= 1 && ph <= 6 ? ph : undefined}
     />
   );

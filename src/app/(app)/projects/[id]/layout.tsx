@@ -6,6 +6,9 @@ import { ProjectTabsAside, ProjectTabsDropdown } from "@/components/shell/Projec
 import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
 import { Forbidden } from "@/components/pages/Forbidden";
+import { Icon } from "@/components/ui/Icon";
+import { isLocked } from "@/lib/proposals";
+import { formatDate } from "@/lib/format";
 
 export default async function ProjectLayout({ children, params }: LayoutProps<"/projects/[id]">) {
   const { id } = await params;
@@ -32,6 +35,14 @@ export default async function ProjectLayout({ children, params }: LayoutProps<"/
           }
         />
         <ProjectTabsDropdown projectId={project.id} />
+        {isLocked(project) && (
+          <div role="status" className="rounded-[12px] bg-blue-tint text-navy p-3 text-[14px] flex items-center gap-2">
+            <Icon name="lock" size={18} className="flex-none" />
+            <span>
+              المشروع مغلق{project.closed_at ? ` منذ ${formatDate(project.closed_at)}` : ""}. كل صفحاته للقراءة فقط.
+            </span>
+          </div>
+        )}
         {children}
       </PageBody>
     </>

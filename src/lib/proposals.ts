@@ -65,7 +65,10 @@ export function canDecideStep(a: RoleAssignment[], step: ProposalStep, s: Sectio
   return a.some((x) => x.role === role && inSec(x) && (role !== "stage_leader" || x.stage_level === l));
 }
 
-type ProjectScope = { section: Section; stage_level: StageLevel; leader_id: string | null };
+type ProjectScope = { section: Section; stage_level: StageLevel; leader_id: string | null; status?: string };
+
+/** المشروع المغلق أو المؤرشف للقراءة فقط (مرآة لـ private.project_is_locked) */
+export const isLocked = (p: { status?: string }) => p.status === "closed" || p.status === "archived";
 
 /** مرآة لـ private.can_edit_project (للعرض فقط) */
 export function canEditProject(userId: string, a: RoleAssignment[], p: ProjectScope) {
@@ -76,6 +79,9 @@ export function canEditProject(userId: string, a: RoleAssignment[], p: ProjectSc
     (p.leader_id === userId && a.some((x) => x.role === "project_leader"))
   );
 }
+
+/** من يكتب في المشروع: محرره، والمشروع غير مغلق */
+export const canWriteProject = (userId: string, a: RoleAssignment[], p: ProjectScope) => !isLocked(p) && canEditProject(userId, a, p);
 
 /** من يعتمد الانتقال بين المراحل: مدير المشاريع، وقائد المرحلة في نطاقه ما لم تجعلها القاعدة لمدير المشاريع فقط */
 export function canDecideAdvance(a: RoleAssignment[], p: ProjectScope & { id: string }, rules: RuleRow[] = []) {

@@ -47,3 +47,16 @@ export const submitReport = async (project: string) => call(project, "submit_rep
 export async function decideReport(project: string, approve: boolean, note: string) {
   return call(project, "decide_report", { p_approve: approve, p_note: note.trim().slice(0, 1000) || null }, "تعذّر تنفيذ القرار");
 }
+
+export async function requestClose(project: string, note: string, exceptions: { requirement_id: string; reason: string }[]) {
+  const ex = exceptions.filter((x) => uuid.test(x.requirement_id)).slice(0, 20)
+    .map((x) => ({ requirement_id: x.requirement_id, reason: x.reason.trim().slice(0, 300) }));
+  return call(project, "request_project_close", { p_note: note.trim().slice(0, 1000) || null, p_exceptions: ex }, "تعذّر رفع طلب الإغلاق");
+}
+export const cancelClose = async (project: string) => call(project, "cancel_project_close", {}, "تعذّر إلغاء الطلب");
+export async function decideClose(project: string, approve: boolean, note: string) {
+  return call(project, "decide_project_close", { p_approve: approve, p_note: note.trim().slice(0, 1000) || null }, "تعذّر تنفيذ القرار");
+}
+export async function reopenProject(project: string, reason: string) {
+  return call(project, "reopen_project", { p_reason: reason.trim().slice(0, 1000) }, "تعذّر إعادة فتح المشروع");
+}

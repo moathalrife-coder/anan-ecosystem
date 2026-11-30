@@ -5,7 +5,7 @@ import { canSeeNav, NAV } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { listProjects } from "@/lib/data/projects";
 import { getStock, listDesigns, listNeeds } from "@/lib/data/needs";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject } from "@/lib/proposals";
 import { TitleTile } from "@/components/shell/TitleTile";
 import { PageBody } from "@/components/pages/PageBody";
 import { Forbidden } from "@/components/pages/Forbidden";
@@ -49,7 +49,7 @@ export default async function NeedsPage({ searchParams }: PageProps<"/needs">) {
       supabase.from("team_members").select("project_id").eq("user_id", user.id).eq("committee", "logistics"),
     ]);
     const processable = user.roles.includes("warehouse_manager") ? ("all" as const)
-      : [...new Set([...projects.filter((p) => canEditProject(user.id, user.assignments, p)).map((p) => p.id), ...(logi.data ?? []).map((x) => x.project_id as string)])];
+      : [...new Set([...projects.filter((p) => canWriteProject(user.id, user.assignments, p)).map((p) => p.id), ...(logi.data ?? []).map((x) => x.project_id as string)])];
     body = <NeedsBoard mode="global" needs={needs} stock={stock} processable={processable} />;
   }
 

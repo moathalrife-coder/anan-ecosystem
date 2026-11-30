@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProject } from "@/lib/data/projects";
 import { getField } from "@/lib/data/attendance";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject } from "@/lib/proposals";
 import { riyadhToday } from "@/lib/team";
 import { riyadhMinutes } from "@/lib/attendance";
 import { FieldBoard } from "@/components/attendance/FieldBoard";
@@ -16,7 +16,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   const p = project!;
   const data = await getField(id, user.id);
   const today = riyadhToday();
-  const editor = canEditProject(user.id, user.assignments, p);
+  const editor = canWriteProject(user.id, user.assignments, p);
 
   // اللقاء الافتراضي: المطلوب، ثم لقاء اليوم، ثم آخر لقاء سابق لم يُنهَ، ثم آخر سابق، ثم أقرب قادم
   const ms = data.meetings;

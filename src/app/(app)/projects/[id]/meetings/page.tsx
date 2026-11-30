@@ -4,7 +4,7 @@ import { getTeam } from "@/lib/data/team";
 import { getSchedule } from "@/lib/data/schedule";
 import { getTeamMeetings } from "@/lib/data/meetings";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject } from "@/lib/proposals";
 import { riyadhToday, type Committee } from "@/lib/team";
 import { MeetingsBoard, type TeamPerson } from "@/components/meetings/MeetingsBoard";
 
@@ -17,7 +17,7 @@ export default async function MeetingsPage({ params, searchParams }: PageProps<"
     getCurrentUser(), getProject(id), getTeam(id), getSchedule(id), getTeamMeetings(id),
   ]);
   const p = project!;
-  const canEdit = canEditProject(user.id, user.assignments, p);
+  const canEdit = canWriteProject(user.id, user.assignments, p);
   const active = p.status === "active";
   const heads = members.filter((m) => m.user_id === user.id && m.is_head).map((m) => m.committee);
 
