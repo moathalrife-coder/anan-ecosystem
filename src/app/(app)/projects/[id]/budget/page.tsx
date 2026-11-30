@@ -3,7 +3,7 @@ import { getProject } from "@/lib/data/projects";
 import { getTeam } from "@/lib/data/team";
 import { custodyRecipients, getBudget, getCustody, listMoves, myAccounts } from "@/lib/data/finance";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject, isPMIn } from "@/lib/proposals";
+import { canWriteProject, isLocked, isPMIn } from "@/lib/proposals";
 import { getRules } from "@/lib/data/approvals";
 import { canDecideMove, stageApprovesInvoices } from "@/lib/approvals";
 import { canApproveInvoices, canManageCustody, EMERGENCY_LINE, lineTotals } from "@/lib/finance";
@@ -20,11 +20,12 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
     getCurrentUser(), getProject(id), getTeam(id), getBudget(id), listMoves(id), getCustody(id), getRules(),
   ]);
   const p = project!;
-  const editor = canEditProject(user.id, user.assignments, p);
+  const locked = isLocked(p);
+  const editor = canWriteProject(user.id, user.assignments, p);
   const pm = isPMIn(user.assignments, p.section);
   const mine = new Set(members.filter((m) => m.user_id === user.id).map((m) => m.committee as Committee));
   const totals = lineTotals(lines, invoices);
-  const spendable = totals.filter((l) => editor || (l.committee !== null && mine.has(l.committee))).map((l) => l.id);
+  const spendable = locked ? [] : totals.filter((l) => editor || (l.committee !== null && mine.has(l.committee))).map((l) => l.id);
 
   // المناقلة: حسب صلاحيات الاعتماد (الطوارئ لها قاعدتها)، ولا يعتمد أحد ما طلبه بنفسه عدا مدير المشاريع
   const decidableMoves = moves
@@ -34,7 +35,7 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
 
   // من أين يحوّل: عهدته في المشروع، أو عهدة المرحلة لقائدها، أو الخزينة للمحاسب ومدير المشاريع
   const own = editor || custody.accounts.some((a) => a.holder_id === user.id) ? await myAccounts(user.id) : [];
-  const sources: SendSource[] = [
+  const sources: SendSource[] = locked ? [] : [
     ...own.filter((a) => a.project_id === id && a.balance > 0).map((a) => ({ key: "p", source: "own" as const, fromProject: id, label: "عهدتي في المشروع", available: a.balance })),
     ...(editor ? own.filter((a) => a.project_id === null && a.balance > 0).map((a) => ({ key: "s", source: "own" as const, fromProject: null, label: "عهدة المرحلة", available: a.balance })) : []),
     ...(canManageCustody(user) ? [{ key: "o", source: "org" as const, fromProject: null, label: "الخزينة", available: null }] : []),
@@ -50,8 +51,8 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
       invoices={invoices}
       userId={user.id}
       canEdit={editor}
-      open={head?.status !== "final" || pm}
-      canDecide={canApproveInvoices(user) || stageApprovesInvoices(user.assignments, p, rules)}
+      open={!locked && (head?.status !== "final" || pm)}
+      canDecide={!locked && (canApproveInvoices(user) || stageApprovesInvoices(user.assignments, p, rules))}
       spendable={spendable}
       committees={p.active_committees}
       initialInv={typeof inv === "string" ? inv : undefined}

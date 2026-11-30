@@ -5,7 +5,7 @@ import { getSchedule } from "@/lib/data/schedule";
 import { getTeam } from "@/lib/data/team";
 import { getDocuments, getMarketing } from "@/lib/data/card";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject, total } from "@/lib/proposals";
+import { canEditProject, isLocked, total } from "@/lib/proposals";
 import { STAGE_LABEL } from "@/lib/roles";
 import { riyadhToday } from "@/lib/team";
 import { CardBoard, type CardFacts } from "@/components/card/CardBoard";
@@ -24,10 +24,11 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
     p.proposal_id ? getProposal(p.proposal_id) : Promise.resolve(null),
     getMarketing(id), getSchedule(id), getTeam(id), getDocuments(id), getCardVersions(id), getChanges(id, 50), getRules(),
   ]);
-  const canEdit = canEditProject(user.id, user.assignments, p);
+  const locked = isLocked(p);
+  const canEdit = !locked && canEditProject(user.id, user.assignments, p);
   const admin = user.assignments.some((a) => (a.role === "project_manager" || a.role === "top_management") && (a.section === null || a.section === p.section));
   const leadership = canEdit || admin || p.leader_id === user.id || members.some((m) => m.user_id === user.id && m.is_head);
-  const leadersLevel = canEdit || admin;
+  const leadersLevel = canEditProject(user.id, user.assignments, p) || admin;
 
   const pr = prop?.proposal ?? null;
   const approvals = (prop?.approvals ?? []).filter((a) => a.decision === "approve" || a.decision === "commission");
@@ -80,12 +81,12 @@ export default async function ProjectCardPage({ params, searchParams }: PageProp
       segTitles={segTitles}
       docs={docs.docs}
       autoDocs={docs.auto}
-      canUpload={leadership}
+      canUpload={leadership && !locked}
       leadersLevel={leadersLevel}
       canEditAll={canEdit}
       userId={user.id}
       today={riyadhToday()}
-      orgEditable={admin}
+      orgEditable={admin && !locked}
       change={{
         projectId: id, current, versions,
         pending: pendingCard ? { id: pendingCard.id, title: pendingCard.title } : null,

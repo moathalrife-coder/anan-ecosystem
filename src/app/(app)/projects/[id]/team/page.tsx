@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProject } from "@/lib/data/projects";
 import { getDirectory, getTeam } from "@/lib/data/team";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject, isPMIn } from "@/lib/proposals";
+import { canWriteProject, isLocked, isPMIn } from "@/lib/proposals";
 import { canDecideTeam } from "@/lib/team";
 import { TeamBoard } from "@/components/team/TeamBoard";
 
@@ -12,7 +12,7 @@ export default async function TeamPage({ params }: PageProps<"/projects/[id]/tea
   const { id } = await params;
   const user = await getCurrentUser();
   const project = (await getProject(id))!;
-  const editor = canEditProject(user.id, user.assignments, project);
+  const editor = canWriteProject(user.id, user.assignments, project);
   const open = project.team_status === "draft" || project.team_status === "returned";
   const canEdit = editor && (open || (project.team_status === "approved" && isPMIn(user.assignments, project.section)));
   const [{ members, approvals }, directory] = await Promise.all([getTeam(id), canEdit ? getDirectory(id) : Promise.resolve([])]);
@@ -26,7 +26,7 @@ export default async function TeamPage({ params }: PageProps<"/projects/[id]/tea
       directory={directory}
       canEdit={canEdit}
       canSubmit={editor && open}
-      canDecide={canDecideTeam(user.assignments, project)}
+      canDecide={!isLocked(project) && canDecideTeam(user.assignments, project)}
       approvals={approvals}
     />
   );

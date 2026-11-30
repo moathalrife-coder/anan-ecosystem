@@ -4,7 +4,7 @@ import { getProject, getProjectStages } from "@/lib/data/projects";
 import { listTasks } from "@/lib/data/tasks";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PHASE_NAMES } from "@/lib/roles";
-import { canDecideAdvance, canEditProject } from "@/lib/proposals";
+import { canDecideAdvance, canWriteProject, isLocked } from "@/lib/proposals";
 import { getRules } from "@/lib/data/approvals";
 import { getChanges } from "@/lib/data/changes";
 import { KIND, STATUS, changeTitle, statusLabel } from "@/lib/changes";
@@ -39,8 +39,9 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   const missing = list.filter((r) => !r.done_at && !r.exception_note);
   const pct = list.length ? Math.round((ready / list.length) * 100) : 100;
   const pendingTr = transitions.find((t) => t.status === "pending");
-  const canEdit = canEditProject(user.id, user.assignments, project);
-  const canDecide = canDecideAdvance(user.assignments, project, rules);
+  const closed = isLocked(project);
+  const canEdit = canWriteProject(user.id, user.assignments, project);
+  const canDecide = !closed && canDecideAdvance(user.assignments, project, rules);
   const canAdvance = canEdit && !pendingTr && cur < 6;
 
   const open = tasks.filter((t) => t.status === "open" || t.status === "returned" || t.status === "review");
@@ -105,10 +106,19 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
       <Section
         order={1}
         title="المطلوب الآن"
-        lead={pendingTr ? "طلب الانتقال للمرحلة التالية ينتظر القرار." : missing.length ? "هذا ما ينقص المرحلة الحالية قبل طلب الانتقال." : "المرحلة الحالية مكتملة."}
+        lead={closed ? "المشروع مغلق، وكل صفحاته للقراءة فقط." : pendingTr ? "طلب الانتقال للمرحلة التالية ينتظر القرار." : missing.length ? "هذا ما ينقص المرحلة الحالية قبل طلب الانتقال." : "المرحلة الحالية مكتملة."}
       >
         <div className="flex flex-col gap-3">
-          {pendingTr ? (
+          {closed ? (
+            <Featured
+              href={`/projects/${project.id}/closing?s=close`}
+              icon="lock"
+              badge={<Badge tone="neutral">مغلق</Badge>}
+              title="المشروع مغلق"
+              meta="الأرقام والملفات والتقرير محفوظة للرجوع إليها."
+              action="تفاصيل الإغلاق"
+            />
+          ) : pendingTr ? (
             <Featured
               href={`/projects/${project.id}/stages`}
               icon="flag"
@@ -119,12 +129,14 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
             />
           ) : missing.length === 0 ? (
             <Featured
-              href={`/projects/${project.id}/stages`}
+              href={cur < 6 ? `/projects/${project.id}/stages` : `/projects/${project.id}/closing?s=close`}
               icon="success"
               badge={<Badge tone="success">جاهزة ١٠٠٪</Badge>}
-              title={cur < 6 ? `المرحلة جاهزة للانتقال إلى «${PHASE_NAMES[cur]}»` : "المشروع في مرحلته الأخيرة"}
-              meta={canAdvance ? "ارفع طلب الانتقال لقائد المرحلة." : "يرفع قائد المشروع طلب الانتقال."}
-              action={canAdvance ? "طلب الانتقال" : "المراحل"}
+              title={cur < 6 ? `المرحلة جاهزة للانتقال إلى «${PHASE_NAMES[cur]}»` : "المشروع جاهز للإغلاق"}
+              meta={cur < 6
+                ? canAdvance ? "ارفع طلب الانتقال لقائد المرحلة." : "يرفع قائد المشروع طلب الانتقال."
+                : "راجع قائمة الإغلاق، ثم ارفع طلب الإغلاق لقائد المرحلة."}
+              action={cur < 6 ? (canAdvance ? "طلب الانتقال" : "المراحل") : "قائمة الإغلاق"}
             />
           ) : (
             <Surface>
@@ -227,7 +239,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
 }
 
 function Featured({ href, icon, badge, title, meta, action }: {
-  href: string; icon: "flag" | "success"; badge: React.ReactNode; title: string; meta: string; action: string;
+  href: string; icon: "flag" | "success" | "lock"; badge: React.ReactNode; title: string; meta: string; action: string;
 }) {
   return (
     <Link href={href} className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange">

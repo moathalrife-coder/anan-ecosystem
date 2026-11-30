@@ -3,7 +3,7 @@ import { getProject } from "@/lib/data/projects";
 import { getDeliveries, listTasks } from "@/lib/data/tasks";
 import { getTeam } from "@/lib/data/team";
 import { getCurrentUser } from "@/lib/auth/session";
-import { canEditProject } from "@/lib/proposals";
+import { canWriteProject, isLocked } from "@/lib/proposals";
 import { riyadhToday, type Committee } from "@/lib/team";
 import { TasksBoard, type CreateScope } from "@/components/tasks/TasksBoard";
 
@@ -16,8 +16,8 @@ export default async function ProjectTasksPage({ params, searchParams }: PagePro
   const project = (await getProject(id))!;
   const [tasks, { members }] = await Promise.all([listTasks(id), getTeam(id)]);
   const deliveries = await getDeliveries(tasks.map((t) => t.id));
-  const editor = canEditProject(user.id, user.assignments, project);
-  const headOf = members.filter((m) => m.user_id === user.id && m.is_head).map((m) => m.committee);
+  const editor = canWriteProject(user.id, user.assignments, project);
+  const headOf = isLocked(project) ? [] : members.filter((m) => m.user_id === user.id && m.is_head).map((m) => m.committee);
 
   const people = new Map<string, { id: string; name: string; committees: Committee[] }>();
   const add = (pid: string | null, name: string | undefined, c?: Committee) => {

@@ -80,3 +80,42 @@ export function summarize(rs: FeedbackResponse[]): Scores {
 export const overallOf = (s: Scores) => avg(WHOS.map((w) => s[w]?.[0]?.v).filter((x): x is number => typeof x === "number"));
 
 export const pct = (a: number, b: number | null) => (b ? Math.round((a / b) * 100) : null);
+
+/** قائمة الإغلاق: ما يمنع الإغلاق (المال والطلبات) وما يُنبَّه عليه */
+export type CloseState = {
+  invoices: number; reimburse: number; custody: number; moves: number; changes: number;
+  tasks: number; needs: number; feedback: number;
+};
+
+export type Closure = {
+  id: string;
+  kind: "close" | "reopen";
+  note: string | null;
+  exceptions: { requirement_id: string; title: string; reason: string }[];
+  tasks_closed: number | null;
+  status: "pending" | "approved" | "returned" | "cancelled";
+  decision_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+  requested_by: string | null;
+  requester: string | null;
+  decider: string | null;
+};
+
+export type BlockerKey = "invoices" | "reimburse" | "custody" | "moves" | "changes";
+
+/** المال والطلبات المعلّقة: تمنع الإغلاق بلا استثناء. الرابط حيث تُعالج */
+export const BLOCKERS: { key: BlockerKey; label: string; fix: string; tab: string }[] = [
+  { key: "invoices", label: "فواتير بانتظار الاعتماد أو معادة", fix: "تُعتمد أو تُلغى", tab: "budget" },
+  { key: "reimburse", label: "فواتير لم يُصرف مبلغها لصاحبها", fix: "يصرفها المحاسب", tab: "budget" },
+  { key: "custody", label: "عهد لم تُسوَّ أو تحويلات لم تُستلم", fix: "يسوّيها المحاسب", tab: "budget" },
+  { key: "moves", label: "مناقلات بانتظار القرار", fix: "تُعتمد أو تُرفض", tab: "budget" },
+  { key: "changes", label: "طلبات تغيير بانتظار القرار", fix: "يُتخذ فيها قرار", tab: "changes" },
+];
+
+export const CLOSURE_STATUS: Record<Closure["status"], { label: string; tone: "neutral" | "warning" | "success" | "danger" }> = {
+  pending: { label: "بانتظار القرار", tone: "warning" },
+  approved: { label: "معتمد", tone: "success" },
+  returned: { label: "أُعيد", tone: "danger" },
+  cancelled: { label: "أُلغي", tone: "neutral" },
+};
