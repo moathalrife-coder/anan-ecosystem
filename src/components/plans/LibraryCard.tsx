@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import { fieldText, type PlanData } from "@/lib/plans";
 import { LIBS, RATING_TONE, avgRating, libAsPart, type LibEntry, type LibKind } from "@/lib/libraries";
 import { PlanItemDialog } from "@/components/plans/PlanItemDialog";
+import { ThankButton } from "@/components/thanks/ThankButton";
 
 /** مكتبة مشتركة بين المشاريع: بحث، وإضافة، وتقييم، واستخدام في خطة هذا المشروع */
 export function LibraryCard({
@@ -76,6 +77,7 @@ export function LibraryCard({
                       {sub(e) || "بدون تفاصيل"}
                       {e.ratings.length ? ` · استُخدم في ${e.ratings.length === 1 ? "مشروع واحد" : `${e.ratings.length} مشاريع`}` : ""}
                     </span>
+                    {e.creator && <span className="text-[13px] text-muted">صاحب الفكرة: {e.creator.full_name}</span>}
                   </span>
                   {avg ? <Badge tone={RATING_TONE[avg]}>{avg}</Badge> : <Badge tone="neutral">جديد</Badge>}
                 </button>
@@ -90,6 +92,7 @@ export function LibraryCard({
           kind={kind}
           entry={open}
           projectId={projectId}
+          own={open.created_by === userId}
           canEdit={canWrite && open.created_by === userId}
           canRate={canWrite}
           canUse={canUse}
@@ -117,8 +120,8 @@ export function LibraryCard({
   );
 }
 
-function EntryDialog({ kind, entry, projectId, canEdit, canRate, canUse, pending, onClose, onEdit, onArchive, onRate, onUse }: {
-  kind: LibKind; entry: LibEntry; projectId: string; canEdit: boolean; canRate: boolean; canUse: boolean; pending: boolean;
+function EntryDialog({ kind, entry, projectId, own, canEdit, canRate, canUse, pending, onClose, onEdit, onArchive, onRate, onUse }: {
+  kind: LibKind; entry: LibEntry; projectId: string; own: boolean; canEdit: boolean; canRate: boolean; canUse: boolean; pending: boolean;
   onClose: () => void; onEdit: () => void; onArchive: () => void; onRate: (r: string, n: string) => void; onUse: () => void;
 }) {
   const def = LIBS[kind];
@@ -156,6 +159,11 @@ function EntryDialog({ kind, entry, projectId, canEdit, canRate, canUse, pending
         </div>
       }>
       <div className="flex flex-col gap-4">
+        {entry.creator && (
+          <Credit name={entry.creator.full_name} project={entry.origin?.name ?? null} at={entry.created_at}>
+            <ThankButton kind="library" id={entry.id} count={entry.thanks} thanked={entry.thanked} own={own} />
+          </Credit>
+        )}
         {rows.length === 0 ? <Caption>بدون تفاصيل.</Caption> : (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 m-0">
             {rows.map((r) => (
@@ -201,5 +209,21 @@ function EntryDialog({ kind, entry, projectId, canEdit, canRate, canUse, pending
         )}
       </div>
     </Modal>
+  );
+}
+
+/** شكر صاحب الإضافة: اسمه ظاهر لكل من يستفيد منها */
+function Credit({ name, project, at, children }: { name: string; project: string | null; at: string; children?: React.ReactNode }) {
+  return (
+    <div className="rounded-[12px] bg-blue-tint p-3 flex flex-wrap gap-3 items-center">
+      <Icon name="star" size={20} className="text-orange flex-none" />
+      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+        <span className="text-[14.5px]"><span className="text-muted">صاحب الفكرة: </span><b>{name}</b></span>
+        <span className="text-[13px] text-muted">
+          {project ? `من مشروع ${project} · ` : ""}{formatDate(at.slice(0, 10))} · شكراً على مشاركتها مع الجميع
+        </span>
+      </div>
+      {children}
+    </div>
   );
 }

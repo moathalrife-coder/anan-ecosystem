@@ -55,7 +55,14 @@ export const libAsPart = (d: LibDef): PartDef => ({
 export type LibRating = { project_id: string; rating: string; note: string | null; rated_at: string; project: { name: string } | null };
 export type LibEntry = {
   id: string; kind: LibKind; title: string; data: PlanData; created_by: string | null; project_id: string | null;
+  created_at: string;
+  /** صاحب الإضافة، يظهر اسمه شكراً له */
+  creator: { full_name: string } | null;
+  /** المشروع الذي أُضيف منه (يظهر لمن يرى المشروع فقط) */
+  origin: { name: string } | null;
   ratings: LibRating[];
+  thanks: number;
+  thanked: boolean;
 };
 
 const SCORE: Record<string, number> = { "أ": 4, "ب": 3, "ج": 2, "د": 1 };
