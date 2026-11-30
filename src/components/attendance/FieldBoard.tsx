@@ -510,7 +510,10 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
   pending: boolean;
   onConfirm: (id: string) => void;
 }) {
-  const of = m ? tasks.filter((t) => t.meeting_id === m.id && t.stage && t.stage !== "planning") : [];
+  // إعداد المشروع يظهر مع اللقاء الأول
+  const of = m
+    ? tasks.filter((t) => t.stage && t.stage !== "planning" && (t.meeting_id === m.id || (m.n === 1 && !t.meeting_id && t.stage === "prep")))
+    : [];
   const hasOthers = of.some((t) => t.assignee_id !== userId);
   const hasMine = of.some((t) => t.assignee_id === userId);
   const [all, setAll] = useState(!hasMine && canManage);
@@ -520,7 +523,7 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
   const [tab, setTab] = useState<StageKey>(defaultTab);
   const rows = list.filter((t) => t.stage === tab)
     .sort((a, b) => Number(!isOpen(a.status)) - Number(!isOpen(b.status)) || (a.due_on ?? "").localeCompare(b.due_on ?? ""));
-  const others = tasks.filter((t) => !t.meeting_id && t.assignee_id === userId && isOpen(t.status));
+  const others = tasks.filter((t) => !t.meeting_id && (t.stage !== "prep" || m?.n !== 1) && t.assignee_id === userId && isOpen(t.status));
   const label = STAGE_TABS.find((x) => x.key === tab)!;
 
   return (
@@ -567,6 +570,7 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
                   const can = open && active && t.quick && (t.assignee_id === userId || canManage);
                   const sub = [
                     t.committee ? committeeOf(t.committee as Committee) : "قيادة المشروع",
+                    !t.meeting_id ? "إعداد المشروع" : null,
                     all && t.assignee ? t.assignee : null,
                     open && tab === "prep" && t.due_on ? (late ? `متأخرة · ${formatDate(t.due_on)}` : formatDate(t.due_on)) : null,
                   ].filter(Boolean).join(" · ");

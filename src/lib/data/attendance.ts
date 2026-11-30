@@ -17,11 +17,11 @@ export async function getField(projectId: string, userId: string) {
     supabase.from("attendance").select("meeting_id, participant_id, state").eq("project_id", projectId),
     supabase.from("participant_notes").select("id, participant_id, meeting_id, body, created_by, created_at, by:profiles!participant_notes_created_by_fkey(full_name)")
       .eq("project_id", projectId).order("created_at", { ascending: false }),
-    // مهام اللقاءات (الإعداد والتنفيذ والإغلاق) المرئية، ومهامي المفتوحة الأخرى
+    // مهام اللقاءات (الإعداد والتنفيذ والإغلاق) وإعداد المشروع المرئية، ومهامي المفتوحة الأخرى
     supabase.from("tasks")
       .select("id, title, committee, due_on, status, stage, meeting_id, assignee_id, outputs, action_key, as:profiles!tasks_assignee_id_fkey(full_name)")
       .eq("project_id", projectId).neq("status", "cancelled")
-      .or(`meeting_id.not.is.null,and(assignee_id.eq.${userId},status.in.(open,returned))`)
+      .or(`meeting_id.not.is.null,stage.eq.prep,and(assignee_id.eq.${userId},status.in.(open,returned))`)
       .order("due_on", { ascending: true, nullsFirst: false }).order("created_at").limit(800),
   ]);
   const meetings = ((m.data ?? []) as Omit<FieldMeeting, "n">[]).map((x, i) => ({ ...x, n: i + 1 }));

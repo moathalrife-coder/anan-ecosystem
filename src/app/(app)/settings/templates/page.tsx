@@ -29,7 +29,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/settin
   } else if (tab.key === "committee_tasks") {
     const { data } = await supabase
       .from("committee_task_templates")
-      .select("id, committee, stage, title, description, output, days_before, sort, active")
+      .select("id, committee, stage, title, description, output, days_before, per_meeting, sort, active")
       .order("sort");
     body = <CommitteeTasksEditor items={(data ?? []) as CommitteeTemplate[]} canEdit={canEdit} />;
   } else {

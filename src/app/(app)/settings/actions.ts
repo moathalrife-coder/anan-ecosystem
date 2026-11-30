@@ -250,7 +250,8 @@ const committeeTaskSchema = z
     title: z.string().trim().min(3, "اكتب المهمة").max(150, "العنوان طويل"),
     description: z.string().trim().max(500).nullable(),
     output: z.enum(["check", "text", "image", "video", "pdf", "link"]),
-    days_before: z.number().int().min(0).max(14),
+    days_before: z.number().int().min(0).max(30),
+    per_meeting: z.boolean(),
     active: z.boolean(),
   });
 
@@ -258,7 +259,10 @@ export async function saveCommitteeTemplate(input: z.input<typeof committeeTaskS
   const parsed = committeeTaskSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "بيانات ناقصة" };
   const { id, ...row } = parsed.data;
-  if (row.stage !== "prep") row.days_before = 0;
+  if (row.stage !== "prep") {
+    row.days_before = 0;
+    row.per_meeting = true;
+  }
   if (row.description === "") row.description = null;
   const supabase = await createClient();
   if (id) {

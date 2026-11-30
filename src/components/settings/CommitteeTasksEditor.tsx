@@ -28,12 +28,14 @@ export type CommitteeTemplate = {
   description: string | null;
   output: TaskOutput;
   days_before: number;
+  per_meeting: boolean;
   sort: number;
   active: boolean;
 };
 
-const before = (n: number) =>
-  n === 0 ? "يوم اللقاء" : n === 1 ? "قبل اللقاء بيوم" : n === 2 ? "قبل اللقاء بيومين" : `قبل اللقاء بـ${n}\u00a0${n <= 10 ? "أيام" : "يوماً"}`;
+const days = (n: number) => (n === 1 ? "بيوم" : n === 2 ? "بيومين" : `بـ${n}\u00a0${n <= 10 ? "أيام" : "يوماً"}`);
+const before = (n: number, perMeeting: boolean) =>
+  perMeeting ? (n === 0 ? "يوم اللقاء" : `قبل كل لقاء ${days(n)}`) : n === 0 ? "يوم بداية المشروع" : `قبل بداية المشروع ${days(n)}`;
 
 export function CommitteeTasksEditor({ items, canEdit }: { items: CommitteeTemplate[]; canEdit: boolean }) {
   const [committee, setCommittee] = useState<Committee>(() => COMMITTEES.find((c) => items.some((i) => i.committee === c.key))?.key ?? COMMITTEES[0].key);
@@ -71,9 +73,9 @@ export function CommitteeTasksEditor({ items, canEdit }: { items: CommitteeTempl
           )}
         </div>
         <Caption>
-          لكل لجنة أربع مراحل: التخطيط (خطة اللجنة)، ثم الإعداد قبل اللقاء، ثم التنفيذ أثناءه، ثم الإغلاق بعده. المهام هنا تتولد لكل
-          لقاء قادم لمسؤول اللجنة (أو قائد المشروع إن لم يكن لها مسؤول) بعد اعتماد الفريق. وبنود خطة اللجنة المربوطة بلقاء تصير مهام
-          تنفيذ تلقائياً عند اعتمادها.
+          لكل لجنة أربع مراحل: التخطيط (خطة اللجنة، قبل بداية المشروع بأسبوعين)، ثم الإعداد قبل بداية المشروع، ثم التنفيذ أثناء كل
+          لقاء، ثم الإغلاق بعده. المهام تتولد بعد اعتماد الفريق لمسؤول اللجنة (أو قائد المشروع إن لم يكن لها مسؤول). وبنود خطة اللجنة
+          المربوطة بلقاء تصير مهام تنفيذ تلقائياً عند اعتمادها.
         </Caption>
         <FormError error={error} />
         {note && (
@@ -134,8 +136,10 @@ export function CommitteeTasksEditor({ items, canEdit }: { items: CommitteeTempl
                     className="flex-1 min-w-0 text-start bg-transparent border-0 cursor-pointer font-[inherit] text-navy p-0 text-[14.5px] min-h-10"
                   >
                     {it.title}
-                    {it.stage === "prep" && it.days_before > 0 && (
-                      <span className="block text-[12.5px] text-muted">{before(it.days_before)}</span>
+                    {it.stage === "prep" && (
+                      <span className="block text-[12.5px] text-muted">
+                        {it.per_meeting ? "تتكرر لكل لقاء" : "مرة للمشروع"} · {before(it.days_before, it.per_meeting)}
+                      </span>
                     )}
                   </button>
                   {!it.active && <Badge tone="neutral">موقوفة</Badge>}
@@ -200,7 +204,8 @@ function TemplateDialog({
   const [description, setDescription] = useState(item?.description ?? "");
   const [stage, setStage] = useState<CommitteeStage>(initialStage);
   const [output, setOutput] = useState<TaskOutput>(item?.output ?? "check");
-  const [days, setDays] = useState(item?.days_before ?? 2);
+  const [perMeeting, setPerMeeting] = useState(item?.per_meeting ?? false);
+  const [dayCount, setDayCount] = useState(item?.days_before ?? 3);
   const [active, setActive] = useState(item?.active ?? true);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -249,7 +254,8 @@ function TemplateDialog({
                     title,
                     description: description || null,
                     output,
-                    days_before: stage === "prep" ? days : 0,
+                    days_before: stage === "prep" ? dayCount : 0,
+                    per_meeting: stage === "prep" ? perMeeting : true,
                     active,
                   });
                   if (r.ok) onClose();
@@ -286,13 +292,21 @@ function TemplateDialog({
           </div>
         </Group>
         {stage === "prep" && (
-          <Field label="موعد المهمة">
-            <Select value={days} onChange={(e) => setDays(Number(e.target.value))}>
-              {Array.from({ length: 15 }, (_, n) => (
-                <option key={n} value={n}>{before(n)}</option>
-              ))}
-            </Select>
-          </Field>
+          <>
+            <Group label="متى تتولد؟" hint="الإعداد الأصل أن ينتهي قبل بداية المشروع. وفي الأيام المتتالية (معسكر أو رحلة) يجهز إعداد كل اللقاءات قبل أولها.">
+              <div className="flex flex-wrap gap-2">
+                <Pill on={!perMeeting} onClick={() => { setPerMeeting(false); setDayCount(3); }}>مرة للمشروع</Pill>
+                <Pill on={perMeeting} onClick={() => { setPerMeeting(true); setDayCount(1); }}>تتكرر لكل لقاء</Pill>
+              </div>
+            </Group>
+            <Field label="موعد المهمة">
+              <Select value={dayCount} onChange={(e) => setDayCount(Number(e.target.value))}>
+                {Array.from({ length: 31 }, (_, n) => (
+                  <option key={n} value={n}>{before(n, perMeeting)}</option>
+                ))}
+              </Select>
+            </Field>
+          </>
         )}
         <Group label="ما يُسلَّم عند الإنجاز">
           <div className="flex flex-wrap gap-2">

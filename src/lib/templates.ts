@@ -53,7 +53,7 @@ export const TEMPLATE_TABS: {
 
 export type CommitteeStage = "prep" | "execution" | "closing";
 export const COMMITTEE_STAGES: { key: CommitteeStage; label: string; when: string }[] = [
-  { key: "prep", label: "الإعداد", when: "قبل اللقاء" },
+  { key: "prep", label: "الإعداد", when: "قبل المشروع واللقاءات" },
   { key: "execution", label: "التنفيذ", when: "أثناء اللقاء" },
   { key: "closing", label: "الإغلاق", when: "بعد اللقاء" },
 ];
