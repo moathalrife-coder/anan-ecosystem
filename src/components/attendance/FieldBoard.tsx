@@ -293,7 +293,7 @@ export function FieldBoard(p: Props) {
 
         <div className="flex flex-col gap-6">
           {/* مهامي */}
-          <Section order={3} title="مهامي في التنفيذ" lead={p.tasks.length ? "مهام مرحلة التنفيذ المفتوحة لك، الأقرب موعداً أولاً." : undefined}>
+          <Section order={3} title="مهامي" lead={p.tasks.length ? "المفتوحة في هذا المشروع، الأقرب موعداً أولاً." : undefined}>
             <Surface className="py-1">
               {p.tasks.length === 0 ? <p className="m-0 py-4 text-center text-[15px] text-muted">لا مهام مفتوحة لك هنا.</p> : (
                 <ul className="m-0 p-0 list-none flex flex-col">

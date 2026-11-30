@@ -17,7 +17,7 @@ export async function getField(projectId: string, userId: string) {
     supabase.from("attendance").select("meeting_id, participant_id, state").eq("project_id", projectId),
     supabase.from("participant_notes").select("id, participant_id, meeting_id, body, created_by, created_at, by:profiles!participant_notes_created_by_fkey(full_name)")
       .eq("project_id", projectId).order("created_at", { ascending: false }),
-    supabase.from("tasks").select("id, title, committee, due_on, status").eq("project_id", projectId).eq("assignee_id", userId).eq("phase", 5)
+    supabase.from("tasks").select("id, title, committee, due_on, status").eq("project_id", projectId).eq("assignee_id", userId)
       .in("status", ["open", "returned"]).order("due_on", { ascending: true, nullsFirst: false }).limit(20),
   ]);
   const meetings = ((m.data ?? []) as Omit<FieldMeeting, "n">[]).map((x, i) => ({ ...x, n: i + 1 }));

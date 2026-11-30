@@ -5,9 +5,7 @@ set client_min_messages = warning;
 
 -- تجهيز: مشروع قائم، ولقاء أمس ولقاء بعد أسبوع، ومجموعتان (مشرف الأولى 12 من الرياضية)، وثلاثة مشاركين
 reset role;
-create temp table t_phase as select current_phase from public.projects where id = '10000000-0000-0000-0000-000000000001';
-grant select on t_phase to public;
-update public.projects set status = 'active', current_phase = 5 where id = '10000000-0000-0000-0000-000000000001';
+update public.projects set status = 'active' where id = '10000000-0000-0000-0000-000000000001';
 delete from public.meetings where project_id = '10000000-0000-0000-0000-000000000001';
 insert into public.team_members (project_id, user_id, committee) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 'sports')
@@ -28,7 +26,6 @@ values ('10000000-0000-0000-0000-000000000001', 5, 'كل اللقاءات منف
 insert into public.tasks (id, project_id, title, assignee_id, action_key, outputs, source)
 values ('50000000-0000-0000-0000-0000000000e1', '10000000-0000-0000-0000-000000000001', 'تسجيل حضور المجموعة 1',
         '00000000-0000-0000-0000-000000000012', 'attendance.record', '[{"type":"action"}]', 'system');
-select test.ok((select phase = 5 from public.tasks where id = '50000000-0000-0000-0000-0000000000e1'), 'المهمة تُختم بمرحلة المشروع (التنفيذ)');
 set role authenticated;
 
 -- مشرف المجموعة يسجل حضور مجموعته فقط
@@ -98,5 +95,4 @@ delete from public.participants where project_id = '10000000-0000-0000-0000-0000
 delete from public.project_groups where project_id = '10000000-0000-0000-0000-000000000001';
 delete from public.project_requirements where project_id = '10000000-0000-0000-0000-000000000001' and sort = 94;
 delete from public.team_members where user_id = '00000000-0000-0000-0000-000000000012';
-update public.projects set current_phase = (select current_phase from t_phase) where id = '10000000-0000-0000-0000-000000000001';
 set role authenticated;
