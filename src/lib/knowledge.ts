@@ -33,6 +33,15 @@ export type PastProject = {
   recs: number;
 };
 
+export type SeasonProject = Omit<PastProject, "closed_at"> & {
+  status: "active" | "closed" | "archived";
+  starts_on: string | null;
+  ends_on: string | null;
+  closed_at: string | null;
+  meetings: number;
+  held: number;
+};
+
 export type LibraryEntry = { id: string; kind: "restaurant" | "consultant" | "activity"; title: string; ratings: string[] };
 
 export const LIBRARIES: { kind: LibraryEntry["kind"]; title: string; desc: string; icon: "trophy" | "users" | "meal" }[] = [
