@@ -20,6 +20,7 @@ export const AUTO_EVENTS: { key: string; label: string; phase: number }[] = [
   { key: "minutes.all_closed", label: "إغلاق كل المحاضر", phase: 7 },
   { key: "custody.settled", label: "تسوية العهد", phase: 5 },
   { key: "evaluation.complete", label: "اكتمال التقييم الختامي", phase: 8 },
+  { key: "report.approved", label: "اعتماد التقرير الختامي", phase: 8 },
 ];
 
 export const OWNER_SUGGESTIONS = [

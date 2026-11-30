@@ -53,7 +53,8 @@ select public.set_user_grants('00000000-0000-0000-0000-000000000030', '{edit_tem
 select test.ok((select count(*) from public.user_grants where user_id = '00000000-0000-0000-0000-000000000030') = 1, 'منح «تعديل القوالب»');
 
 update public.phase_requirement_templates set title = 'الإعلان منشور في القنوات الرسمية' where title = 'الإعلان منشور';
-select test.ok((select count(*) from public.audit_log where entity = 'phase_requirement_templates' and action = 'settings.update') = 1,
+select test.ok((select count(*) from public.audit_log a where entity = 'phase_requirement_templates' and action = 'settings.update'
+                   and a::text like '%القنوات الرسمية%') = 1,
                'تعديل متطلب مرحلة يُسجَّل مع القيم قبل وبعد');
 select test.throws($$insert into public.phase_requirement_templates (phase, title, mode, owner_label) values (2, 'متطلب تلقائي بلا حدث', 'auto', 'قائد المشروع')$$,
                    'المتطلب التلقائي لا يُحفظ بدون حدث مرتبط');
