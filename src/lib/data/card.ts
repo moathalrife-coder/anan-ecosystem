@@ -1,6 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { listDesigns } from "@/lib/data/needs";
+import { getTeamMeetings } from "@/lib/data/meetings";
+import { KIND_LABEL } from "@/lib/meetings";
+import { committeeOf } from "@/lib/team";
 import { EMPTY_FILE, type AutoDoc, type Doc, type ElKey, type MarketingFile } from "@/lib/marketing";
 
 export type Org = {
@@ -45,7 +48,8 @@ export async function getDocuments(projectId: string) {
   const url = new Map(signed.map((s) => [s.path, s.signedUrl]));
   const docs: Doc[] = rows.map(({ up, file_path, ...r }) => ({ ...r, by: up?.full_name ?? null, url: url.get(file_path) ?? undefined }));
 
-  const designs = (await listDesigns(projectId)).filter((d) => !d.cancelled && d.status >= 3);
+  const [allDesigns, meetings] = await Promise.all([listDesigns(projectId), getTeamMeetings(projectId)]);
+  const designs = allDesigns.filter((d) => !d.cancelled && d.status >= 3);
   const auto: AutoDoc[] = designs.map((d) => {
     const last = [...d.events].reverse().find((e) => e.kind === "file");
     return {
@@ -53,5 +57,9 @@ export async function getDocuments(projectId: string) {
       href: `/projects/${projectId}/committees/${d.committee}?sec=designs&d=${d.id}`,
     };
   });
+  for (const m of meetings.filter((x) => x.status === "closed")) {
+    auto.push({ id: m.id, folder: "minutes", name: `محضر: ${m.title}`, by: m.kind === "committee" ? committeeOf(m.committee) : KIND_LABEL[m.kind], at: m.closed_at ?? m.starts_at,
+      href: `/projects/${projectId}/meetings/${m.id}/print` });
+  }
   return { docs, auto };
 }

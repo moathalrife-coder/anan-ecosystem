@@ -3,7 +3,6 @@ import { PROJECT_TABS } from "@/lib/roles";
 import { Planned } from "@/components/pages/Planned";
 
 const POINTS: Record<string, string[]> = {
-  meetings: ["المحاضر والقرارات والتوصيات. التوصية تتحول لمهمة."],
   attendance: ["شاشة المشرف الميدانية (للتابلت): حضور بسيط، ولحظات اللقاء."],
   media: ["خطة الإعلام للمشروع ومتطلباته."],
   changes: ["كل تغيير على المشروع بعد اعتماده، وطلب التغيير واعتماده."],
