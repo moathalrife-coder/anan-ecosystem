@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { PHASE_NAMES } from "@/lib/roles";
 import { canDecideAdvance, canEditProject } from "@/lib/proposals";
 import { getRules } from "@/lib/data/approvals";
+import { getChanges } from "@/lib/data/changes";
+import { KIND, STATUS, changeTitle, statusLabel } from "@/lib/changes";
 import { dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
@@ -29,7 +31,8 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   const user = await getCurrentUser();
   const today = riyadhToday();
   const project = (await getProject(id))!;
-  const [{ requirements, transitions }, tasks, rules] = await Promise.all([getProjectStages(id), listTasks(id), getRules()]);
+  const [{ requirements, transitions }, tasks, rules, allChanges] = await Promise.all([getProjectStages(id), listTasks(id), getRules(), getChanges(id, 6)]);
+  const changes = allChanges.filter((c) => c.status !== "cancelled").slice(0, 3);
   const cur = project.current_phase;
   const list = requirements.filter((r) => r.phase === cur);
   const ready = list.filter((r) => r.done_at || r.exception_note).length;
@@ -196,6 +199,29 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
           )}
         </Surface>
       </Section>
+
+      {/* ٤. آخر التغييرات */}
+      {changes.length > 0 && (
+        <Section order={3} title="آخر التغييرات"
+          action={<Link href={`/projects/${id}/changes`} className="inline-flex items-center gap-1 min-h-10 text-[14px] font-semibold">السجل كاملاً<Icon name="forward" size={16} /></Link>}>
+          <Surface className="py-1">
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {changes.map((c) => (
+                <li key={c.id} className="border-t border-line first:border-t-0">
+                  <Link href={`/projects/${id}/changes?c=${c.id}`} className="min-h-14 py-2 flex items-center gap-3 no-underline text-navy hover:text-navy">
+                    <Icon name={KIND[c.kind].icon} size={20} className="text-blue flex-none" />
+                    <span className="flex-1 min-w-0 flex flex-col">
+                      <span className="text-[15px] font-semibold truncate">{changeTitle(c)}</span>
+                      <span className="text-[13px] text-muted">{formatDate(c.created_at)}</span>
+                    </span>
+                    <Badge tone={STATUS[c.status].tone}>{statusLabel(c)}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Surface>
+        </Section>
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import type { RoleAssignment, Section, StageLevel } from "@/lib/roles";
  */
 export type RuleKey =
   | "proposal_chain" | "team_approval" | "phase_advance" | "plan_approval"
-  | "move_normal" | "move_emergency" | "invoice_approval";
+  | "move_normal" | "move_emergency" | "invoice_approval" | "change_approval";
 
 export const APPROVAL_POINTS: {
   key: RuleKey;
@@ -65,6 +65,14 @@ export const APPROVAL_POINTS: {
     options: [
       { value: "accountant", label: "المحاسب" },
       { value: "accountant_or_stage", label: "المحاسب أو قائد المرحلة" },
+    ],
+  },
+  {
+    key: "change_approval", label: "التغييرات بعد اعتماد المشروع", hint: "تغيير موعد أو مكان، وطلب تعديل البطاقة. لا يعتمد أحد طلبه.", perProject: true,
+    options: [
+      { value: "stage_then_pm", label: "قائد المرحلة، ثم مدير المشاريع" },
+      { value: "stage_only", label: "قائد المرحلة فقط" },
+      { value: "pm_only", label: "مدير المشاريع فقط" },
     ],
   },
 ];
