@@ -18,7 +18,7 @@ import {
   ATT, ATT_KEYS, clockStore, nowNext, onlineStore, queueStore, rate, timeline,
   type AttState, type FieldGroup, type FieldKid, type FieldMeeting, type FieldNote, type FieldSegment, type FieldTask, type Marks,
 } from "@/lib/attendance";
-import { addNote, deleteNote, finishMeeting, markAttendance, reopenMeeting } from "@/app/(app)/projects/[id]/attendance/actions";
+import { addNote, confirmTask, deleteNote, finishMeeting, markAttendance, reopenMeeting } from "@/app/(app)/projects/[id]/attendance/actions";
 
 type Props = {
   projectId: string;
@@ -292,36 +292,23 @@ export function FieldBoard(p: Props) {
         </Section>
 
         <div className="flex flex-col gap-6">
-          {/* مهامي */}
-          <Section order={3} title="مهامي" lead={p.tasks.length ? "المفتوحة في هذا المشروع، الأقرب موعداً أولاً." : undefined}>
-            <Surface className="py-1">
-              {p.tasks.length === 0 ? <p className="m-0 py-4 text-center text-[15px] text-muted">لا مهام مفتوحة لك هنا.</p> : (
-                <ul className="m-0 p-0 list-none flex flex-col">
-                  {p.tasks.slice(0, 6).map((t) => {
-                    const late = !!t.due_on && t.due_on < p.today;
-                    return (
-                      <li key={t.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${p.projectId}/tasks?t=${t.id}`} className="min-h-14 py-2 px-1 flex items-center gap-3 text-navy no-underline rounded-[10px] hover:bg-soft">
-                          <Icon name="task" size={20} className="text-blue flex-none" />
-                          <span className="flex-1 min-w-0 flex flex-col">
-                            <span className="text-[15px] font-semibold break-words">{t.title}</span>
-                            <span className="text-[13px] text-muted">{[t.committee ? committeeOf(t.committee as Committee) : null, t.due_on ? formatDate(t.due_on) : null].filter(Boolean).join(" · ")}</span>
-                          </span>
-                          <Badge tone={late ? "danger" : t.status === "returned" ? "warning" : t.due_on === p.today ? "warning" : "neutral"}>
-                            {late ? "متأخرة" : t.status === "returned" ? "معادة" : t.due_on === p.today ? "اليوم" : "مفتوحة"}
-                          </Badge>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Surface>
-          </Section>
+          {/* مهام اللقاء بمراحلها، ومهامي الأخرى */}
+          <MeetingTasks
+            key={m?.id ?? "none"}
+            meeting={m}
+            tasks={p.tasks}
+            projectId={p.projectId}
+            userId={p.userId}
+            canManage={p.canReopen}
+            active={p.active}
+            today={p.today}
+            pending={pending}
+            onConfirm={(id) => run(() => confirmTask(p.projectId, id))}
+          />
 
           {/* برنامج اللقاء */}
           {m && (
-            <Section order={4} title="برنامج اللقاء">
+            <Section order={5} title="برنامج اللقاء">
               <Surface className="py-2">
                 {rows.length === 0 ? <p className="m-0 py-4 text-center text-[15px] text-muted">لا برنامج لهذا اللقاء بعد.</p> : (
                   <ol className="m-0 p-0 list-none flex flex-col gap-1">
@@ -498,5 +485,158 @@ function ReopenDialog({ pending, error, onClose, onSave }: { pending: boolean; e
         <FormError error={error} />
       </div>
     </Modal>
+  );
+}
+
+/* ---------------------------------------------------------------- مهام اللقاء */
+
+const STAGE_TABS = [
+  { key: "prep", label: "قبل اللقاء", empty: "لا مهام إعداد لهذا اللقاء." },
+  { key: "execution", label: "أثناء اللقاء", empty: "لا مهام تنفيذ لهذا اللقاء." },
+  { key: "closing", label: "بعد اللقاء", empty: "لا مهام إغلاق لهذا اللقاء." },
+] as const;
+type StageKey = (typeof STAGE_TABS)[number]["key"];
+const untag = (t: string) => t.replace(/ · لقاء \d+\/\d+$/, "");
+const isOpen = (s: string) => s === "open" || s === "returned";
+
+function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active, today, pending, onConfirm }: {
+  meeting: FieldMeeting | null;
+  tasks: FieldTask[];
+  projectId: string;
+  userId: string;
+  canManage: boolean;
+  active: boolean;
+  today: string;
+  pending: boolean;
+  onConfirm: (id: string) => void;
+}) {
+  // إعداد المشروع يظهر مع اللقاء الأول
+  const of = m
+    ? tasks.filter((t) => t.stage && t.stage !== "planning" && (t.meeting_id === m.id || (m.n === 1 && !t.meeting_id && t.stage === "prep")))
+    : [];
+  const hasOthers = of.some((t) => t.assignee_id !== userId);
+  const hasMine = of.some((t) => t.assignee_id === userId);
+  const [all, setAll] = useState(!hasMine && canManage);
+  const list = all ? of : of.filter((t) => t.assignee_id === userId);
+  const openIn = (k: StageKey) => list.filter((t) => t.stage === k && isOpen(t.status)).length;
+  const defaultTab: StageKey = !m ? "execution" : m.meeting_date > today ? "prep" : m.meeting_date < today || m.held_at ? "closing" : "execution";
+  const [tab, setTab] = useState<StageKey>(defaultTab);
+  const rows = list.filter((t) => t.stage === tab)
+    .sort((a, b) => Number(!isOpen(a.status)) - Number(!isOpen(b.status)) || (a.due_on ?? "").localeCompare(b.due_on ?? ""));
+  const others = tasks.filter((t) => !t.meeting_id && (t.stage !== "prep" || m?.n !== 1) && t.assignee_id === userId && isOpen(t.status));
+  const label = STAGE_TABS.find((x) => x.key === tab)!;
+
+  return (
+    <>
+      {m && (
+        <Section
+          order={3}
+          title="مهام اللقاء"
+          lead={of.length ? "ما على اللجان قبل اللقاء وأثناءه وبعده." : undefined}
+          action={hasOthers && (hasMine || canManage) ? (
+            <div className="flex gap-2">
+              <Pill on={!all} onClick={() => setAll(false)}>مهامي</Pill>
+              <Pill on={all} onClick={() => setAll(true)}>كل اللجان</Pill>
+            </div>
+          ) : undefined}
+        >
+          <Surface className="py-3 flex flex-col gap-2">
+            <div role="tablist" aria-label="مراحل المهام" className="grid grid-cols-3 gap-1 p-1 rounded-[12px] bg-soft">
+              {STAGE_TABS.map((x) => {
+                const n = openIn(x.key);
+                const on = tab === x.key;
+                return (
+                  <button
+                    key={x.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setTab(x.key)}
+                    className={`min-h-10 px-1 rounded-[10px] text-[13.5px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 ${on ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}
+                  >
+                    {x.label}
+                    {n > 0 && <span className={`min-w-5 h-5 px-1 rounded-full text-[12px] inline-flex items-center justify-center ${on ? "bg-blue text-white" : "bg-line text-navy"}`}>{n}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {rows.length === 0 ? (
+              <p className="m-0 py-4 text-center text-[15px] text-muted">{of.length === 0 ? "لا مهام لهذا اللقاء. تتولد من قوالب اللجان بعد اعتماد الفريق." : label.empty}</p>
+            ) : (
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {rows.map((t) => {
+                  const open = isOpen(t.status);
+                  const late = open && !!t.due_on && t.due_on < today;
+                  const can = open && active && t.quick && (t.assignee_id === userId || canManage);
+                  const sub = [
+                    t.committee ? committeeOf(t.committee as Committee) : "قيادة المشروع",
+                    !t.meeting_id ? "إعداد المشروع" : null,
+                    all && t.assignee ? t.assignee : null,
+                    open && tab === "prep" && t.due_on ? (late ? `متأخرة · ${formatDate(t.due_on)}` : formatDate(t.due_on)) : null,
+                  ].filter(Boolean).join(" · ");
+                  return (
+                    <li key={t.id} className="border-t border-line first:border-t-0 flex items-center gap-2 min-h-14">
+                      {can ? (
+                        <button
+                          type="button"
+                          aria-label={`تم: ${untag(t.title)}`}
+                          disabled={pending}
+                          onClick={() => onConfirm(t.id)}
+                          className="w-10 h-10 flex-none rounded-full border-2 border-line-strong bg-surface inline-flex items-center justify-center text-transparent hover:text-blue hover:border-blue cursor-pointer disabled:opacity-50"
+                        >
+                          <Icon name="check" size={18} />
+                        </button>
+                      ) : (
+                        <span aria-hidden className={`w-10 h-10 flex-none rounded-full inline-flex items-center justify-center ${open ? "bg-blue-tint text-blue" : "bg-success-bg text-success"}`}>
+                          <Icon name={open ? "task" : "check"} size={18} />
+                        </span>
+                      )}
+                      <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="flex-1 min-w-0 py-2 px-1 flex items-center gap-2 text-navy no-underline rounded-[10px] hover:bg-soft">
+                        <span className="flex-1 min-w-0 flex flex-col">
+                          <span className={`text-[15px] font-semibold break-words ${open ? "" : "text-muted line-through decoration-1"}`}>{untag(t.title)}</span>
+                          <span className={`text-[13px] ${late ? "text-danger" : "text-muted"}`}>{sub}</span>
+                        </span>
+                        {t.status === "returned" && <Badge tone="warning">معادة</Badge>}
+                        {t.status === "review" && <Badge tone="info">بانتظار المراجعة</Badge>}
+                        {open && !t.quick && <Badge>سلّم</Badge>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Surface>
+        </Section>
+      )}
+
+      {others.length > 0 && (
+        <Section order={m ? 4 : 3} title="مهامي الأخرى" lead="المفتوحة في هذا المشروع، الأقرب موعداً أولاً.">
+          <Surface className="py-1">
+            <ul className="m-0 p-0 list-none flex flex-col">
+              {others.slice(0, 4).map((t) => {
+                const late = !!t.due_on && t.due_on < today;
+                return (
+                  <li key={t.id} className="border-t border-line first:border-t-0">
+                    <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="min-h-14 py-2 px-1 flex items-center gap-3 text-navy no-underline rounded-[10px] hover:bg-soft">
+                      <Icon name="task" size={20} className="text-blue flex-none" />
+                      <span className="flex-1 min-w-0 flex flex-col">
+                        <span className="text-[15px] font-semibold break-words">{t.title}</span>
+                        <span className="text-[13px] text-muted">{[t.committee ? committeeOf(t.committee as Committee) : null, t.due_on ? formatDate(t.due_on) : null].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <Badge tone={late ? "danger" : t.status === "returned" ? "warning" : t.due_on === today ? "warning" : "neutral"}>
+                        {late ? "متأخرة" : t.status === "returned" ? "معادة" : t.due_on === today ? "اليوم" : "مفتوحة"}
+                      </Badge>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {others.length > 4 && (
+              <Link href={`/projects/${projectId}/tasks`} className="block py-3 text-center text-[14px] font-semibold">كل مهامي ({others.length})</Link>
+            )}
+          </Surface>
+        </Section>
+      )}
+    </>
   );
 }

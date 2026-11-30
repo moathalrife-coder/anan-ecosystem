@@ -17,8 +17,12 @@ export async function getField(projectId: string, userId: string) {
     supabase.from("attendance").select("meeting_id, participant_id, state").eq("project_id", projectId),
     supabase.from("participant_notes").select("id, participant_id, meeting_id, body, created_by, created_at, by:profiles!participant_notes_created_by_fkey(full_name)")
       .eq("project_id", projectId).order("created_at", { ascending: false }),
-    supabase.from("tasks").select("id, title, committee, due_on, status").eq("project_id", projectId).eq("assignee_id", userId)
-      .in("status", ["open", "returned"]).order("due_on", { ascending: true, nullsFirst: false }).limit(20),
+    // مهام اللقاءات (الإعداد والتنفيذ والإغلاق) وإعداد المشروع المرئية، ومهامي المفتوحة الأخرى
+    supabase.from("tasks")
+      .select("id, title, committee, due_on, status, stage, meeting_id, assignee_id, outputs, action_key, as:profiles!tasks_assignee_id_fkey(full_name)")
+      .eq("project_id", projectId).neq("status", "cancelled")
+      .or(`meeting_id.not.is.null,stage.eq.prep,and(assignee_id.eq.${userId},status.in.(open,returned))`)
+      .order("due_on", { ascending: true, nullsFirst: false }).order("created_at").limit(800),
   ]);
   const meetings = ((m.data ?? []) as Omit<FieldMeeting, "n">[]).map((x, i) => ({ ...x, n: i + 1 }));
   const health = new Map(((h.data ?? []) as (Health & { participant_id: string })[]).map(({ participant_id, ...x }) => [participant_id, x]));
@@ -36,6 +40,11 @@ export async function getField(projectId: string, userId: string) {
     kids,
     att,
     notes,
-    tasks: (t.data ?? []) as FieldTask[],
+    tasks: ((t.data ?? []) as unknown as (Omit<FieldTask, "assignee" | "quick"> & { outputs: { type: string }[]; action_key: string | null; as: { full_name: string } | null })[])
+      .map(({ outputs, action_key, as, ...x }) => ({
+        ...x,
+        assignee: as?.full_name ?? null,
+        quick: !action_key && outputs.length > 0 && outputs.every((o) => o.type === "check"),
+      })),
   };
 }

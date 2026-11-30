@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
+import { TASK_STAGE_LABEL } from "@/lib/templates";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Caption } from "@/components/ui/Card";
@@ -83,6 +84,7 @@ export function TasksBoard(p: Props) {
   const [fu, setFu] = useState<Urgency | "review" | null>(null);
   const [fc, setFc] = useState<string>("");
   const [fp, setFp] = useState<string>("");
+  const [fs, setFs] = useState<string>("");
   const [open, setOpen] = useState<string | null>(p.openId ?? null);
   const [creating, setCreating] = useState(false);
 
@@ -105,6 +107,7 @@ export function TasksBoard(p: Props) {
       (!mine || t.assignee_id === p.me || t.reviewer_id === p.me) &&
       (!fc || (t.committee ?? "lead") === fc) &&
       (!fp || t.assignee_id === fp) &&
+      (!fs || (t.stage ?? "") === fs) &&
       (!fu || (fu === "review" ? t.status === "review" && t.reviewer_id === p.me : urg(t) === fu)),
   );
   const count = (u: Urgency) => p.tasks.filter((t) => urg(t) === u && (!mine || t.assignee_id === p.me)).length;
@@ -115,7 +118,7 @@ export function TasksBoard(p: Props) {
     { key: "week", label: "هذا الأسبوع", v: count("week"), bg: "bg-blue-tint text-blue" },
     { key: "review", label: "بانتظار اعتمادي", v: toReview, bg: "bg-warning-bg text-[#8f5a00]" },
   ];
-  const anyFilter = q || mine !== !!p.defaultMine || fu || fc || fp;
+  const anyFilter = q || mine !== !!p.defaultMine || fu || fc || fp || fs;
   const current = p.tasks.find((t) => t.id === open) ?? null;
 
   // «ابدأ بهذا»: أقرب مهامي المفتوحة موعداً (المتأخرة والمعادة أولاً)
@@ -220,6 +223,12 @@ export function TasksBoard(p: Props) {
               <option key={c.key} value={c.key}>{c.label}</option>
             ))}
           </select>
+          <select aria-label="المرحلة" value={fs} onChange={(e) => setFs(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px]">
+            <option value="">كل المراحل</option>
+            {Object.entries(TASK_STAGE_LABEL).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
           <select aria-label="المسؤول" value={fp} onChange={(e) => setFp(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px] max-w-[200px]">
             <option value="">كل المسؤولين</option>
             {people.map((x) => (
@@ -246,6 +255,7 @@ export function TasksBoard(p: Props) {
                 setFu(null);
                 setFc("");
                 setFp("");
+                setFs("");
               }}
               className="min-h-10 px-2 text-[14px] text-blue font-semibold cursor-pointer"
             >
@@ -361,7 +371,8 @@ function Row({ t, today, showProject, onOpen }: { t: TaskRow; today: string; sho
           <span className="font-semibold text-[15px]">{t.title}</span>
           <span className="text-[13px] text-muted">
             {showProject && t.project ? `${t.project.name} · ` : ""}
-            {committeeOf(t.committee)} · {t.assignee?.full_name}
+            {committeeOf(t.committee)}
+            {t.stage ? ` · ${TASK_STAGE_LABEL[t.stage]}` : ""} · {t.assignee?.full_name}
           </span>
         </span>
         <span className="inline-flex items-center gap-1 text-[13px] text-muted">
@@ -382,7 +393,8 @@ function BoardCard({ t, today, showProject, onOpen }: { t: TaskRow; today: strin
       <span className="font-semibold text-[14px]">{t.title}</span>
       <span className="text-[12.5px] text-muted">
         {showProject && t.project ? `${t.project.name} · ` : ""}
-        {committeeOf(t.committee)} · {t.assignee?.full_name}
+        {committeeOf(t.committee)}
+        {t.stage ? ` · ${TASK_STAGE_LABEL[t.stage]}` : ""} · {t.assignee?.full_name}
       </span>
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={st.tone}>{st.label}</Badge>
@@ -488,6 +500,7 @@ function TaskDialog({
       <div className="flex flex-wrap gap-2">
         <Badge tone={st.tone}>{st.label}</Badge>
         {t.status !== "done" && <Badge>{dueText(t.due_on, today)}</Badge>}
+        {t.stage && <Badge tone="info">مرحلة {TASK_STAGE_LABEL[t.stage]}</Badge>}
       </div>
       <dl className="m-0 grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[14.5px]">
         <dt className="text-muted">المسؤول</dt>

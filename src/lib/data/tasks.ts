@@ -15,6 +15,8 @@ export type TaskRow = {
   due_on: string | null;
   status: TaskStatus;
   source: "manual" | "system";
+  stage: "planning" | "prep" | "execution" | "closing" | null;
+  meeting_id: string | null;
   created_at: string;
   done_at: string | null;
   assignee: { full_name: string } | null;
@@ -35,14 +37,14 @@ export type Delivery = {
 };
 
 const COLS =
-  "id, project_id, title, description, committee, assignee_id, reviewer_id, outputs, action_key, due_on, status, source, created_at, done_at, assignee:profiles!tasks_assignee_id_fkey(full_name), reviewer:profiles!tasks_reviewer_id_fkey(full_name), project:projects(name)";
+  "id, project_id, title, description, committee, assignee_id, reviewer_id, outputs, action_key, due_on, status, source, stage, meeting_id, created_at, done_at, assignee:profiles!tasks_assignee_id_fkey(full_name), reviewer:profiles!tasks_reviewer_id_fkey(full_name), project:projects(name)";
 
 /** مهام مشروع، أو كل المهام المرئية (RLS) حين لا يُحدد مشروع */
 export async function listTasks(projectId?: string) {
   const supabase = await createClient();
   let q = supabase.from("tasks").select(COLS).neq("status", "cancelled");
   if (projectId) q = q.eq("project_id", projectId);
-  const { data } = await q.order("due_on", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(500);
+  const { data } = await q.order("due_on", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(1500);
   return (data ?? []) as unknown as TaskRow[];
 }
 

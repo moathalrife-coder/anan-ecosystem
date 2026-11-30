@@ -54,3 +54,13 @@ export async function deleteNote(project: string, id: string): Promise<Result> {
   refresh(project);
   return { ok: true };
 }
+
+/** إنجاز مهمة مخرجها تأكيد فقط من اللوحة الميدانية */
+export async function confirmTask(project: string, task: string): Promise<Result> {
+  if (!uuid.test(task)) return { ok: false, error: "مهمة غير صالحة" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("deliver_task", { p_task: task, p_items: [{ type: "check", value: "confirmed" }] });
+  if (error) return { ok: false, error: dbError(error, "تعذّر إنجاز المهمة") };
+  refresh(project);
+  return { ok: true };
+}
