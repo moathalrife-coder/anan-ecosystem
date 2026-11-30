@@ -5,7 +5,7 @@ import {
   Lock, Eye, EyeSlash, ArrowRight, ArrowLeft, X, SignOut, Export, ShieldCheck, EnvelopeSimple, Phone, Check,
   Plus, Trash, ArrowUp, ArrowDown, Copy, WhatsappLogo, PencilSimple, Link as LinkIcon, PaperPlaneTilt, Prohibit,
   Airplane, Star, GraduationCap, Trophy, SoccerBall, ForkKnife, Truck, Lightbulb, FilePdf, Image as ImageIcon,
-  VideoCamera, TextAlignRight, Hourglass, UploadSimple, HandHeart, Kanban,
+  VideoCamera, TextAlignRight, Hourglass, UploadSimple, HandHeart, Kanban, Question,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { IconName } from "@/lib/roles";
@@ -23,7 +23,7 @@ const MAP: Record<IconName, PhosphorIcon> = {
   link: LinkIcon, send: PaperPlaneTilt, block: Prohibit, flight: Airplane, star: Star,
   course: GraduationCap, trophy: Trophy, sports: SoccerBall, meal: ForkKnife, logistics: Truck, idea: Lightbulb,
   pdf: FilePdf, image: ImageIcon, video: VideoCamera, text: TextAlignRight, hourglass: Hourglass, upload: UploadSimple,
-  heart: HandHeart, board: Kanban,
+  heart: HandHeart, board: Kanban, help: Question,
 };
 
 // رموز بسيطة: طبقة الظل في «duotone» ترسم لها مربعاً أو مثلثاً خلفها، فتُرسم بخط عادي

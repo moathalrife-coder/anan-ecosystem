@@ -2,6 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Mark } from "@/components/ui/Mark";
 import { DropMenu } from "./DropMenu";
 import { SuggestButton } from "@/components/suggestions/SuggestButton";
+import { HelpButton } from "@/components/guide/HelpButton";
 import { NavList } from "./Rail";
 import Link from "next/link";
 import { markAllNotificationsRead, setActiveRole, signOut } from "@/app/(app)/actions";
@@ -46,6 +47,8 @@ export function Header({
   notices?: { items: Notice[]; unread: number };
 }) {
   const initial = user.fullName.trim().charAt(0) || "؟";
+  // الدليل يشرح الإجراءات الداخلية، فلا يظهر لجهة التصميم الخارجية وحدها
+  const guide = !(user.roles.length > 0 && user.roles.every((r) => r === "design_vendor"));
   return (
     <header className="no-print max-w-[1416px] mx-auto bg-navy-soft rounded-[20px] h-16 px-3 sm:px-5 flex items-center gap-3 sm:gap-4 text-white">
       {/* زر القائمة: تحت 560px فقط */}
@@ -93,6 +96,7 @@ export function Header({
           </DropMenu>
         )}
 
+        {guide && <HelpButton />}
         <SuggestButton />
 
         <DropMenu
@@ -169,6 +173,12 @@ export function Header({
               ))}
             </div>
           </div>
+          {guide && (
+            <Link href="/guide" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+              <Icon name="book" size={20} />
+              دليل المنظومة
+            </Link>
+          )}
           <Link href="/suggestions" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
             <Icon name="idea" size={20} />
             اقتراحاتي
