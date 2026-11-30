@@ -3,7 +3,6 @@ import { PROJECT_TABS } from "@/lib/roles";
 import { Planned } from "@/components/pages/Planned";
 
 const POINTS: Record<string, string[]> = {
-  media: ["خطة الإعلام للمشروع ومتطلباته."],
   changes: ["كل تغيير على المشروع بعد اعتماده، وطلب التغيير واعتماده."],
   closing: ["التقييم الختامي، والتقرير، والأرشيف للقراءة فقط."],
 };
