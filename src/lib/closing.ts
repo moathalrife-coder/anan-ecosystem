@@ -119,3 +119,7 @@ export const CLOSURE_STATUS: Record<Closure["status"], { label: string; tone: "n
   returned: { label: "أُعيد", tone: "danger" },
   cancelled: { label: "أُلغي", tone: "neutral" },
 };
+
+/** سجل أحداث الأرشيف (من project_timeline) */
+export type TimelineCat = "approvals" | "finance" | "team" | "changes" | "meetings";
+export type TimelineRow = { at: string; cat: TimelineCat; code: string; label: string | null; amount: number | null; n: number | null };
