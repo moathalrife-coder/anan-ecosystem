@@ -1,5 +1,5 @@
 import "server-only";
-import { thanksFor, withThanks } from "@/lib/data/thanks";
+import { creditsFor, thanksFor, withThanks } from "@/lib/data/thanks";
 import { createClient } from "@/lib/supabase/server";
 import type { Committee } from "@/lib/team";
 import { splitGoals, type PlanItem, type PlanPart } from "@/lib/plans";
@@ -30,7 +30,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
   const [entries, checks, templates] = await Promise.all([
     lib
       ? supabase.from("library_entries")
-          .select("id, kind, title, data, created_by, project_id, created_at, creator:profiles!library_entries_created_by_fkey(full_name), origin:projects!library_entries_project_id_fkey(name), ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
+          .select("id, kind, title, data, created_by, project_id, created_at, origin:projects!library_entries_project_id_fkey(name), ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
           .eq("kind", lib).eq("active", true).order("title")
       : Promise.resolve({ data: [] }),
     committee === "logistics"
@@ -41,8 +41,10 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
           .eq("kind", committee === "logistics" ? "site_check" : "media_recommendation").eq("active", true).order("sort")
       : Promise.resolve({ data: [] }),
   ]);
-  const libRows = (entries.data ?? []) as unknown as Omit<LibEntry, "thanks" | "thanked">[];
-  const libThanks = await thanksFor(supabase, "library", libRows.map((e) => e.id));
+  const rawLib = (entries.data ?? []) as unknown as Omit<LibEntry, "thanks" | "thanked" | "creator">[];
+  const ids = rawLib.map((e) => e.id);
+  const [libThanks, credits] = await Promise.all([thanksFor(supabase, "library", ids), creditsFor(supabase, ids)]);
+  const libRows = rawLib.map((e) => ({ ...e, creator: credits.has(e.id) ? { full_name: credits.get(e.id)! } : null }));
   const c = (ctx.data ?? {}) as { goals?: string; team?: number; participants?: number; prizes_budget?: number };
   return {
     parts: (parts.data ?? []) as PlanPart[],
