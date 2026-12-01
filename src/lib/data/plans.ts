@@ -1,4 +1,5 @@
 import "server-only";
+import { thanksFor, withThanks } from "@/lib/data/thanks";
 import { createClient } from "@/lib/supabase/server";
 import type { Committee } from "@/lib/team";
 import { splitGoals, type PlanItem, type PlanPart } from "@/lib/plans";
@@ -29,7 +30,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
   const [entries, checks, templates] = await Promise.all([
     lib
       ? supabase.from("library_entries")
-          .select("id, kind, title, data, created_by, project_id, ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
+          .select("id, kind, title, data, created_by, project_id, created_at, creator:profiles!library_entries_created_by_fkey(full_name), origin:projects!library_entries_project_id_fkey(name), ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
           .eq("kind", lib).eq("active", true).order("title")
       : Promise.resolve({ data: [] }),
     committee === "logistics"
@@ -40,6 +41,8 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
           .eq("kind", committee === "logistics" ? "site_check" : "media_recommendation").eq("active", true).order("sort")
       : Promise.resolve({ data: [] }),
   ]);
+  const libRows = (entries.data ?? []) as unknown as Omit<LibEntry, "thanks" | "thanked">[];
+  const libThanks = await thanksFor(supabase, "library", libRows.map((e) => e.id));
   const c = (ctx.data ?? {}) as { goals?: string; team?: number; participants?: number; prizes_budget?: number };
   return {
     parts: (parts.data ?? []) as PlanPart[],
@@ -53,7 +56,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
     attendance: { participants: c.participants ?? 0, team: c.team ?? 0 },
     /** مبلغ بند «الجوائز» في الميزانية المعتمدة */
     prizesBudget: Number(c.prizes_budget ?? 0),
-    library: (entries.data ?? []) as unknown as LibEntry[],
+    library: withThanks(libRows, libThanks) as LibEntry[],
     siteChecks: (checks.data ?? []) as SiteCheck[],
     templates: (templates.data ?? []) as { id: string; group_label: string | null; title: string; sort: number }[],
   };

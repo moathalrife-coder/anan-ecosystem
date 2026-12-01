@@ -38,6 +38,7 @@ export default async function KnowledgePage({ searchParams }: PageProps<"/knowle
         myProjects={mine}
         canPeople={canSeeNav(user.activeRole, "people", user.grants)}
         canTemplates={user.roles.includes("project_manager") || user.grants.includes("edit_templates")}
+        userId={user.id}
         initial={sp.s === "projects" || sp.s === "seasons" || sp.s === "libs" ? sp.s : "recs"}
       />
     </PageBody>

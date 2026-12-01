@@ -15,6 +15,8 @@ export type KnowledgeRec = {
   created_at: string;
   uses: number;
   mine: boolean;
+  thanks: number;
+  thanked: boolean;
 };
 
 export type PastProject = {
@@ -42,7 +44,7 @@ export type SeasonProject = Omit<PastProject, "closed_at"> & {
   held: number;
 };
 
-export type LibraryEntry = { id: string; kind: "restaurant" | "consultant" | "activity"; title: string; ratings: string[] };
+export type LibraryEntry = { id: string; kind: "restaurant" | "consultant" | "activity"; title: string; ratings: string[]; by: string | null; created_by: string | null; thanks: number; thanked: boolean };
 
 export const LIBRARIES: { kind: LibraryEntry["kind"]; title: string; desc: string; icon: "trophy" | "users" | "meal" }[] = [
   { kind: "activity", title: "مكتبة الأنشطة", desc: "فعاليات ومسابقات نُفذت، وتقييمها في كل مشروع.", icon: "trophy" },
@@ -52,4 +54,6 @@ export const LIBRARIES: { kind: LibraryEntry["kind"]; title: string; desc: strin
 
 /** مصدر التوصية بالعربي */
 export const recSource = (r: KnowledgeRec) =>
-  r.source === "meeting" ? `${r.project_name ?? "مشروع"} · ${r.meeting_title ?? "محضر"}` : `أضافها ${r.author ?? "قائد"}`;
+  r.source === "meeting"
+    ? `${r.project_name ?? "مشروع"} · ${r.meeting_title ?? "محضر"}${r.author ? ` · صاحب الفكرة: ${r.author}` : ""}`
+    : `صاحب الفكرة: ${r.author ?? "قائد"}`;

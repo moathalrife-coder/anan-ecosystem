@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { thanksFor, withThanks } from "@/lib/data/thanks";
 import type { KnowledgeRec, LibraryEntry, PastProject, SeasonProject } from "@/lib/knowledge";
 
 export async function getKnowledge() {
@@ -7,16 +8,22 @@ export async function getKnowledge() {
   const [recs, past, libs, cats, seasons] = await Promise.all([
     supabase.rpc("knowledge_recs"),
     supabase.rpc("past_projects"),
-    supabase.from("library_entries").select("id, kind, title, ratings:library_ratings(rating)").eq("active", true).order("title"),
+    supabase.from("library_entries").select("id, kind, title, created_by, creator:profiles!library_entries_created_by_fkey(full_name), ratings:library_ratings(rating)").eq("active", true).order("title"),
     supabase.from("template_items").select("title").eq("kind", "knowledge_category").eq("active", true).order("sort"),
     supabase.rpc("season_projects"),
   ]);
+  const recRows = (recs.data ?? []) as Omit<KnowledgeRec, "thanks" | "thanked">[];
+  const libRows = ((libs.data ?? []) as unknown as { id: string; kind: LibraryEntry["kind"]; title: string; created_by: string | null; creator: { full_name: string } | null; ratings: { rating: string }[] }[])
+    .map((l) => ({ id: l.id, kind: l.kind, title: l.title, created_by: l.created_by, ratings: (l.ratings ?? []).map((x) => x.rating), by: l.creator?.full_name ?? null }));
+  const [recThanks, libThanks] = await Promise.all([
+    thanksFor(supabase, "rec", recRows.filter((r) => r.author).map((r) => r.id)),
+    thanksFor(supabase, "library", libRows.filter((l) => l.by).map((l) => l.id)),
+  ]);
   return {
-    recs: (recs.data ?? []) as KnowledgeRec[],
+    recs: withThanks(recRows, recThanks) as KnowledgeRec[],
     past: (past.data ?? []) as PastProject[],
     seasons: (seasons.data ?? []) as SeasonProject[],
-    libraries: ((libs.data ?? []) as unknown as { id: string; kind: LibraryEntry["kind"]; title: string; ratings: { rating: string }[] }[])
-      .map((l) => ({ id: l.id, kind: l.kind, title: l.title, ratings: (l.ratings ?? []).map((x) => x.rating) })),
+    libraries: withThanks(libRows, libThanks) as LibraryEntry[],
     categories: ((cats.data ?? []) as { title: string }[]).map((c) => c.title),
   };
 }
