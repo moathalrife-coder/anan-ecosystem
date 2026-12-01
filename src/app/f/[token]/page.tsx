@@ -39,7 +39,7 @@ export default async function FeedbackPage({ params }: PageProps<"/f/[token]">) 
           <FeedbackForm token={token} who={form.who} girls={form.section === "girls"} questions={form.questions} />
         )}
       </main>
-      <span className="text-[13px] text-muted">مؤسسة عنان التربوية</span>
+      <span className="text-[13px] text-muted">عنان | ملتقى آمن للشباب</span>
     </div>
   );
 }

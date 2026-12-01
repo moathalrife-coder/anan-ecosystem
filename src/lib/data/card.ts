@@ -33,7 +33,7 @@ export async function getMarketing(projectId: string) {
   ].filter((p): p is string => !!p);
   const signed = paths.length ? (await supabase.storage.from("project-files").createSignedUrls(paths, 3600)).data ?? [] : [];
   const photos = Object.fromEntries(signed.filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
-  const org = (o.data as Org | null) ?? { name: "مؤسسة عنان التربوية", contact_phone: null, whatsapp: null, socials: {}, store_url: null, footer_line: null };
+  const org = (o.data as Org | null) ?? { name: "عنان | ملتقى آمن للشباب", contact_phone: null, whatsapp: null, socials: {}, store_url: null, footer_line: null };
   return { file, missing: status.missing, trip: status.trip, photos, org };
 }
 

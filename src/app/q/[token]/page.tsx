@@ -38,7 +38,7 @@ export default async function QuizPage({ params }: PageProps<"/q/[token]">) {
           <QuizForm token={token} phase={form.phase} questions={form.questions} sent={sent} />
         )}
       </main>
-      <span className="text-[13px] text-muted">مؤسسة عنان التربوية</span>
+      <span className="text-[13px] text-muted">عنان | ملتقى آمن للشباب</span>
     </div>
   );
 }
