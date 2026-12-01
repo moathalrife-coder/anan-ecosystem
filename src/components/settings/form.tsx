@@ -5,10 +5,20 @@ import type { ComponentProps, ReactNode } from "react";
 export const inputCls =
   "w-full box-border min-h-11 px-3 rounded-[12px] border border-line-strong bg-card font-[inherit] text-[15px] text-ink";
 
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+/** علامة الحقل الأساسي (برتقالية) */
+export function CoreMark() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint text-accent-text px-2 py-px text-[11.5px] font-bold leading-5">
+      <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden />
+      أساسي
+    </span>
+  );
+}
+
+export function Field({ label, hint, core, children }: { label: string; hint?: ReactNode; core?: boolean; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy min-w-0">
-      {label}
+      {core ? <span className="inline-flex items-center gap-2 flex-wrap">{label}<CoreMark /></span> : label}
       {children}
       {hint && <span className="text-[13px] font-normal text-muted">{hint}</span>}
     </label>

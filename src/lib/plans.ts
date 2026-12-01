@@ -5,10 +5,11 @@ import { TOUR_FORMATS } from "@/lib/tournaments";
  * حقول عناصر الخطة حسب اللجنة والجزء. المفاتيح تطابق private.plan_parts في القاعدة.
  * القيم تُحفظ في data (jsonb): نص، أو قائمة نصوص (multi/list)، أو صفوف (rows).
  */
-type Base = { key: string; label: string; hint?: string; when?: { key: string; is: string | string[] } };
+/** core: حقل أساسي يظهر دائماً بعلامة برتقالية. الباقي اختياري تحت «تفاصيل إضافية» */
+type Base = { key: string; label: string; hint?: string; core?: boolean; when?: { key: string; is: string | string[] } };
 export type SubField =
-  | { key: string; label: string; type: "text" | "number"; placeholder?: string }
-  | { key: string; label: string; type: "select"; options: string[] };
+  | { key: string; label: string; core?: boolean; type: "text" | "number"; placeholder?: string }
+  | { key: string; label: string; core?: boolean; type: "select"; options: string[] };
 export type FieldDef = Base &
   (
     | { type: "text" | "textarea" | "number" | "date" | "time"; placeholder?: string }
@@ -32,6 +33,7 @@ export type PartDef = {
   titleLabel: string;     // تسمية حقل العنوان
   titlePlaceholder?: string;
   meeting?: boolean;      // العنصر مرتبط بلقاء
+  meetingCore?: boolean;  // اختيار اللقاء أساسي
   copyFromPast?: boolean; // يُنسخ من مشروع سابق
   copyBetweenMeetings?: boolean; // يُنسخ من لقاء إلى لقاء
   fields: FieldDef[];
@@ -59,8 +61,8 @@ const MEDIA_KINDS = ["صور", "مونتاج", "تصميم", "تصوير سنا�
 const AXES: FieldDef = {
   key: "axes", label: "المحاور والأنشطة", type: "rows", addLabel: "إضافة محور", rowLabel: "المحور", max: 8,
   fields: [
-    { key: "title", label: "عنوان المحور", type: "text" },
-    { key: "activity", label: "النشاط", type: "text", placeholder: "كيف يطبّق المشارك؟" },
+    { key: "title", label: "عنوان المحور", type: "text", core: true },
+    { key: "activity", label: "النشاط", type: "text", placeholder: "كيف يطبّق المشارك؟", core: true },
     { key: "tools", label: "الأدوات", type: "text", placeholder: "مثال: بروجكتر، بطاقات" },
     { key: "need", label: "مصدر الأدوات", type: "select", options: NEED },
   ],
@@ -86,7 +88,7 @@ export const SITUATIONS: { label: string; hint: string }[] = [
   { label: "تجربة يعيشها المشارك", hint: "نشاط يمرّ به المشارك بنفسه فيشعر بالقيمة، ثم يتأمل ما حدث." },
 ];
 
-export const PLAN_PARTS: Record<Committee, PartDef[]> = {
+const PARTS: Record<Committee, PartDef[]> = {
   development: [
     { key: "course", label: "عنوان الدورة", desc: "عنوان دورة المشروع وهدفها العام.", itemLabel: "دورة", titleLabel: "عنوان الدورة",
       fields: [
@@ -368,6 +370,47 @@ export const PLAN_PARTS: Record<Committee, PartDef[]> = {
   ],
 };
 
+
+/**
+ * الحقول الأساسية لكل جزء (العنوان أساسي دائماً). تظهر دائماً بعلامة برتقالية،
+ * وما عداها اختياري يختفي تحت «تفاصيل إضافية». المفتاح: «اللجنة/الجزء».
+ */
+export const PLAN_CORE: Record<string, { meeting: boolean; fields: string[] }> = {
+  "development/course": { meeting: false, fields: ["goal"] },
+  "development/sessions": { meeting: true, fields: ["main_goal", "axes"] },
+  "development/consultants": { meeting: true, fields: ["phone", "status"] },
+  "educational/goals": { meeting: false, fields: ["indicators"] },
+  "educational/sessions": { meeting: true, fields: ["main_goal", "behavior", "situation_kind"] },
+  "educational/observation": { meeting: false, fields: ["indicators"] },
+  "events/events": { meeting: true, fields: ["form", "stages"] },
+  "events/long_comp": { meeting: false, fields: ["span", "scoring"] },
+  "events/coordination": { meeting: false, fields: ["with"] },
+  "sports/games": { meeting: false, fields: ["values"] },
+  "sports/tournaments": { meeting: false, fields: ["game", "format", "team_names"] },
+  "food/meals": { meeting: true, fields: ["kind", "count"] },
+  "food/hospitality": { meeting: true, fields: ["qty", "timing"] },
+  "food/vendors": { meeting: false, fields: ["phone"] },
+  "logistics/sites": { meeting: true, fields: ["type", "use", "address"] },
+  "logistics/transport": { meeting: true, fields: ["mode", "when", "pax"] },
+  "motivation/mechanism": { meeting: false, fields: ["system", "criteria"] },
+  "motivation/ideas": { meeting: false, fields: ["kind"] },
+  "motivation/prizes": { meeting: false, fields: ["qty", "cost"] },
+  "media/coverage": { meeting: false, fields: ["kind", "count", "every"] },
+  "media/recommendations": { meeting: false, fields: ["kind"] },
+  "improvement/guests": { meeting: true, fields: ["arrive"] },
+  "improvement/bookings": { meeting: false, fields: ["type", "from", "status"] },
+  "improvement/assignments": { meeting: true, fields: ["due"] },
+  "improvement/evaluations": { meeting: false, fields: ["target", "questions"] },
+};
+
+export const PLAN_PARTS = Object.fromEntries(
+  Object.entries(PARTS).map(([c, parts]) => [c, parts.map((p) => {
+    const core = PLAN_CORE[`${c}/${p.key}`];
+    if (!core) return p;
+    return { ...p, meetingCore: core.meeting, fields: p.fields.map((f) => (core.fields.includes(f.key) ? { ...f, core: true } : f)) };
+  })]),
+) as Record<Committee, PartDef[]>;
+
 export type PlanItem = {
   id: string;
   committee: Committee;
@@ -467,3 +510,16 @@ export function cleanPlanData(
 /** أهداف المشروع من بطاقته: كل سطر هدف */
 export const splitGoals = (goals: string | null | undefined) =>
   (goals ?? "").split(/\r?\n/).map((g) => g.replace(/^[\s\-•*\d.)]+/, "").trim()).filter((g) => g.length > 1).slice(0, 20);
+
+/** ما ينقص من الحقول الأساسية (للتنبيه، ولمنع رفع الجزء قبل اكتماله) */
+export function missingCore(def: PartDef, item: { title: string; meeting_id: string | null; data: PlanData }): string[] {
+  const out: string[] = [];
+  if (item.title.trim().length < 2) out.push(def.titleLabel);
+  if (def.meeting && def.meetingCore && !item.meeting_id) out.push("اللقاء");
+  for (const f of def.fields) {
+    if (!f.core || !fieldShown(f, item.data)) continue;
+    const v = item.data[f.key];
+    if (v == null || v === "" || (Array.isArray(v) && v.length === 0)) out.push(f.label);
+  }
+  return out;
+}
