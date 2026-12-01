@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { PLAN_PARTS, cleanPlanData, missingCore, splitGoals, type PlanData } from "@/lib/plans";
+import { PLAN_PARTS, cleanPlanData, missingCore, splitGoals, withRules, type FieldRule, type PlanData } from "@/lib/plans";
 import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
 import { LIBS, libAsPart } from "@/lib/libraries";
 
@@ -99,10 +99,14 @@ export async function submitParts(project: string, c: string, parts: string[], n
   if (!p.success || parts.length === 0) return { ok: false, error: "اختر جزءاً مكتملاً واحداً على الأقل" };
   const supabase = await createClient();
   // لا يُرفع جزء فيه بند ينقصه حقل أساسي
-  const { data: items } = await supabase.from("committee_plan_items").select("part, title, meeting_id, data")
-    .eq("project_id", project).eq("committee", p.data).in("part", parts);
+  const [{ data: items }, { data: rules }] = await Promise.all([
+    supabase.from("committee_plan_items").select("part, title, meeting_id, data")
+      .eq("project_id", project).eq("committee", p.data).in("part", parts),
+    supabase.from("plan_field_rules").select("committee, part, field_key, core").eq("committee", p.data),
+  ]);
+  const defs = withRules(p.data, PLAN_PARTS[p.data], (rules ?? []) as FieldRule[]);
   for (const it of (items ?? []) as { part: string; title: string; meeting_id: string | null; data: PlanData }[]) {
-    const def = PLAN_PARTS[p.data].find((x) => x.key === it.part);
+    const def = defs.find((x) => x.key === it.part);
     if (!def) continue;
     const miss = missingCore(def, it);
     if (miss.length) return { ok: false, error: `أكمل الأساسي في «${def.label}»: ${it.title} (ينقص ${miss.join("، ")})` };

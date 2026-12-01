@@ -38,7 +38,7 @@ export const OWNER_SUGGESTIONS = [
 export type TemplateKind = "site_check" | "media_recommendation" | "segment_type" | "knowledge_category";
 
 export const TEMPLATE_TABS: {
-  key: "stages" | "committee_tasks" | TemplateKind;
+  key: "stages" | "committee_tasks" | "plan_fields" | TemplateKind;
   label: string;
   desc: string;
   groupLabel?: string;
@@ -46,6 +46,7 @@ export const TEMPLATE_TABS: {
 }[] = [
   { key: "stages", label: "متطلبات المراحل", desc: "ما يلزم لكل مرحلة من المراحل الست، ومصدر كل متطلب." },
   { key: "committee_tasks", label: "مهام اللجان", desc: "مهام كل لجنة في الإعداد والتنفيذ والإغلاق، تتولد لكل لقاء." },
+  { key: "plan_fields", label: "حقول خطط اللجان", desc: "ما الأساسي وما الاختياري في نوافذ خطط كل لجنة." },
   { key: "site_check", label: "فحص المواقع", desc: "بنود فحص كل نوع موقع.", groupLabel: "نوع الموقع" },
   { key: "media_recommendation", label: "توصيات الإعلامية", desc: "ما يُقترح تصويره لكل نوع مادة.", groupLabel: "نوع المادة" },
   { key: "segment_type", label: "أنواع الفقرات", desc: "أنواع فقرات برنامج اللقاء وألوانها.", hasColor: true },

@@ -511,6 +511,26 @@ export function cleanPlanData(
 export const splitGoals = (goals: string | null | undefined) =>
   (goals ?? "").split(/\r?\n/).map((g) => g.replace(/^[\s\-•*\d.)]+/, "").trim()).filter((g) => g.length > 1).slice(0, 20);
 
+/** تعديل من الإعدادات على التصنيف الافتراضي. field_key «__meeting» = حقل اللقاء */
+export type FieldRule = { committee: Committee; part: string; field_key: string; core: boolean };
+export const MEETING_KEY = "__meeting";
+
+/** أجزاء اللجنة بعد تطبيق تعديلات الإعدادات على الأساسي والاختياري */
+export function withRules(committee: Committee, parts: PartDef[], rules: FieldRule[]): PartDef[] {
+  const mine = rules.filter((r) => r.committee === committee);
+  if (mine.length === 0) return parts;
+  return parts.map((p) => {
+    const rs = mine.filter((r) => r.part === p.key);
+    if (rs.length === 0) return p;
+    const of = (k: string) => rs.find((r) => r.field_key === k)?.core;
+    return {
+      ...p,
+      meetingCore: of(MEETING_KEY) ?? p.meetingCore,
+      fields: p.fields.map((f) => { const c = of(f.key); return c === undefined ? f : { ...f, core: c }; }),
+    };
+  });
+}
+
 /** ما ينقص من الحقول الأساسية (للتنبيه، ولمنع رفع الجزء قبل اكتماله) */
 export function missingCore(def: PartDef, item: { title: string; meeting_id: string | null; data: PlanData }): string[] {
   const out: string[] = [];

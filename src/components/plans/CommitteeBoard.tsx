@@ -15,7 +15,7 @@ import { formatDate, formatSAR } from "@/lib/format";
 import { dayName, durTxt } from "@/lib/schedule";
 import { taskState } from "@/lib/team";
 import {
-  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, fieldText, missingCore,
+  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, fieldText, missingCore, withRules,
   type PartDef, type PlanItem, type PlanStatus,
 } from "@/lib/plans";
 import { COMMITTEE_LABEL } from "@/lib/team";
@@ -71,7 +71,7 @@ export function CommitteeBoard({
 }) {
   const router = useRouter();
   const def = COMMITTEES.find((c) => c.key === committee)!;
-  const parts = PLAN_PARTS[committee];
+  const parts = withRules(committee, PLAN_PARTS[committee], data.rules);
   const [sec, setSec] = useState<Sec>(initialSec ?? "plan");
   const [itemDlg, setItemDlg] = useState<{ part: PartDef; item: PlanItem | null } | null>(null);
   const [planner, setPlanner] = useState<PartDef | null>(null);

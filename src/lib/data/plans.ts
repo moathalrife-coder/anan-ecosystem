@@ -2,7 +2,7 @@ import "server-only";
 import { creditsFor, thanksFor, withThanks } from "@/lib/data/thanks";
 import { createClient } from "@/lib/supabase/server";
 import type { Committee } from "@/lib/team";
-import { splitGoals, type PlanItem, type PlanPart } from "@/lib/plans";
+import { splitGoals, type FieldRule, type PlanItem, type PlanPart } from "@/lib/plans";
 import { LIB_OF, type LibEntry } from "@/lib/libraries";
 
 export type CommitteeSegment = { id: string; meeting_id: string | null; title: string; duration_min: number; note: string | null };
@@ -27,7 +27,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
     supabase.rpc("plan_context", { p_project: projectId }),
   ]);
   const lib = LIB_OF[committee];
-  const [entries, checks, templates] = await Promise.all([
+  const [entries, checks, templates, rules] = await Promise.all([
     lib
       ? supabase.from("library_entries")
           .select("id, kind, title, data, created_by, project_id, created_at, origin:projects!library_entries_project_id_fkey(name), ratings:library_ratings(project_id, rating, note, rated_at, project:projects(name))")
@@ -40,6 +40,7 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
       ? supabase.from("template_items").select("id, group_label, title, sort")
           .eq("kind", committee === "logistics" ? "site_check" : "media_recommendation").eq("active", true).order("sort")
       : Promise.resolve({ data: [] }),
+    supabase.from("plan_field_rules").select("committee, part, field_key, core").eq("committee", committee),
   ]);
   const rawLib = (entries.data ?? []) as unknown as Omit<LibEntry, "thanks" | "thanked" | "creator">[];
   const ids = rawLib.map((e) => e.id);
@@ -60,6 +61,8 @@ export async function getCommitteePlan(projectId: string, committee: Committee) 
     prizesBudget: Number(c.prizes_budget ?? 0),
     library: withThanks(libRows, libThanks) as LibEntry[],
     siteChecks: (checks.data ?? []) as SiteCheck[],
+    /** تعديلات الإعدادات على الأساسي والاختياري */
+    rules: (rules.data ?? []) as FieldRule[],
     templates: (templates.data ?? []) as { id: string; group_label: string | null; title: string; sort: number }[],
   };
 }
