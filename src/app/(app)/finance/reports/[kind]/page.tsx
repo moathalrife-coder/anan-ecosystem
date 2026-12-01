@@ -33,7 +33,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
   const qs = new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(stage && { stage }) }).toString();
   const cell = (c: Cell, money?: boolean) => (money && typeof c === "number" ? formatSAR(c) : c === "" ? "" : String(c));
   const neg = (c: Cell, money?: boolean) => money && typeof c === "number" && c < 0;
-  const ctl = "min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface";
+  const ctl = "min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface";
 
   return (
     <PageBody gap="gap-4">
@@ -77,7 +77,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
       </div>
 
       <PrintHeader title={r.title} />
-      <section className="print-flat rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
+      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 font-display font-semibold text-[22px] text-navy flex items-center gap-2">
             <Icon name={meta.icon} size={24} className="text-blue" />

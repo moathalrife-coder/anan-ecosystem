@@ -114,7 +114,7 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {cards.map((c) => (
             <Link key={c.title} href={c.href}
-              className="motion-lift no-underline text-navy hover:text-navy rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5">
+              className="motion-lift no-underline text-navy hover:text-navy rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5">
               <span className="flex items-center gap-2 font-semibold text-[15px]">
                 <Icon name={c.icon} size={18} className="text-blue" />
                 {c.title}
@@ -128,7 +128,7 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
           ))}
         </div>
       ) : (
-        <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+        <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             {cats.map((c) => (
               <Pill key={c.key} on={cat === c.key} onClick={() => setCat(c.key)}>{c.label}</Pill>

@@ -112,7 +112,7 @@ export function Header({
               )}
             </>
           }
-          panelClassName="end-0 w-[min(340px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto"
+          panelClassName="end-0 w-[min(340px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto max-sm:fixed max-sm:inset-x-3 max-sm:top-[84px] max-sm:w-auto"
         >
           <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-1">
             <p className="m-0 font-semibold text-[15px]">الإشعارات</p>
@@ -160,7 +160,7 @@ export function Header({
           summaryLabel="حسابي"
           summaryClassName="w-10 h-10 rounded-full bg-accent-tint text-navy inline-flex items-center justify-center font-semibold text-[15px]"
           summary={<span aria-hidden>{initial}</span>}
-          panelClassName="end-0 w-[min(300px,calc(100vw-24px))]"
+          panelClassName="end-0 w-[min(300px,calc(100vw-24px))] max-sm:fixed max-sm:inset-x-3 max-sm:top-[84px] max-sm:w-auto"
         >
           <div className="px-3 pt-1 pb-2 flex flex-col gap-1">
             <span className="font-semibold text-[15px]">{user.fullName}</span>

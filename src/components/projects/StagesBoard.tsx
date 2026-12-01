@@ -100,7 +100,7 @@ export function StagesBoard(p: Props) {
       </Card>
 
       {pendingTr && (
-        <div className="rounded-[16px] bg-warning-bg text-[#8f5a00] p-4 flex flex-wrap items-center gap-3">
+        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex flex-wrap items-center gap-3">
           <Icon name="clock" size={24} />
           <div className="flex-1 min-w-[200px] flex flex-col">
             <span className="font-semibold text-[15px]">

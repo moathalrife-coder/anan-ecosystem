@@ -16,7 +16,7 @@ import { SuggestButton } from "./SuggestButton";
 type Props = { reviewer: boolean; mine: MySuggestion[]; inbox: InboxSuggestion[] };
 const STATUSES = Object.keys(SG_STATUS) as SgStatus[];
 
-const card = "rounded-[16px] bg-surface shadow-[var(--shadow-card)]";
+const card = "rounded-[20px] bg-surface shadow-[var(--shadow-card)]";
 
 export function SuggestionsBoard({ reviewer, mine, inbox }: Props) {
   const [tab, setTab] = useState<"inbox" | "mine">(reviewer ? "inbox" : "mine");

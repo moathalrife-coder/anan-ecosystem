@@ -86,7 +86,7 @@ export function TournamentBoard({ projectId, projectName, item, matches, meeting
 
   return (
     <>
-      <div className="no-print rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${projectId}/committees/sports`} aria-label="رجوع إلى اللجنة الرياضية"
           className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-navy hover:bg-page">
           <Icon name="back" size={22} />
@@ -113,7 +113,7 @@ export function TournamentBoard({ projectId, projectName, item, matches, meeting
         </div>
       )}
       {champion && (
-        <div className="rounded-[16px] bg-success-bg text-[#0d7a63] p-4 flex items-center gap-3 print-flat">
+        <div className="rounded-[20px] bg-success-bg text-[#0d7a63] p-4 flex items-center gap-3 print-flat">
           <Icon name="trophy" size={22} />
           <span className="font-display font-semibold text-[17px]">البطل: {champion}</span>
         </div>

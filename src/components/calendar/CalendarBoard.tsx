@@ -94,7 +94,7 @@ export function CalendarBoard({ month, today, items, sections }: Props) {
             )}
             {projects.length > 1 && (
               <select value={project} onChange={(e) => setProject(e.target.value)} aria-label="المشروع"
-                className="min-h-10 rounded-full border border-[#c5cfe0] bg-surface px-3 text-[13px] font-semibold text-navy max-w-full">
+                className="min-h-10 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-semibold text-navy max-w-full">
                 <option value="">كل المشاريع</option>
                 {projects.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
               </select>
@@ -105,7 +105,7 @@ export function CalendarBoard({ month, today, items, sections }: Props) {
 
       {view === "month" ? (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 items-start">
-          <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-3">
+          <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-3">
             <div className="grid grid-cols-7 gap-1 mb-1">
               {WEEKDAYS.map((w) => (
                 <span key={w} className="text-center text-[12px] text-muted font-semibold py-1">
@@ -170,7 +170,7 @@ const until = (d: string) => {
 
 function Empty() {
   return (
-    <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
+    <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
       لا أحداث في هذا الشهر بحسب التصفية.
     </div>
   );
@@ -179,7 +179,7 @@ function Empty() {
 function DayPanel({ day, list }: { day: string; list: CalItem[] }) {
   const busy = new Set(list.filter((x) => x.kind === "meeting").map((x) => x.projectId)).size;
   return (
-    <section className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+    <section className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
       <h3 className="m-0 text-[16px] font-semibold">{dayTitle(day)}</h3>
       {busy > 1 && (
         <p className="m-0 rounded-[10px] bg-blue-tint text-[13px] p-2.5 flex gap-2">

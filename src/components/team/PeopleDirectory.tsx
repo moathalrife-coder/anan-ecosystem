@@ -29,7 +29,7 @@ export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]
       (!pref || p.committees.includes(pref)) &&
       (!rating || p.rating === rating),
   );
-  const sel = "min-h-11 px-2 rounded-[8px] border border-line-strong bg-surface text-[14px]";
+  const sel = "min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]";
   return (
     <>
       <Card className="gap-3!">

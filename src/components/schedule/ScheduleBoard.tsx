@@ -106,7 +106,7 @@ export function ScheduleBoard({
 
   return (
     <>
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="calendar" size={22} />
         </span>
@@ -352,7 +352,7 @@ export function ScheduleBoard({
               const ty = s.type_id ? typeOf[s.type_id] : null;
               return (
                 <li key={s.id ?? i} className="flex items-stretch gap-3 rounded-[12px] border border-line bg-surface overflow-hidden">
-                  <span className="w-1.5 flex-none" style={{ background: ty?.color ?? "#c5cfe0" }} aria-hidden />
+                  <span className="w-1.5 flex-none" style={{ background: ty?.color ?? "#dcd6cb" }} aria-hidden />
                   <span className="flex flex-col justify-center py-2 w-[68px] flex-none text-[13px]">
                     <b className="text-navy">{fmtTime(from)}</b>
                     <span className="text-muted">إلى {fmtTime(to)}</span>
@@ -460,7 +460,7 @@ export function ScheduleBoard({
 
 function TeamRow({ from, to, name, note }: { from: number; to: number; name: string; note: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-[12px] bg-[#eef1f6] text-muted px-3 py-2">
+    <li className="flex items-center gap-3 rounded-[12px] bg-surface-2 text-muted px-3 py-2">
       <span className="flex flex-col w-[68px] flex-none text-[13px]">
         <b>{fmtTime(from)}</b>
         <span>إلى {fmtTime(to)}</span>
@@ -532,7 +532,7 @@ function SegmentDialog({
           <div className="flex flex-wrap gap-2">
             {types.map((ty) => (
               <Pill key={ty.id} on={type === ty.id} onClick={() => setType(ty.id)}>
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: ty.color ?? "#c5cfe0" }} aria-hidden />
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: ty.color ?? "#dcd6cb" }} aria-hidden />
                 {ty.title}
               </Pill>
             ))}

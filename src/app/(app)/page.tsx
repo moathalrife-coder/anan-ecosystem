@@ -22,6 +22,7 @@ import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { PhaseTrack } from "@/components/ui/PhaseTrack";
 import { CountUp } from "@/components/ui/CountUp";
 import { Ornaments } from "@/components/ui/Ornaments";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
@@ -290,26 +291,7 @@ export default async function HomePage() {
               </Surface>
             ) : (
               <div className="flex flex-col gap-3">
-                <Link
-                  href={first.href}
-                  className="group motion-lift no-underline text-ink hover:text-ink bg-card rounded-[20px] rounded-ss-[8px] shadow-[var(--shadow-card)] flex items-stretch gap-2 p-2"
-                >
-                  {/* جزء ملوّن للحالة وجزء أبيض للتفاصيل: كتلة برتقالية داخل البطاقة، بلا قصّ */}
-                  <span className="w-[96px] sm:w-[140px] flex-none rounded-[14px] rounded-ss-[4px] bg-accent text-on-accent flex flex-col items-center justify-center gap-2 p-3 text-center">
-                    <Icon name={first.icon} size={28} />
-                    <span className="text-[13px] leading-5 sm:text-[14px] font-bold">{first.state}</span>
-                  </span>
-                  <span className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 p-3 sm:p-4">
-                    <span className="flex-1 min-w-0 flex flex-col gap-1">
-                      <span className="font-display font-bold text-[19px] leading-[30px] sm:text-[22px] sm:leading-[34px] text-primary">{first.title}</span>
-                      <span className="text-[14px] leading-[22px] text-muted">{first.meta}</span>
-                    </span>
-                    <span className="self-start sm:self-center inline-flex items-center gap-2 rounded-full bg-primary text-on-primary font-semibold text-[15px] min-h-11 px-6 group-hover:bg-primary-soft transition-colors">
-                      {first.action}
-                      <Icon name="forward" size={18} />
-                    </span>
-                  </span>
-                </Link>
+                <FeatureCard href={first.href} icon={first.icon} state={first.state} tone={first.tone === "danger" || first.tone === "warning" ? "accent" : "calm"} title={first.title} meta={first.meta} action={first.action} />
                 {shown.length > 0 && (
                   <Surface>
                     <ul className="m-0 p-0 list-none flex flex-col">

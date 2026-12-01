@@ -69,7 +69,7 @@ export function CloseView(props: {
 
   return (
     <>
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className={`w-10 h-10 rounded-[12px] inline-flex items-center justify-center flex-none ${head.tone}`}>
           <Icon name={head.icon} size={22} />
         </span>
@@ -153,7 +153,7 @@ export function CloseView(props: {
       {!c.closed && st && <OnClose st={st} />}
 
       {closures.length > 0 && (
-        <details className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4">
+        <details className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4">
           <summary className="cursor-pointer font-semibold text-[15px] min-h-6">سجل الإغلاق ({closures.length})</summary>
           <ul className="m-0 mt-3 p-0 list-none flex flex-col">
             {closures.map((x) => (

@@ -4,6 +4,7 @@ import type React from "react";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { TASK_STAGE_LABEL } from "@/lib/templates";
@@ -114,7 +115,7 @@ export function TasksBoard(p: Props) {
   const toReview = p.tasks.filter((t) => t.status === "review" && t.reviewer_id === p.me).length;
   const stats: { key: Urgency | "review"; label: string; v: number; bg: string }[] = [
     { key: "late", label: "متأخرة", v: count("late"), bg: "bg-danger-bg text-danger" },
-    { key: "today", label: "اليوم", v: count("today"), bg: "bg-[#fdebd9] text-navy" },
+    { key: "today", label: "اليوم", v: count("today"), bg: "bg-accent-tint text-ink" },
     { key: "week", label: "هذا الأسبوع", v: count("week"), bg: "bg-blue-tint text-blue" },
     { key: "review", label: "بانتظار اعتمادي", v: toReview, bg: "bg-warning-bg text-[#8f5a00]" },
   ];
@@ -144,12 +145,12 @@ export function TasksBoard(p: Props) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFu(on ? null : s.key)}
-                className={`text-start flex flex-col-reverse gap-0.5 px-3 py-1.5 rounded-[12px] cursor-pointer transition-colors sm:border-s sm:first:border-s-0 border-line ${
+                className={`text-start flex flex-row-reverse justify-end items-center gap-3 px-3 py-2 rounded-[14px] cursor-pointer transition-colors sm:border-s sm:first:border-s-0 border-line ${
                   on ? "bg-blue-tint" : "hover:bg-soft"
                 }`}
               >
-                <span className={`text-[13px] ${on ? "text-blue font-semibold" : "text-muted"}`}>{s.label}</span>
-                <span className={`font-display text-[32px] leading-[44px] font-bold ${hot ? "text-orange" : ""}`}>{s.v}</span>
+                <span className={`text-[14px] leading-5 font-bold ${on ? "text-blue" : "text-muted"}`}>{s.label}</span>
+                <span className={`font-display text-[32px] leading-[40px] sm:text-[40px] sm:leading-[48px] font-extrabold ${hot ? "text-orange" : "text-primary"}`}>{s.v}</span>
               </button>
             );
           })}
@@ -158,27 +159,17 @@ export function TasksBoard(p: Props) {
 
       {/* ٢. وش المطلوب مني: أقرب مهمة كبيرة */}
       {next && (
-        <button
-          type="button"
+        <FeatureCard
           onClick={() => setOpen(next.id)}
-          className={`motion-rise group motion-lift text-start cursor-pointer bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 ${nextUrgent ? "border-orange" : "border-blue"}`}
-        >
-          <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-            <Icon name={committeeIcon(next.committee)} size={24} />
-          </span>
-          <span className="flex-1 min-w-[200px] flex flex-col gap-1">
-            <span className="text-[13px] font-semibold text-muted">ابدأ بهذه</span>
-            <span className="font-display font-semibold text-[20px] leading-8">{next.title}</span>
-            <span className="text-[13px] text-muted">
-              {p.showProject && next.project ? `${next.project.name} · ` : ""}
-              {committeeOf(next.committee)} · {next.status === "returned" ? "مُعادة للتعديل" : dueText(next.due_on, p.today)}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-navy">
-            {next.status === "returned" ? "تعديل وتسليم" : "فتح المهمة"}
-            <Icon name="forward" size={18} />
-          </span>
-        </button>
+          className="motion-rise"
+          icon={committeeIcon(next.committee)}
+          tone={nextUrgent ? "accent" : "calm"}
+          state={next.status === "returned" ? "مُعادة للتعديل" : dueText(next.due_on, p.today)}
+          kicker="ابدأ بهذه"
+          title={next.title}
+          meta={`${p.showProject && next.project ? `${next.project.name} · ` : ""}${committeeOf(next.committee)}`}
+          action={next.status === "returned" ? "تعديل وتسليم" : "فتح المهمة"}
+        />
       )}
 
       {/* أدوات العرض والتصفية: سطر هادئ بلا صندوق */}
@@ -314,7 +305,7 @@ export function TasksBoard(p: Props) {
           {STATUS_COLS.map((c) => {
             const rows = shown.filter((t) => t.status === c.key);
             return (
-              <section key={c.key} className="rounded-[16px] bg-surface-2 p-2.5 flex flex-col gap-2 min-w-0">
+              <section key={c.key} className="rounded-[20px] bg-surface-2 p-2.5 flex flex-col gap-2 min-w-0">
                 <h2 className="m-0 px-1 text-[14px] font-semibold flex justify-between">
                   {c.label}
                   <span className="text-muted">{rows.length}</span>

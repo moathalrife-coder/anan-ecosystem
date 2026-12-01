@@ -109,7 +109,7 @@ export function UsersManager({
           </Button>
         )}
       </div>
-      <label className="flex items-center gap-2 min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface max-w-[420px]">
+      <label className="flex items-center gap-2 min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface max-w-[420px]">
         <Icon name="search" size={20} className="text-muted" />
         <input
           type="search"

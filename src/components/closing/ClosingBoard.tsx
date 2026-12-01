@@ -216,7 +216,7 @@ export function ClosingBoard(props: {
             </Section>
           )}
 
-          <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+          <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
             <span className={`w-10 h-10 rounded-[12px] inline-flex items-center justify-center flex-none ${complete ? "bg-success-bg text-success" : "bg-blue-tint text-blue"}`}>
               <Icon name={complete ? "success" : "checklist"} size={22} />
             </span>
@@ -371,7 +371,7 @@ function ReportView(props: {
 
   return (
     <>
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="chart" size={22} />
         </span>
@@ -438,7 +438,7 @@ function ReportView(props: {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {lists.map((l) => (
-          <div key={l.title} className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
+          <div key={l.title} className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
             <span className="flex items-center gap-2 font-semibold text-[15px]">
               <Icon name={l.icon} size={18} className="text-blue" />
               {l.title}
@@ -455,7 +455,7 @@ function ReportView(props: {
         ))}
       </div>
       {r?.leader_note && (
-        <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1">
+        <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1">
           <span className="font-semibold text-[15px]">كلمة قائد المشروع</span>
           <p className="m-0 text-[14px] whitespace-pre-line">{r.leader_note}</p>
         </div>

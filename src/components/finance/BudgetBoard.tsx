@@ -3,6 +3,7 @@
 import type React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import Link from "next/link";
@@ -110,21 +111,21 @@ export function BudgetBoard({
   const canMove = canEdit && !draft;
   type Feat = { key: string; icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void };
   const feats: Feat[] = [
-    ...incoming.map((t) => ({ key: `t${t.id}`, icon: "wallet" as const, badge: <Badge tone="warning">عهدة بانتظار تأكيدك</Badge>,
+    ...incoming.map((t) => ({ key: `t${t.id}`, icon: "wallet" as const, badge: "عهدة بانتظار تأكيدك",
       title: `${formatSAR(t.amount)} من ${t.sender?.full_name ?? "الخزينة"}`, meta: t.purpose, action: "تأكيد الاستلام", onClick: () => setTrView(t) })),
-    ...myReturned.map((i) => ({ key: `i${i.id}`, icon: "warning" as const, badge: <Badge tone="danger">مُعادة للتصحيح</Badge>,
+    ...myReturned.map((i) => ({ key: `i${i.id}`, icon: "warning" as const, badge: "مُعادة للتصحيح",
       title: `${i.vendor} · ${formatSAR(Number(i.total))}`, meta: i.decision_note ?? "", action: "تصحيح", onClick: () => setForm({ edit: i }) })),
-    ...toDecide.map((m) => ({ key: `m${m.id}`, icon: "coins" as const, badge: <Badge tone="warning">مناقلة بانتظار قرارك</Badge>,
+    ...toDecide.map((m) => ({ key: `m${m.id}`, icon: "coins" as const, badge: "مناقلة بانتظار قرارك",
       title: `${lineName(m.from_line)} ← ${lineName(m.to_line)} · ${formatSAR(m.amount)}`, meta: `${m.requester?.full_name ?? ""}: ${m.reason}`, action: "مراجعة", onClick: () => setMoveDlg(m) })),
     ...(showFinalize ? [{ key: "fin", icon: "flag" as const,
-      badge: <Badge tone="warning">{cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`}</Badge>,
+      badge: cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`,
       title: "اعتماد الميزانية التفصيلية",
       meta: cap !== null && planned > cap ? "المجموع أكبر من المعتمد في المقترح. خفّض بعض البنود أولاً." : "بعد الاعتماد يتغير البند بالمناقلة فقط.",
       action: "اعتماد", onClick: () => setFinalize(true) }] : []),
   ];
   const primaryUpload = feats.length === 0 && spendLines.length > 0;
   if (primaryUpload)
-    feats.push({ key: "up", icon: "camera", badge: <Badge tone="info">{spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`}</Badge>,
+    feats.push({ key: "up", icon: "camera", badge: spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`,
       title: "رفع فاتورة", meta: "صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب.", action: "رفع فاتورة", onClick: () => setForm({ edit: null }) });
   const needLead = incoming.length ? "وصلتك عهدة: أكّد استلامها لتدخل رصيدك." : myReturned.length ? "فواتير أعادها المحاسب لتصحيحها."
     : toDecide.length ? "مناقلة بين البنود تنتظر قرارك." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها."
@@ -354,21 +355,8 @@ function Featured({ icon, badge, title, meta, action, onClick, primary = false }
   icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void; primary?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick}
-      className={`group motion-lift cursor-pointer text-start text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 ${primary || icon === "warning" ? "border-s-4 border-orange" : ""}`}>
-      <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-        <Icon name={icon} size={24} />
-      </span>
-      <span className="flex-1 min-w-[200px] flex flex-col gap-1">
-        <span className="self-start">{badge}</span>
-        <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
-        {meta && <span className="text-[13px] text-muted">{meta}</span>}
-      </span>
-      <span className={`inline-flex items-center gap-2 rounded-[12px] font-semibold text-[15px] min-h-11 px-5 ${primary ? "bg-blue text-white group-hover:bg-navy" : "border border-line-strong"}`}>
-        {action}
-        <Icon name="forward" size={18} />
-      </span>
-    </button>
+    <FeatureCard onClick={onClick} icon={icon} state={badge} tone={primary || icon === "warning" ? "accent" : "calm"}
+      title={title} meta={meta || undefined} action={action} quiet={!primary} />
   );
 }
 

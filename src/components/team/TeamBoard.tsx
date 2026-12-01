@@ -87,7 +87,7 @@ export function TeamBoard({
 
   return (
     <>
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="users" size={22} />
         </span>
@@ -111,7 +111,7 @@ export function TeamBoard({
       </div>
 
       {status === "returned" && lastReturn?.note && (
-        <div className="rounded-[16px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3">
+        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3">
           <Icon name="warning" size={22} />
           <div className="flex flex-col gap-0.5">
             <span className="font-semibold text-[15px]">أعاده {lastReturn.actor ?? STEP_NAME[lastReturn.step]} للتعديل</span>
@@ -408,19 +408,19 @@ export function PickDialog({
     >
       <Input type="search" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <select aria-label="المرحلة" value={stage} onChange={(e) => setStage(e.target.value as StageLevel | "")} className="min-h-11 px-2 rounded-[8px] border border-line-strong bg-surface text-[14px]">
+        <select aria-label="المرحلة" value={stage} onChange={(e) => setStage(e.target.value as StageLevel | "")} className="min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]">
           <option value="">كل المراحل</option>
           {STAGES.map((s) => (
             <option key={s} value={s}>{STAGE_LABEL[s]}</option>
           ))}
         </select>
-        <select aria-label="اللجنة المفضلة" value={pref} onChange={(e) => setPref(e.target.value as Committee | "")} className="min-h-11 px-2 rounded-[8px] border border-line-strong bg-surface text-[14px]">
+        <select aria-label="اللجنة المفضلة" value={pref} onChange={(e) => setPref(e.target.value as Committee | "")} className="min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]">
           <option value="">كل اللجان المفضلة</option>
           {COMMITTEES.map((c) => (
             <option key={c.key} value={c.key}>يفضّل {c.short}</option>
           ))}
         </select>
-        <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className="min-h-11 px-2 rounded-[8px] border border-line-strong bg-surface text-[14px]">
+        <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className="min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]">
           <option value="">كل التقييمات</option>
           {RATINGS.map((r) => (
             <option key={r} value={r}>تقييم {r}</option>

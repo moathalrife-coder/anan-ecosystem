@@ -2,6 +2,7 @@
 
 import type React from "react";
 import type { ReactNode } from "react";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { Caption } from "@/components/ui/Card";
@@ -72,15 +73,8 @@ export function ProposalSheet({
 
         {/* ٢. المطلوب منك */}
         {decideStep && (
-          <div className="motion-rise rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-5 flex items-start gap-4 border-s-4 border-orange" style={{ "--i": 1 } as React.CSSProperties}>
-            <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-              <Icon name="idea" size={24} />
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="font-display font-semibold text-[20px] leading-8">قرارك مطلوب</span>
-              <span className="text-[15px] text-muted">اقرأ البطاقة والميزانية، واختر قرارك على كل جزء تحتها، ثم أرسل القرار النهائي.</span>
-            </span>
-          </div>
+          <FeatureCard className="motion-rise" style={{ "--i": 1 } as React.CSSProperties} icon="idea" state="بانتظار قرارك"
+            title="قرارك مطلوب" meta="اقرأ البطاقة والميزانية، واختر قرارك على كل جزء تحتها، ثم أرسل القرار النهائي." />
         )}
 
         {/* ٣. التفاصيل */}

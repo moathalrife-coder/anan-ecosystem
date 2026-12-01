@@ -133,7 +133,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/settings/a
               href={x.key === "all" ? `?${new URLSearchParams({ ...(from && { from }), ...(to && { to }) })}` : `?${new URLSearchParams({ f: x.key, ...(from && { from }), ...(to && { to }) })}`}
               aria-current={x.key === f.key ? "true" : undefined}
               className={`inline-flex items-center min-h-10 px-3 rounded-full text-[13px] font-semibold border no-underline ${
-                x.key === f.key ? "bg-blue-tint border-blue text-navy" : "bg-surface border-[#c5cfe0] text-navy"
+                x.key === f.key ? "bg-blue-tint border-blue text-navy" : "bg-surface border-line-strong text-navy"
               }`}
             >
               {x.label}
@@ -144,11 +144,11 @@ export default async function AuditPage({ searchParams }: PageProps<"/settings/a
           {f.key !== "all" && <input type="hidden" name="f" value={f.key} />}
           <label className="flex flex-col gap-1.5 text-[14px] font-semibold">
             من
-            <input type="date" name="from" defaultValue={from} className="min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface" />
+            <input type="date" name="from" defaultValue={from} className="min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface" />
           </label>
           <label className="flex flex-col gap-1.5 text-[14px] font-semibold">
             إلى
-            <input type="date" name="to" defaultValue={to} className="min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface" />
+            <input type="date" name="to" defaultValue={to} className="min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface" />
           </label>
           <button type="submit" className={buttonClass("ghost")}>عرض الفترة</button>
         </form>
