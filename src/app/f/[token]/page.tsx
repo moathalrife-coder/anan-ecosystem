@@ -23,9 +23,9 @@ export default async function FeedbackPage({ params }: PageProps<"/f/[token]">) 
       </header>
       <main className="w-full max-w-[560px]">
         {!form ? (
-          <p className="m-0 rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">الرابط غير صالح.</p>
+          <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">الرابط غير صالح.</p>
         ) : !form.open ? (
-          <p className="m-0 rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
+          <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
             انتهى وقت التقييم. شكراً لاهتمامك.
           </p>
         ) : (

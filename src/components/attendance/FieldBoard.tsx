@@ -177,7 +177,7 @@ export function FieldBoard(p: Props) {
             {[["الآن", now], ["التالي", next]].map(([l, r]) => {
               const row = r as (typeof rows)[number] | null;
               return (
-                <div key={l as string} className={`rounded-[14px] p-3 flex items-center gap-3 ${l === "الآن" ? "bg-orange text-white" : "bg-white/10"}`}>
+                <div key={l as string} className={`rounded-[14px] p-3 flex items-center gap-3 ${l === "الآن" ? "bg-orange text-on-accent" : "bg-white/10"}`}>
                   <span className="w-11 h-11 rounded-[12px] bg-white/15 inline-flex items-center justify-center flex-none">
                     <Icon name={l === "الآن" ? "clock" : "forward"} size={24} />
                   </span>

@@ -80,7 +80,7 @@ export function TourProvider({ enabled, children }: { enabled: boolean; children
       {children}
       {welcome && !steps && (
         <div role="dialog" aria-labelledby="tour-welcome-title"
-          className="no-print fixed z-[900] bottom-3 start-3 end-3 sm:end-auto sm:w-[360px] rounded-[16px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3 motion-rise">
+          className="no-print fixed z-[900] bottom-3 start-3 end-3 sm:end-auto sm:w-[360px] rounded-[20px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3 motion-rise">
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
               <Icon name="help" size={22} />
@@ -191,7 +191,7 @@ function TourRunner({ steps, onClose }: { steps: TourStep[]; onClose: () => void
         <div aria-hidden className="absolute inset-0 bg-[rgba(19,33,68,0.55)]" />
       )}
       <div ref={card} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body"
-        className="absolute rounded-[16px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3" style={style}>
+        className="absolute rounded-[20px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3" style={style}>
         <div className="flex items-start gap-2">
           <div className="flex-1 flex flex-col gap-1">
             <span className="text-[12px] font-semibold text-blue">{steps.length > 1 ? `${i + 1} من ${steps.length}` : "جولة"}</span>

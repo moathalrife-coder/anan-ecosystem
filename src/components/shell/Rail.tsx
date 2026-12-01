@@ -15,7 +15,7 @@ export function Rail({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="القائمة الرئيسية"
-      className="no-print hidden sm:flex flex-none w-16 bg-navy-soft rounded-[20px] p-2.5 flex-col items-center gap-1 sticky top-3"
+      className="no-print hidden sm:flex flex-none w-16 bg-primary rounded-[32px] py-3 px-2.5 shadow-[var(--shadow-card)] flex-col items-center gap-1 sticky top-3"
     >
       {items.map((n) => {
         const active = isActive(pathname, n.href);
@@ -26,8 +26,8 @@ export function Rail({ items }: { items: NavItem[] }) {
             aria-label={n.label}
             title={n.label}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center justify-center w-11 h-11 rounded-[12px] transition-colors ${
-              active ? "bg-white/15 text-white" : "text-on-navy hover:bg-white/10 hover:text-white"
+            className={`flex items-center justify-center w-11 h-11 rounded-full transition-colors ${
+              active ? "bg-accent text-on-accent" : "text-on-navy hover:bg-white/10 hover:text-white"
             }`}
           >
             <Icon name={n.icon} size={24} />

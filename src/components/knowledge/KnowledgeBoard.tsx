@@ -93,14 +93,14 @@ function Recs(p: Props) {
       </div>
       <p className="m-0 text-[13px] text-muted">{shown.length === 1 ? "توصية واحدة" : shown.length === 2 ? "توصيتان" : shown.length <= 10 ? `${shown.length} توصيات` : `${shown.length} توصية`} · الأكثر فائدة أولاً</p>
       {shown.length === 0 ? (
-        <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
+        <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
           {p.recs.length === 0 ? "لا توصيات بعد. تصل هنا من محاضر الاجتماعات، أو يضيفها القادة." : "لا نتائج. جرّب كلمة أو تصنيفاً آخر."}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {shown.map((r) => (
             <button key={r.id} type="button" onClick={() => setOpen(r)}
-              className="motion-lift text-start cursor-pointer rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2 border-0">
+              className="motion-lift text-start cursor-pointer rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2 border-0">
               <span className="flex flex-wrap items-center gap-2">
                 <Badge tone={r.category ? "info" : "neutral"}>{r.category ?? "غير مصنّفة"}</Badge>
                 <Badge tone={r.uses ? "success" : "neutral"}>{r.uses ? helped(r.uses) : "جديدة"}</Badge>
@@ -251,7 +251,7 @@ function Past({ past }: { past: PastProject[] }) {
   const shown = past.filter((x) => !type || x.type_name === type);
   if (past.length === 0) {
     return (
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
         لا مشاريع مغلقة بعد. كل مشروع يُغلق يظهر هنا بأرشيفه.
       </div>
     );
@@ -267,7 +267,7 @@ function Past({ past }: { past: PastProject[] }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {shown.map((x) => (
           <Link key={x.id} href={`/projects/${x.id}/closing?s=archive`}
-            className="motion-lift no-underline text-navy hover:text-navy rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
+            className="motion-lift no-underline text-navy hover:text-navy rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
             <span className="flex items-start justify-between gap-2">
               <b className="text-[16px]">{x.name}</b>
               {x.rating !== null && <Badge tone={x.rating >= 4.5 ? "success" : "neutral"}>رضا {x.rating}</Badge>}
@@ -318,7 +318,7 @@ function Libs(p: Props) {
     ...(p.canPeople ? [{ title: "دليل المشرفين", desc: "المشرفون وتقييماتهم ومراحلهم المفضلة.", icon: "id-card" as IconName, count: "الأشخاص والفرق", href: "/people" }] : []),
     ...(p.canTemplates ? [{ title: "القوالب", desc: "فحص المواقع، وتوصيات الإعلامية، وتصنيفات المعرفة.", icon: "checklist" as IconName, count: "الإعدادات", href: "/settings/templates" }] : []),
   ];
-  const cls = "motion-lift no-underline text-start cursor-pointer text-navy hover:text-navy rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5 border-0";
+  const cls = "motion-lift no-underline text-start cursor-pointer text-navy hover:text-navy rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5 border-0";
   const inner = (c: (typeof cards)[number]) => (
     <>
       <span className="flex items-center gap-2 font-semibold text-[15px]">

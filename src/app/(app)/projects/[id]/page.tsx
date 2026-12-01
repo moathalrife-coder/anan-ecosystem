@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
@@ -60,7 +61,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   return (
     <div className="flex flex-col gap-8">
       {/* ١. وين وصلنا: الرحلة والأرقام */}
-      <Section order={0} title="وين وصلنا" lead={`المشروع في مرحلة «${PHASE_NAMES[cur - 1]}»، وهي المرحلة ${cur} من ${PHASE_NAMES.length}.`}>
+      <Section order={0} num={1} title="وين وصلنا" lead={`المشروع في مرحلة «${PHASE_NAMES[cur - 1]}»، وهي المرحلة ${cur} من ${PHASE_NAMES.length}.`}>
         <Surface className="py-5 flex flex-col gap-5">
           <nav aria-label="مراحل المشروع" className="grid gap-x-2 gap-y-4 grid-cols-3 tabs:grid-cols-6">
             {PHASE_NAMES.map((name, i) => {
@@ -75,7 +76,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
                   aria-current={isCur ? "step" : undefined}
                   className="min-w-0 flex flex-col gap-2 p-1.5 -m-1.5 rounded-[10px] no-underline text-navy hover:bg-soft transition-colors"
                 >
-                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-[#e8eef8]"}`}>
+                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-surface-2"}`}>
                     <span
                       className={`motion-fill block h-full rounded-full ${isCur ? "bg-orange" : "bg-blue"}`}
                       style={{ width: `${fill}%`, "--i": i } as React.CSSProperties}
@@ -90,9 +91,9 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
           </nav>
           <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-line pt-5">
             {stats.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1">
-                <dt className="text-[13px] text-muted">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}>
+              <div key={s.label} className="flex flex-row-reverse justify-end items-center gap-3 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1 min-w-0">
+                <dt className="text-[14px] leading-5 font-bold text-muted">{s.label}</dt>
+                <dd className={`m-0 font-display text-[32px] leading-[40px] sm:text-[40px] sm:leading-[48px] font-extrabold whitespace-nowrap ${s.hot ? "text-orange" : "text-primary"}`}>
                   <CountUp value={s.v} />
                   {s.unit}
                 </dd>
@@ -105,6 +106,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
       {/* ٢. وش المطلوب: الانتقال المعلّق أو الناقص للانتقال، ثم مهامي */}
       <Section
         order={1}
+        num={2}
         title="المطلوب الآن"
         lead={closed ? "المشروع مغلق، وكل صفحاته للقراءة فقط." : pendingTr ? "طلب الانتقال للمرحلة التالية ينتظر القرار." : missing.length ? "هذا ما ينقص المرحلة الحالية قبل طلب الانتقال." : "المرحلة الحالية مكتملة."}
       >
@@ -113,7 +115,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
             <Featured
               href={`/projects/${project.id}/closing?s=close`}
               icon="lock"
-              badge={<Badge tone="neutral">مغلق</Badge>}
+              state="مغلق" tone="calm"
               title="المشروع مغلق"
               meta="الأرقام والملفات والتقرير محفوظة للرجوع إليها."
               action="تفاصيل الإغلاق"
@@ -122,7 +124,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
             <Featured
               href={`/projects/${project.id}/stages`}
               icon="flag"
-              badge={<Badge tone="warning">بانتظار قائد المرحلة</Badge>}
+              state="بانتظار قائد المرحلة" tone="accent"
               title={`الانتقال إلى «${PHASE_NAMES[pendingTr.to_phase - 1]}»`}
               meta={`رُفع ${formatDateTime(pendingTr.created_at)}`}
               action={canDecide ? "مراجعة الطلب" : "التفاصيل"}
@@ -131,7 +133,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
             <Featured
               href={cur < 6 ? `/projects/${project.id}/stages` : `/projects/${project.id}/closing?s=close`}
               icon="success"
-              badge={<Badge tone="success">جاهزة ١٠٠٪</Badge>}
+              state="جاهزة ١٠٠٪" tone="success"
               title={cur < 6 ? `المرحلة جاهزة للانتقال إلى «${PHASE_NAMES[cur]}»` : "المشروع جاهز للإغلاق"}
               meta={cur < 6
                 ? canAdvance ? "ارفع طلب الانتقال لقائد المرحلة." : "يرفع قائد المشروع طلب الانتقال."
@@ -188,7 +190,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
       </Section>
 
       {/* ٣. التفاصيل */}
-      <Section order={2} title="عن المشروع">
+      <Section order={2} num={3} title="عن المشروع">
         <Surface>
           <Row k="نوع المشروع" v={project.type?.name ?? "—"} />
           <Row k="قائد المرحلة" v={project.stage_leader?.full_name ?? "لم يُحدد"} />
@@ -214,7 +216,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
 
       {/* ٤. آخر التغييرات */}
       {changes.length > 0 && (
-        <Section order={3} title="آخر التغييرات"
+        <Section order={3} num={4} title="آخر التغييرات"
           action={<Link href={`/projects/${id}/changes`} className="inline-flex items-center gap-1 min-h-10 text-[14px] font-semibold">السجل كاملاً<Icon name="forward" size={16} /></Link>}>
           <Surface className="py-1">
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -238,25 +240,10 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
   );
 }
 
-function Featured({ href, icon, badge, title, meta, action }: {
-  href: string; icon: "flag" | "success" | "lock"; badge: React.ReactNode; title: string; meta: string; action: string;
+function Featured({ href, icon, state, tone, title, meta, action }: {
+  href: string; icon: "flag" | "success" | "lock"; state: string; tone: "accent" | "calm" | "success"; title: string; meta: string; action: string;
 }) {
-  return (
-    <Link href={href} className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange">
-      <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-        <Icon name={icon} size={24} />
-      </span>
-      <span className="flex-1 min-w-[200px] flex flex-col gap-1">
-        <span className="self-start">{badge}</span>
-        <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
-        <span className="text-[13px] text-muted">{meta}</span>
-      </span>
-      <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
-        {action}
-        <Icon name="forward" size={18} />
-      </span>
-    </Link>
-  );
+  return <FeatureCard href={href} icon={icon} state={state} tone={tone} title={title} meta={meta} action={action} />;
 }
 
 function ReqRow({ title, owner, auto }: { title: string; owner: string; auto: boolean }) {

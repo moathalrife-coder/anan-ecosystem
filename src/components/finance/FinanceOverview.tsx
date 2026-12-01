@@ -69,7 +69,7 @@ function ProjectRow({ p }: { p: FinanceProjectView }) {
             </span>
           </span>
           <span className="flex flex-col items-end gap-1 flex-none">
-            <span className={`text-[15px] font-semibold whitespace-nowrap ${over ? "text-orange" : ""}`}>{formatSAR(Math.abs(p.remaining))}</span>
+            <span className={`text-[15px] font-semibold whitespace-nowrap ${over ? "text-accent-text" : ""}`}>{formatSAR(Math.abs(p.remaining))}</span>
             <span className="text-[13px] text-muted">{over ? "تجاوز" : "متبقٍ"}</span>
           </span>
         </span>
@@ -95,7 +95,7 @@ export function FinanceReports({ reports, order }: { reports: ReportLink[]; orde
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {reports.map((r) => (
           <Link key={r.kind} href={`/finance/reports/${r.kind}`}
-            className="print-flat no-underline text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-4 flex items-start gap-3 min-h-[76px] transition-colors hover:bg-soft">
+            className="print-flat no-underline text-navy bg-surface rounded-[20px] shadow-[var(--shadow-card)] p-4 flex items-start gap-3 min-h-[76px] transition-colors hover:bg-soft">
             <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
               <Icon name={r.icon} size={20} />
             </span>

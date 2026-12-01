@@ -52,7 +52,7 @@ export function SeasonsReport({ seasons }: { seasons: SeasonProject[] }) {
 
   if (seasons.length === 0) {
     return (
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
         لا مشاريع بعد للمقارنة. تظهر هنا المشاريع الجارية والمغلقة موسماً بعد موسم.
       </div>
     );
@@ -82,7 +82,7 @@ export function SeasonsReport({ seasons }: { seasons: SeasonProject[] }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {rows.map((r) => (
-              <div key={r.season} className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+              <div key={r.season} className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
                 <span className="flex items-center justify-between gap-2">
                   <b className="font-display text-[18px]">{r.season === "بلا موسم" ? r.season : `الموسم ${r.season}`}</b>
                   <Badge tone="neutral">{r.projects === 1 ? "مشروع واحد" : r.projects === 2 ? "مشروعان" : `${r.projects} مشاريع`}</Badge>
@@ -126,7 +126,7 @@ export function SeasonsReport({ seasons }: { seasons: SeasonProject[] }) {
                 {series.map((s) => <Pill key={s.key} on={s.key === cur.key} onClick={() => setPick(s.key)}>{s.label}</Pill>)}
               </div>
             )}
-            <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-4 flex flex-col">
+            <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-4 flex flex-col">
               <p className="m-0 px-2 pb-2 text-[13px] text-muted">{cur.label}</p>
               {cur.items.map((p, i) => {
                 const prev = i > 0 ? cur.items[i - 1] : null;

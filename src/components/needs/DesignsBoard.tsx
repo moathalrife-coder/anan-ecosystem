@@ -141,7 +141,7 @@ function Stepper({ d }: { d: Design }) {
     <ol className="grid gap-1 m-0 p-0 list-none" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label="مسار التصميم">
       {steps.map((s, i) => (
         <li key={s} className="flex flex-col gap-1 items-center text-center" aria-current={i === d.status ? "step" : undefined}>
-          <span className={`h-1.5 w-full rounded-full ${d.cancelled ? "bg-[#dfe6f2]" : i < d.status || (i === d.status && i === steps.length - 1) ? "bg-success" : i === d.status ? "bg-blue" : "bg-[#dfe6f2]"}`} />
+          <span className={`h-1.5 w-full rounded-full ${d.cancelled ? "bg-surface-2" : i < d.status || (i === d.status && i === steps.length - 1) ? "bg-success" : i === d.status ? "bg-blue" : "bg-surface-2"}`} />
           <span className={`text-[11.5px] leading-4 ${i <= d.status ? "text-navy font-semibold" : "text-muted"}`}>{s}</span>
         </li>
       ))}

@@ -109,7 +109,7 @@ export function UsersManager({
           </Button>
         )}
       </div>
-      <label className="flex items-center gap-2 min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface max-w-[420px]">
+      <label className="flex items-center gap-2 min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface max-w-[420px]">
         <Icon name="search" size={20} className="text-muted" />
         <input
           type="search"
@@ -132,7 +132,7 @@ export function UsersManager({
       <div className="border border-line rounded-[12px] overflow-x-auto">
         <table className="w-full border-collapse text-[14px]">
           <thead>
-            <tr className="bg-[#e8eef8] text-muted">
+            <tr className="bg-surface-2 text-muted">
               {["المستخدم", "الأدوار", "آخر دخول", "الحالة"].map((h) => (
                 <th key={h} className="text-start font-semibold px-3 py-2.5 whitespace-nowrap">{h}</th>
               ))}

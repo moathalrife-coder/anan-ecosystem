@@ -25,7 +25,7 @@ export function FeedbackForm({ token, who, girls, questions }: { token: string; 
 
   if (done || sent) {
     return (
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
         <span className="w-12 h-12 rounded-full bg-success-bg text-success inline-flex items-center justify-center">
           <Icon name="success" size={26} />
         </span>
@@ -37,7 +37,7 @@ export function FeedbackForm({ token, who, girls, questions }: { token: string; 
 
   return (
     <form
-      className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
+      className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
@@ -69,7 +69,7 @@ export function FeedbackForm({ token, who, girls, questions }: { token: string; 
                   aria-checked={on}
                   onClick={() => setScores((s) => s.map((x, k) => (k === i ? j + 1 : x)))}
                   className={`min-h-14 rounded-[12px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
-                    on ? "bg-blue-tint border-blue text-navy" : "bg-surface border-[#c5cfe0] text-navy"
+                    on ? "bg-blue-tint border-blue text-navy" : "bg-surface border-line-strong text-navy"
                   }`}
                 >
                   <b className="font-display text-[18px] leading-6">{j + 1}</b>

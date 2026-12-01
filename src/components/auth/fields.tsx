@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { passwordScore, STRENGTH_COLOR, STRENGTH_TEXT } from "@/lib/auth/password";
 
 export const inputClass =
-  "w-full box-border min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface font-[inherit] text-[15px] text-navy";
+  "w-full box-border min-h-11 px-3 rounded-[12px] border border-line-strong bg-card font-[inherit] text-[15px] text-ink";
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy min-w-0">{label}{children}</label>;
@@ -54,7 +54,7 @@ export function NewPasswordField({ onScore }: { onScore: (s: number) => void }) 
       <div className="flex flex-col gap-1.5">
         <span className="flex gap-1.5" aria-hidden>
           {[1, 2, 3, 4].map((k) => (
-            <span key={k} className="flex-1 h-1.5 rounded-[3px]" style={{ background: score >= k ? STRENGTH_COLOR[score] : "#e6edf8" }} />
+            <span key={k} className="flex-1 h-1.5 rounded-[3px]" style={{ background: score >= k ? STRENGTH_COLOR[score] : "var(--color-surface-2)" }} />
           ))}
         </span>
         <span className="text-[13px] text-muted" aria-live="polite">{STRENGTH_TEXT[score]}</span>

@@ -123,7 +123,7 @@ export function CommitteeBoard({
 
   return (
     <>
-      <div className="rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <Link href={`/projects/${projectId}/team`} aria-label="رجوع إلى الفريق واللجان"
             className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-navy hover:bg-page">
@@ -153,14 +153,14 @@ export function CommitteeBoard({
             <span className="text-muted">اكتمال الخطة (الأجزاء المعتمدة)</span>
             <b>{pct}%</b>
           </span>
-          <span className="h-2 rounded-full bg-[#dfe6f2] overflow-hidden" aria-hidden>
+          <span className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
             <span className="block h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
           </span>
         </div>
       </div>
 
       {!active.includes(committee) && (
-        <div className="rounded-[16px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3 text-[14px]">
+        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3 text-[14px]">
           <Icon name="warning" size={22} />
           هذه اللجنة غير مفعّلة في المشروع، ولا تدخل في اكتمال الخطط.
         </div>

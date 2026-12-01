@@ -44,7 +44,7 @@ export default async function MarketingPrint({ params }: PageProps<"/projects/[i
     <div className="mk-doc flex flex-col gap-4">
       {/* الملف يُطبع وحده: بلا رأس المشروع وتبويباته */}
       <style>{"@media print { main > :not(.mk-doc) { display: none !important; } }"}</style>
-      <div className="no-print rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${id}/card?sec=mkt`} className={buttonClass("ghost")}><Icon name="back" size={18} />رجوع للملف</Link>
         <span className="flex-1 min-w-[180px] text-[14px] text-muted">
           {missing.length
@@ -55,14 +55,14 @@ export default async function MarketingPrint({ params }: PageProps<"/projects/[i
       </div>
 
       <Page foot={foot}>
-        <div className="rounded-[16px] bg-navy text-white p-6 sm:p-8 flex flex-col gap-4">
+        <div className="rounded-[20px] bg-navy text-white p-6 sm:p-8 flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Mark size={44} />
             <span className="text-[14px] text-on-navy">{org.name}</span>
           </div>
           <span className="text-[14px] text-on-navy">{STAGE_LABEL[p.stage_level]}{p.type ? ` · ${p.type.name}` : ""}</span>
           <h1 className="m-0 font-display font-bold text-[34px] sm:text-[40px] leading-tight">{p.name}</h1>
-          {f.tagline && <p className="m-0 text-[20px] text-orange font-semibold">{f.tagline}</p>}
+          {f.tagline && <p className="m-0 text-[20px] text-accent-text font-semibold">{f.tagline}</p>}
           {range && <span className="text-[15px] text-on-navy-strong">{range}</span>}
         </div>
         {f.goals.length > 0 && (
@@ -134,7 +134,7 @@ export default async function MarketingPrint({ params }: PageProps<"/projects/[i
       <Page foot={foot} last>
         <div className="flex flex-col gap-3">
           <H>التسجيل</H>
-          <div className="rounded-[16px] bg-page p-5 flex flex-wrap items-end gap-x-6 gap-y-2">
+          <div className="rounded-[20px] bg-page p-5 flex flex-wrap items-end gap-x-6 gap-y-2">
             {f.price ? <span className="font-display font-bold text-[34px] text-navy">{formatSAR(Number(f.price))}</span> : <span className="text-muted">السعر يُعلن قريباً</span>}
             {f.old_price && <span className="text-[18px] text-muted line-through">{formatSAR(Number(f.old_price))}</span>}
             {f.old_price && f.discount_until && <span className="text-[15px] text-warning font-semibold">الخصم حتى {formatDate(f.discount_until)}</span>}
@@ -156,7 +156,7 @@ export default async function MarketingPrint({ params }: PageProps<"/projects/[i
             </ul>
           </div>
         )}
-        <div className="flex flex-col sm:flex-row gap-6 items-start rounded-[16px] bg-navy text-white p-6">
+        <div className="flex flex-col sm:flex-row gap-6 items-start rounded-[20px] bg-navy text-white p-6">
           <div className="flex-1 min-w-0 flex flex-col gap-2">
             <span className="font-display font-bold text-[22px]">للتسجيل والتواصل</span>
             {org.contact_phone && <span className="text-[18px]"><span dir="ltr">{org.contact_phone}</span></span>}
@@ -192,7 +192,7 @@ function Footer({ org, phone, socials }: { org: string; phone: string | null; so
 
 function Page({ children, last, foot }: { children: ReactNode; last?: boolean; foot: ReactNode }) {
   return (
-    <section className={`bg-surface rounded-[16px] shadow-[var(--shadow-card)] print:shadow-none print:rounded-none p-6 sm:p-8 flex flex-col gap-6 min-h-[70vh] print:min-h-[262mm] ${last ? "" : "print:break-after-page"}`}>
+    <section className={`bg-surface rounded-[20px] shadow-[var(--shadow-card)] print:shadow-none print:rounded-none p-6 sm:p-8 flex flex-col gap-6 min-h-[70vh] print:min-h-[262mm] ${last ? "" : "print:break-after-page"}`}>
       {children}
       {foot}
     </section>

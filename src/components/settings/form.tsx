@@ -3,7 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputCls =
-  "w-full box-border min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface font-[inherit] text-[15px] text-navy";
+  "w-full box-border min-h-11 px-3 rounded-[12px] border border-line-strong bg-card font-[inherit] text-[15px] text-ink";
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (

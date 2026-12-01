@@ -199,7 +199,7 @@ function Steps({ need }: { need: Need }) {
     <ol className="flex gap-1 m-0 p-0 list-none" aria-label="مراحل الطلب">
       {steps.map((x, i) => (
         <li key={x} className="flex-1 flex flex-col gap-1 items-center text-center">
-          <span className={`h-1.5 w-full rounded-full ${i < k ? "bg-success" : i === k ? "bg-blue" : "bg-[#dfe6f2]"}`} />
+          <span className={`h-1.5 w-full rounded-full ${i < k ? "bg-success" : i === k ? "bg-blue" : "bg-surface-2"}`} />
           <span className={`text-[12px] ${i <= k ? "text-navy font-semibold" : "text-muted"}`}>{x}</span>
         </li>
       ))}
