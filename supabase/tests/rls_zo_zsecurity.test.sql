@@ -128,6 +128,12 @@ select test.login('00000000-0000-0000-0000-000000000004');
 select test.ok(exists (select 1 from storage.objects where name like '%/invoices/sup.jpg'), 'قائد المشروع يفتحها');
 select test.login('00000000-0000-0000-0000-000000000007');
 select test.ok(exists (select 1 from storage.objects where name like '%/invoices/sup.jpg'), 'والمحاسب');
+select test.login('00000000-0000-0000-0000-000000000005');
+insert into storage.objects (bucket_id, name) values ('project-files', 'projects/10000000-0000-0000-0000-000000000001/invoices/new-upload.jpg');
+select test.ok(true, 'عضو اللجنة يرفع صورة فاتورة على مشروعه');
+select test.login('00000000-0000-0000-0000-000000000010');
+select test.throws($$insert into storage.objects (bucket_id, name) values ('project-files', 'projects/10000000-0000-0000-0000-000000000001/invoices/x.jpg')$$,
+                   'من لا يصرف من المشروع لا يرفع له فاتورة');
 
 -- ---------------------------------------------------------------- الصلاحيات الإضافية داخل القسم
 select test.login('00000000-0000-0000-0000-000000000002');
