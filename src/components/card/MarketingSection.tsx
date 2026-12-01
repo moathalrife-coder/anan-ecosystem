@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -80,6 +81,8 @@ export function MarketingSection(p: Props) {
     const fd = new FormData();
     fd.set("project", p.projectId);
     fd.set("file", file);
+    const staged = await stageLarge(fd, `projects/${p.projectId}/marketing`);
+    if (staged) { setError(staged); return null; }
     const r = await uploadMarketingPhoto(fd);
     if (!r.ok) { setError(r.error); return null; }
     setUrls((u) => ({ ...u, [r.data.path]: r.data.url }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -119,7 +120,7 @@ export function DesignsBoard({
           onClose={() => setOpenId(null)}
           onStatus={(s, note, close) => run(() => setDesignStatus(open.project_id, open.id, s, note), close ? () => setOpenId(null) : undefined)}
           onNote={(body, after) => run(() => addDesignNote(open.project_id, open.id, body), after)}
-          onUpload={(fd) => run(() => uploadDesignFile(fd))}
+          onUpload={(fd) => run(async () => (await stageLarge(fd, `projects/${String(fd.get("project"))}/designs/${String(fd.get("req"))}`).then((e) => e && { ok: false, error: e })) || uploadDesignFile(fd))}
           onCancel={() => run(() => cancelDesign(open.project_id, open.id), () => setOpenId(null))}
         />
       )}

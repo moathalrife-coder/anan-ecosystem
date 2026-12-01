@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "الميزانية والمصروف�
 export default async function ProjectBudgetPage({ params, searchParams }: PageProps<"/projects/[id]/budget">) {
   const { id } = await params;
   const { inv, upload } = await searchParams;
-  const [user, project, { members }, { head, lines, invoices }, moves, custody, rules] = await Promise.all([
+  const [user, project, { members }, { head, lines, invoices, sums }, moves, custody, rules] = await Promise.all([
     getCurrentUser(), getProject(id), getTeam(id), getBudget(id), listMoves(id), getCustody(id), getRules(),
   ]);
   const p = project!;
@@ -24,7 +24,7 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
   const editor = canWriteProject(user.id, user.assignments, p);
   const pm = isPMIn(user.assignments, p.section);
   const mine = new Set(members.filter((m) => m.user_id === user.id).map((m) => m.committee as Committee));
-  const totals = lineTotals(lines, invoices);
+  const totals = lineTotals(lines, invoices, sums);
   const spendable = locked ? [] : totals.filter((l) => editor || (l.committee !== null && mine.has(l.committee))).map((l) => l.id);
 
   // المناقلة: حسب صلاحيات الاعتماد (الطوارئ لها قاعدتها)، ولا يعتمد أحد ما طلبه بنفسه عدا مدير المشاريع

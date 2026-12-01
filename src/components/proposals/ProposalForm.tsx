@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -335,7 +336,8 @@ export function ProposalForm({
                 const fd = new FormData();
                 fd.set("id", pid);
                 fd.set("file", f);
-                const r = await uploadAttachment(fd);
+                const staged = await stageLarge(fd, `proposals/${pid}`);
+                const r = staged ? { ok: false as const, error: staged } : await uploadAttachment(fd);
                 setUploading(false);
                 if (fileRef.current) fileRef.current.value = "";
                 if (r.ok) {

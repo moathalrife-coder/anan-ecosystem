@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -412,12 +413,14 @@ function ProveDialog({ projectId, req, onClose, onDone }: { projectId: string; r
           <Button
             disabled={pending || !ok}
             onClick={() =>
-              go(() => {
+              go(async () => {
                 const fd = new FormData();
                 fd.set("project", projectId);
                 fd.set("req", req.id);
                 fd.set("note", note);
                 if (file) fd.set("file", file);
+                const err = await stageLarge(fd, `projects/${projectId}/requirements/${req.id}`);
+                if (err) return { ok: false, error: err };
                 return confirmRequirement(fd);
               })
             }

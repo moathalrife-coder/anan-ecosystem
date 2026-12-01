@@ -81,19 +81,19 @@ select test.ok((select done_at is not null from public.project_requirements wher
 -- الرؤية والملف الصحي
 select test.login('00000000-0000-0000-0000-000000000012');
 select test.ok((select count(*) = 2 from public.participants where project_id = '10000000-0000-0000-0000-000000000001'), 'مشرف المجموعة يرى مجموعته فقط');
-select test.ok((select count(*) = 1 from public.participant_health), 'مشرف المجموعة يرى الملف الصحي لمجموعته');
+select test.ok((select count(*) = 1 from public.project_health('10000000-0000-0000-0000-000000000001')), 'مشرف المجموعة يرى الملف الصحي لمجموعته');
 select test.ok((select count(*) = 1 from public.participant_history((select id from t_p1))) is not null, 'مشرف المجموعة يرى سجل مشارك مجموعته');
 select test.throws($$select public.move_participant((select id from t_p1), (select id from t_g2))$$, 'المشرف لا ينقل المشاركين');
 select test.login('00000000-0000-0000-0000-000000000006');
 select test.ok((select count(*) = 4 from public.participants where project_id = '10000000-0000-0000-0000-000000000001'), 'لجنة التغذية ترى كل المشاركين');
 select test.ok((select diet = 'بدون مكسرات' from public.participants where id = (select id from t_p1)), 'لجنة التغذية ترى الحاجة الغذائية');
-select test.ok((select count(*) = 0 from public.participant_health), 'لجنة التغذية لا ترى الملف الصحي');
+select test.ok((select count(*) = 0 from public.project_health('10000000-0000-0000-0000-000000000001')), 'لجنة التغذية لا ترى الملف الصحي');
 select test.login('00000000-0000-0000-0000-000000000007');
 select test.ok((select count(*) = 0 from public.participants), 'المحاسب لا يرى المشاركين');
 select test.login('00000000-0000-0000-0000-000000000010');
 select test.ok((select count(*) = 0 from public.participants), 'قسم البنات لا يرى مشاركي البنين');
 select test.login('00000000-0000-0000-0000-000000000003');
-select test.ok((select count(*) = 2 from public.participant_health), 'قائد المرحلة يرى الملف الصحي كاملاً');
+select test.ok((select count(*) = 2 from public.project_health('10000000-0000-0000-0000-000000000001')), 'قائد المرحلة يرى الملف الصحي كاملاً');
 select test.affects_none($$update public.participants set pay = 'paid'$$, 'لا تعديل مباشر على المشاركين');
 select test.affects_none($$delete from public.participant_health$$, 'لا حذف مباشر للملف الصحي');
 

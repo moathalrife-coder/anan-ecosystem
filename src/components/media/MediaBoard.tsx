@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -317,6 +318,8 @@ function UploadDialog({ projectId, meetings, reqs, cs, today, onClose, onDone }:
       const fd = new FormData();
       fd.set("project", projectId);
       fd.set("file", files[k]);
+      const staged = await stageLarge(fd, `projects/${projectId}/media`);
+      if (staged) { setBusy(null); return setError(staged); }
       const r = await uploadMediaFile(fd).catch(() => ({ ok: false as const, error: "انقطع الاتصال أثناء الرفع" }));
       if (!r.ok) { setBusy(null); return setError(r.error); }
       done.push(r.data!);

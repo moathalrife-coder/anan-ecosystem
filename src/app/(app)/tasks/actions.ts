@@ -1,5 +1,6 @@
 "use server";
 
+import { filesOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -71,7 +72,7 @@ export async function deliverTask(formData: FormData): Promise<Result> {
   for (const t of types) {
     if (!outputType.safeParse(t).success) return { ok: false, error: "مخرج غير معروف" };
     if (t === "pdf" || t === "image" || t === "video") {
-      const files = formData.getAll(`file_${t}`).filter((f): f is File => f instanceof File && f.size > 0);
+      const files = filesOf(formData, `file_${t}`);
       if (!files.length) return { ok: false, error: "ارفع الملف المطلوب" };
       const paths: string[] = [];
       for (const f of files) {
@@ -79,10 +80,8 @@ export async function deliverTask(formData: FormData): Promise<Result> {
         if (t === "pdf" && f.type && f.type !== "application/pdf") return { ok: false, error: "المطلوب ملف PDF" };
         if (t === "image" && f.type && !f.type.startsWith("image/")) return { ok: false, error: "المطلوب صورة" };
         if (t === "video" && f.type && !f.type.startsWith("video/")) return { ok: false, error: "المطلوب مقطع فيديو" };
-        const safe = f.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-        const path = `projects/${projectId}/tasks/${taskId}/${crypto.randomUUID()}-${safe}`;
-        const up = await supabase.storage.from("project-files").upload(path, f, { contentType: f.type || undefined });
-        if (up.error) return { ok: false, error: "تعذّر رفع الملف" };
+        const path = await putFile(supabase, f, `projects/${projectId}/tasks/${taskId}`);
+        if (!path) return { ok: false, error: "تعذّر رفع الملف" };
         paths.push(path);
       }
       items.push({ type: t, paths, names: files.map((f) => f.name) });

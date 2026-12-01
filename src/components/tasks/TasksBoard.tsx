@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import type React from "react";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -448,7 +449,7 @@ function TaskDialog({
   );
 
   const deliver = () =>
-    go(() => {
+    go(async () => {
       const fd = new FormData();
       fd.set("project", t.project_id);
       fd.set("task", t.id);
@@ -457,6 +458,8 @@ function TaskDialog({
         if (o.type === "pdf" || o.type === "image" || o.type === "video") (files[o.type] ?? []).forEach((f) => fd.append(`file_${o.type}`, f));
         else fd.set(`value_${o.type}`, vals[o.type] ?? "");
       });
+      const err = await stageLarge(fd, `projects/${t.project_id}/tasks/${t.id}`, ["file_pdf", "file_image", "file_video"]);
+      if (err) return { ok: false, error: err };
       return deliverTask(fd);
     });
 

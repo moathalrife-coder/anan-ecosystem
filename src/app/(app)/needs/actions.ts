@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -152,16 +153,14 @@ const MAX_FILE = 25 * 1024 * 1024;
 export async function uploadDesignFile(formData: FormData): Promise<Result> {
   const project = String(formData.get("project") ?? "");
   const req = String(formData.get("req") ?? "");
-  const file = formData.get("file");
+  const file = fileOf(formData);
   if (!z.uuid().safeParse(project).success || !z.uuid().safeParse(req).success) return { ok: false, error: "طلب غير صالح" };
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "اختر الملف" };
+  if (!file) return { ok: false, error: "اختر الملف" };
   if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 25 ميغابايت" };
   if (file.type && !(file.type.startsWith("image/") || file.type === "application/pdf")) return { ok: false, error: "المطلوب صورة أو ملف PDF" };
   const supabase = await createClient();
-  const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-  const path = `projects/${project}/designs/${req}/${crypto.randomUUID()}-${safe}`;
-  const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-  if (up.error) return { ok: false, error: "تعذّر رفع الملف" };
+  const path = await putFile(supabase, file, `projects/${project}/designs/${req}`);
+  if (!path) return { ok: false, error: "تعذّر رفع الملف" };
   const { error } = await supabase.rpc("add_design_file", { p_req: req, p_path: path, p_name: file.name.slice(0, 200) });
   if (error) return { ok: false, error: dbError(error, "تعذّر تسجيل النسخة") };
   return refresh(project);
