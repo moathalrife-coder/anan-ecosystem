@@ -6,7 +6,9 @@ import { Forbidden } from "@/components/pages/Forbidden";
 import { RequirementsEditor, type Requirement } from "@/components/settings/RequirementsEditor";
 import { TemplateItemsEditor, type TemplateItem } from "@/components/settings/TemplateItemsEditor";
 import { CommitteeTasksEditor, type CommitteeTemplate } from "@/components/settings/CommitteeTasksEditor";
-import { TEMPLATE_TABS } from "@/lib/templates";
+import { PlanFieldsEditor } from "@/components/settings/PlanFieldsEditor";
+import { TEMPLATE_TABS, type TemplateKind } from "@/lib/templates";
+import type { FieldRule } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "القوالب" };
 
@@ -32,17 +34,21 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/settin
       .select("id, committee, stage, title, description, output, days_before, per_meeting, sort, active")
       .order("sort");
     body = <CommitteeTasksEditor items={(data ?? []) as CommitteeTemplate[]} canEdit={canEdit} />;
+  } else if (tab.key === "plan_fields") {
+    const { data } = await supabase.from("plan_field_rules").select("committee, part, field_key, core");
+    body = <PlanFieldsEditor rules={(data ?? []) as FieldRule[]} canEdit={canEdit} />;
   } else {
+    const kind = tab.key as TemplateKind;
     const { data } = await supabase
       .from("template_items")
       .select("id, kind, group_label, title, color, sort, active")
-      .eq("kind", tab.key)
+      .eq("kind", kind)
       .order("group_label", { nullsFirst: true })
       .order("sort");
     body = (
       <TemplateItemsEditor
         key={tab.key}
-        kind={tab.key}
+        kind={kind}
         label={tab.label}
         desc={tab.desc}
         groupLabel={tab.groupLabel}

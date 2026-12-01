@@ -10,6 +10,7 @@ import { hashToken, newInviteToken } from "@/lib/auth/token";
 import { normalizeIdentifier } from "@/lib/auth/password";
 import { siteUrl } from "@/lib/env";
 import { ROLES } from "@/lib/roles";
+import { MEETING_KEY, PLAN_PARTS } from "@/lib/plans";
 
 export type ActionResult = { ok: true; inviteUrl?: string } | { ok: false; error: string };
 
@@ -427,4 +428,46 @@ export async function setApprovalRule(key: string, projectId: string | null, val
   if (error) return { ok: false, error: dbError(error, "تعذّر حفظ الصلاحية") };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// ------------------------------------------------------------------ حقول خطط اللجان
+const planRule = z.object({
+  committee: z.enum(["development", "educational", "events", "sports", "food", "logistics", "motivation", "media", "improvement"]),
+  part: z.string().min(1).max(40),
+  field: z.string().min(1).max(40),
+  core: z.boolean(),
+});
+
+/** يجعل حقلاً أساسياً أو اختيارياً. إن طابق الافتراضي يُحذف التعديل. */
+export async function setPlanFieldRule(input: z.input<typeof planRule>): Promise<ActionResult> {
+  const d = planRule.safeParse(input);
+  if (!d.success) return { ok: false, error: "بيانات غير صالحة" };
+  const v = d.data;
+  const part = PLAN_PARTS[v.committee].find((p) => p.key === v.part);
+  if (!part) return { ok: false, error: "جزء غير معروف" };
+  const def = v.field === MEETING_KEY
+    ? (part.meeting ? !!part.meetingCore : undefined)
+    : part.fields.find((f) => f.key === v.field) ? !!part.fields.find((f) => f.key === v.field)!.core : undefined;
+  if (def === undefined) return { ok: false, error: "حقل غير معروف" };
+  const supabase = await createClient();
+  const { error } = def === v.core
+    ? await supabase.from("plan_field_rules").delete().eq("committee", v.committee).eq("part", v.part).eq("field_key", v.field)
+    : await supabase.from("plan_field_rules").upsert(
+        { committee: v.committee, part: v.part, field_key: v.field, core: v.core },
+        { onConflict: "committee,part,field_key" },
+      );
+  if (error) return { ok: false, error: dbError(error, "تعذّر الحفظ") };
+  revalidatePath("/projects", "layout");
+  return done();
+}
+
+/** يرجع حقول لجنة إلى التصنيف الافتراضي */
+export async function resetPlanFieldRules(committee: string): Promise<ActionResult> {
+  const c = planRule.shape.committee.safeParse(committee);
+  if (!c.success) return { ok: false, error: "لجنة غير معروفة" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("plan_field_rules").delete().eq("committee", c.data);
+  if (error) return { ok: false, error: dbError(error, "تعذّر الإرجاع") };
+  revalidatePath("/projects", "layout");
+  return done();
 }
