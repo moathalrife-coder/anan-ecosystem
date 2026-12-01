@@ -67,11 +67,12 @@ export const NO_DOC_REASONS = ["بائع لا يصدر فواتير (بسطة، 
 export const VAT_RATE = 0.15;
 
 /** المحجوز (قيد المراجعة) والمصروف (المعتمد) والمتبقي لكل بند */
-export function lineTotals(lines: BudgetLine[], invoices: Invoice[]) {
+export type LineSums = Record<string, { reserved: number; spent: number }>;
+export function lineTotals(lines: BudgetLine[], invoices: Invoice[], sums?: LineSums) {
   return lines.map((l) => {
     const mine = invoices.filter((i) => i.line_id === l.id);
-    const reserved = sum(mine.filter((i) => i.status === "pending").map((i) => i.total));
-    const spent = sum(mine.filter((i) => i.status === "approved").map((i) => i.total));
+    const reserved = sums ? sums[l.id]?.reserved ?? 0 : sum(mine.filter((i) => i.status === "pending").map((i) => i.total));
+    const spent = sums ? sums[l.id]?.spent ?? 0 : sum(mine.filter((i) => i.status === "approved").map((i) => i.total));
     const remaining = Number(l.planned) - reserved - spent;
     const pct = Number(l.planned) > 0 ? Math.round(((reserved + spent) / Number(l.planned)) * 100) : reserved + spent > 0 ? 100 : 0;
     return { ...l, planned: Number(l.planned), reserved, spent, remaining, pct };

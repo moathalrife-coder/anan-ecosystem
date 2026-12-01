@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile, type AnyFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,6 @@ function dbError(e: { message?: string } | null, fallback: string) {
   return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 const refresh = (projectId: string) => revalidatePath(`/projects/${projectId}`, "layout");
-const safeName = (n: string) => n.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
 
 // ---------------------------------------------------------------- الملف التسويقي
 const KEYS = ["name", "goals", "acts", "guests", "visits", "dest", "team", "reg", "extras"] as const;
@@ -41,14 +41,13 @@ export async function saveMarketing(project: string, key: ElKey, value: unknown)
 /** صورة لضيف أو زيارة أو عضو طاقم: تُرفع وتُعاد مسارها ليُحفظ مع العنصر */
 export async function uploadMarketingPhoto(formData: FormData): Promise<R<{ path: string; url: string }>> {
   const project = String(formData.get("project") ?? "");
-  const file = formData.get("file");
-  if (!uuid.safeParse(project).success || !(file instanceof File) || file.size === 0) return { ok: false, error: "اختر صورة" };
+  const file = fileOf(formData);
+  if (!uuid.safeParse(project).success || !file) return { ok: false, error: "اختر صورة" };
   if (!/^image\//.test(file.type)) return { ok: false, error: "الملف ليس صورة" };
   if (file.size > MAX_PHOTO) return { ok: false, error: "حجم الصورة أكبر من 5 ميغابايت" };
   const supabase = await createClient();
-  const path = `projects/${project}/marketing/${crypto.randomUUID()}-${safeName(file.name)}`;
-  const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type });
-  if (up.error) return { ok: false, error: "تعذّر رفع الصورة" };
+  const path = await putFile(supabase, file, `projects/${project}/marketing`);
+  if (!path) return { ok: false, error: "تعذّر رفع الصورة" };
   const { data } = await supabase.storage.from("project-files").createSignedUrl(path, 3600);
   return { ok: true, data: { path, url: data?.signedUrl ?? "" } };
 }
@@ -102,12 +101,11 @@ const folder = z.enum(["contracts", "letters", "designs", "quotes", "minutes", "
 const vis = z.enum(["team", "leadership", "leaders"]);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
 
-async function putDoc(supabase: Awaited<ReturnType<typeof createClient>>, project: string, file: FormDataEntryValue | null) {
-  if (!(file instanceof File) || file.size === 0) return { error: "اختر الملف" } as const;
+async function putDoc(supabase: Awaited<ReturnType<typeof createClient>>, project: string, file: AnyFile | null) {
+  if (!file) return { error: "اختر الملف" } as const;
   if (file.size > MAX_FILE) return { error: "حجم الملف أكبر من 20 ميغابايت" } as const;
-  const path = `docs/${project}/${crypto.randomUUID()}-${safeName(file.name)}`;
-  const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-  if (up.error) return { error: "تعذّر رفع الملف" } as const;
+  const path = await putFile(supabase, file, `docs/${project}`);
+  if (!path) return { error: "تعذّر رفع الملف" } as const;
   return { path, name: file.name.slice(0, 200), size: file.size } as const;
 }
 
@@ -121,7 +119,7 @@ export async function addDocument(formData: FormData): Promise<Result> {
   });
   if (!v.success) return { ok: false, error: v.error.issues[0]?.message ?? "بيانات غير مكتملة" };
   const supabase = await createClient();
-  const f = await putDoc(supabase, v.data.project, formData.get("file"));
+  const f = await putDoc(supabase, v.data.project, fileOf(formData));
   if ("error" in f) return { ok: false, error: f.error! };
   const { error } = await supabase.rpc("add_document", {
     p_project: v.data.project, p_folder: v.data.folder, p_name: v.data.name, p_path: f.path, p_file_name: f.name,
@@ -138,7 +136,7 @@ export async function replaceDocument(formData: FormData): Promise<Result> {
   const expires = String(formData.get("expires") ?? "") || null;
   if (!uuid.safeParse(project).success || !uuid.safeParse(id).success || !date.safeParse(expires).success) return { ok: false, error: "طلب غير صالح" };
   const supabase = await createClient();
-  const f = await putDoc(supabase, project, formData.get("file"));
+  const f = await putDoc(supabase, project, fileOf(formData));
   if ("error" in f) return { ok: false, error: f.error! };
   const { error } = await supabase.rpc("replace_document", { p_id: id, p_path: f.path, p_file_name: f.name, p_size: f.size, p_expires: expires });
   if (error) return { ok: false, error: dbError(error, "تعذّر استبدال الملف") };

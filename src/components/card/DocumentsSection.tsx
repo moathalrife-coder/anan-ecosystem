@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -122,7 +123,7 @@ export function DocumentsSection({ projectId, docs, autoDocs, canUpload, leaders
       {dlg?.k === "up" && (
         <DocForm title="رفع مستند" visOptions={visOptions} pending={pending} error={error} onClose={close} withFile
           initial={{ name: "", folder: ff && ff !== "designs" && ff !== "minutes" ? ff : "contracts", vis: "team", expires: null }}
-          onSubmit={(fd) => { fd.set("project", projectId); run(() => addDocument(fd)); }} />
+          onSubmit={(fd) => { fd.set("project", projectId); run(async () => (await stageLarge(fd, `docs/${projectId}`).then((e) => e && { ok: false, error: e })) || addDocument(fd)); }} />
       )}
       {dlg?.k === "edit" && (() => {
         const d = doc(dlg.id);
@@ -140,7 +141,7 @@ export function DocumentsSection({ projectId, docs, autoDocs, canUpload, leaders
         const d = doc(dlg.id);
         return (
           <ReplaceDlg d={d} pending={pending} error={error} onClose={() => setDlg({ k: "doc", id: d.id })}
-            onSubmit={(fd) => { fd.set("project", projectId); fd.set("id", d.id); run(() => replaceDocument(fd)); }} />
+            onSubmit={(fd) => { fd.set("project", projectId); fd.set("id", d.id); run(async () => (await stageLarge(fd, `docs/${projectId}`).then((e) => e && { ok: false, error: e })) || replaceDocument(fd)); }} />
         );
       })()}
       {dlg?.k === "remove" && (

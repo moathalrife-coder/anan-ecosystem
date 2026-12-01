@@ -128,6 +128,17 @@ select test.login('00000000-0000-0000-0000-000000000004');
 select test.ok(exists (select 1 from storage.objects where name like '%/invoices/sup.jpg'), 'قائد المشروع يفتحها');
 select test.login('00000000-0000-0000-0000-000000000007');
 select test.ok(exists (select 1 from storage.objects where name like '%/invoices/sup.jpg'), 'والمحاسب');
+-- صفوف الفواتير مثل صورها، والمجاميع صحيحة للجميع
+select test.login('00000000-0000-0000-0000-000000000012');
+select test.ok(not exists (select 1 from public.invoices where vendor = 'خضار'), 'عضو لجنة أخرى لا يرى فاتورة التغذية (المحل والمبلغ)');
+select test.ok((select spent >= 15 from public.budget_line_totals('10000000-0000-0000-0000-000000000001') where line_id = (select food from s_l)),
+               'لكن مجموع بند التغذية يصله صحيحاً');
+select test.login('00000000-0000-0000-0000-000000000005');
+select test.ok(exists (select 1 from public.invoices where vendor = 'خضار'), 'عضو اللجنة يرى فاتورة لجنته');
+select test.login('00000000-0000-0000-0000-000000000004');
+select test.ok(exists (select 1 from public.invoices where vendor = 'خضار'), 'قائد المشروع يرى كل الفواتير');
+select test.login('00000000-0000-0000-0000-000000000010');
+select test.ok((select count(*) = 0 from public.budget_line_totals('10000000-0000-0000-0000-000000000001')), 'من لا يرى المشروع لا تصله المجاميع');
 select test.login('00000000-0000-0000-0000-000000000005');
 insert into storage.objects (bucket_id, name) values ('project-files', 'projects/10000000-0000-0000-0000-000000000001/invoices/new-upload.jpg');
 select test.ok(true, 'عضو اللجنة يرفع صورة فاتورة على مشروعه');

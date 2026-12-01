@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -75,16 +76,14 @@ export async function deleteDraft(id: string) {
 
 export async function uploadAttachment(formData: FormData): Promise<Result> {
   const id = String(formData.get("id") ?? "");
-  const file = formData.get("file");
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !(file instanceof File) || file.size === 0) return { ok: false, error: "اختر ملفاً" };
+  const file = fileOf(formData);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !file) return { ok: false, error: "اختر ملفاً" };
   if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 10 ميغابايت" };
   const supabase = await createClient();
   const { data: p } = await supabase.from("proposals").select("attachments").eq("id", id).maybeSingle();
   if (!p) return { ok: false, error: "المقترح غير موجود" };
-  const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-  const path = `proposals/${id}/${crypto.randomUUID()}-${safe}`;
-  const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-  if (up.error) return { ok: false, error: "تعذّر رفع الملف" };
+  const path = await putFile(supabase, file, `proposals/${id.toLowerCase()}`);
+  if (!path) return { ok: false, error: "تعذّر رفع الملف" };
   const list = [...((p.attachments as { name: string; path: string }[]) ?? []), { name: file.name, path }];
   const { error } = await supabase.from("proposals").update({ attachments: list }).eq("id", id);
   if (error) return { ok: false, error: "تعذّر حفظ المرفق" };

@@ -13,7 +13,7 @@ export async function getField(projectId: string, userId: string) {
     supabase.from("project_groups").select("id, name, supervisor_id, sup:profiles!project_groups_supervisor_id_fkey(full_name)")
       .eq("project_id", projectId).order("sort").order("created_at"),
     supabase.from("participants").select("id, name, age, group_id, diet").eq("project_id", projectId).eq("status", "active").order("name"),
-    supabase.from("participant_health").select("participant_id, condition, allergy, meds, emergency").eq("project_id", projectId),
+    supabase.rpc("project_health", { p_project: projectId }),
     supabase.from("attendance").select("meeting_id, participant_id, state").eq("project_id", projectId),
     supabase.from("participant_notes").select("id, participant_id, meeting_id, body, created_by, created_at, by:profiles!participant_notes_created_by_fkey(full_name)")
       .eq("project_id", projectId).order("created_at", { ascending: false }),

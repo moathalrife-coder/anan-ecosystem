@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
@@ -261,7 +262,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, acco
       {sendDlg && (
         <SendDialog sources={[{ key: "o", source: "org", fromProject: null, label: "الخزينة", available: null }]} recipients={recipients}
           project={null} projectLabel="عهدة المرحلة لقائدها" pending={pending} error={error}
-          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(() => sendCustody(fd), () => setSendDlg(false))} />
+          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(async () => (await stageLarge(fd, "custody").then((e) => e && { ok: false, error: e })) || sendCustody(fd), () => setSendDlg(false))} />
       )}
     </div>
   );

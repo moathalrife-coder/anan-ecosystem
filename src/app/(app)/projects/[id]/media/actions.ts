@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isKind } from "@/lib/media";
@@ -12,7 +13,6 @@ function dbError(e: { message?: string } | null, fallback: string) {
 }
 const uuid = /^[0-9a-f-]{36}$/i;
 const MAX_FILE = 50 * 1024 * 1024;
-const safeName = (n: string) => n.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
 const refresh = (project: string) => {
   revalidatePath(`/projects/${project}/media`);
   revalidatePath("/media");
@@ -23,14 +23,13 @@ export type UploadedFile = { path: string; name: string; mime: string; size: num
 /** رفع ملف واحد (صورة أو مقطع أو تصميم) إلى مجلد مواد المشروع؛ يُسجَّل مع دفعته بعد اكتمال الرفع */
 export async function uploadMediaFile(formData: FormData): Promise<Result<UploadedFile>> {
   const project = String(formData.get("project") ?? "");
-  const file = formData.get("file");
-  if (!uuid.test(project) || !(file instanceof File) || file.size === 0) return { ok: false, error: "اختر ملفاً" };
+  const file = fileOf(formData);
+  if (!uuid.test(project) || !file) return { ok: false, error: "اختر ملفاً" };
   if (file.size > MAX_FILE) return { ok: false, error: `«${file.name}» أكبر من 50 ميغابايت` };
   if (file.type && !/^(image|video)\/|^application\/pdf$/.test(file.type)) return { ok: false, error: `«${file.name}» ليس صورة ولا مقطعاً ولا PDF` };
   const supabase = await createClient();
-  const path = `projects/${project}/media/${crypto.randomUUID()}-${safeName(file.name)}`;
-  const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-  if (up.error) return { ok: false, error: "تعذّر رفع الملف. تأكد أنك في اللجنة الإعلامية لهذا المشروع." };
+  const path = await putFile(supabase, file, `projects/${project}/media`);
+  if (!path) return { ok: false, error: "تعذّر رفع الملف. تأكد أنك في اللجنة الإعلامية لهذا المشروع." };
   return { ok: true, data: { path, name: file.name.slice(0, 200), mime: file.type, size: file.size } };
 }
 

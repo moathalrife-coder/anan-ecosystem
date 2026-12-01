@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -23,16 +24,14 @@ export async function confirmRequirement(formData: FormData): Promise<Result> {
   const projectId = String(formData.get("project") ?? "");
   const reqId = String(formData.get("req") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 1000);
-  const file = formData.get("file");
+  const file = fileOf(formData);
   if (!uuid.safeParse(projectId).success || !uuid.safeParse(reqId).success) return { ok: false, error: "طلب غير صالح" };
   const supabase = await createClient();
   let path: string | null = null;
-  if (file instanceof File && file.size > 0) {
+  if (file) {
     if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 10 ميغابايت" };
-    const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-    path = `projects/${projectId}/requirements/${reqId}/${crypto.randomUUID()}-${safe}`;
-    const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-    if (up.error) return { ok: false, error: "تعذّر رفع الملف" };
+    path = await putFile(supabase, file, `projects/${projectId}/requirements/${reqId}`);
+    if (!path) return { ok: false, error: "تعذّر رفع الملف" };
   }
   if (!path && note.length < 3) return { ok: false, error: "أرفق ما يثبت المتطلب أو اكتب ملاحظة" };
   const { error } = await supabase.rpc("confirm_requirement", { p_req: reqId, p_note: note, p_path: path ?? "" });

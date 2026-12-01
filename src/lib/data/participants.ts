@@ -11,7 +11,7 @@ export async function getParticipants(projectId: string, canManage: boolean) {
     supabase.from("participants").select(COLS).eq("project_id", projectId).order("created_at"),
     supabase.from("project_groups").select("id, name, supervisor_id, sort, sup:profiles!project_groups_supervisor_id_fkey(full_name)")
       .eq("project_id", projectId).order("sort").order("created_at"),
-    supabase.from("participant_health").select("participant_id, condition, allergy, meds, emergency").eq("project_id", projectId),
+    supabase.rpc("project_health", { p_project: projectId }),
     canManage ? supabase.rpc("project_returning", { p_project: projectId }) : Promise.resolve({ data: [] }),
   ]);
   const health = new Map(((h.data ?? []) as (Health & { participant_id: string })[]).map(({ participant_id, ...x }) => [participant_id, x]));

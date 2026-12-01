@@ -1,5 +1,6 @@
 "use server";
 
+import { fileOf, putFile } from "@/lib/files";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -87,18 +88,16 @@ export async function submitInvoice(formData: FormData): Promise<Result> {
   });
   if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "بيانات غير صالحة" };
   const v = d.data;
-  const file = formData.get("file");
+  const file = fileOf(formData);
   const supabase = await createClient();
   let path: string | null = null;
   let name: string | null = null;
-  if (file instanceof File && file.size > 0) {
+  if (file) {
     if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 10 ميغابايت" };
     if (!/^(image\/|application\/pdf)/.test(file.type)) return { ok: false, error: "ارفع صورة أو ملف PDF" };
-    const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-    path = `projects/${v.project}/invoices/${crypto.randomUUID()}-${safe}`;
     name = file.name.slice(0, 200);
-    const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-    if (up.error) return { ok: false, error: "تعذّر رفع الصورة" };
+    path = await putFile(supabase, file, `projects/${v.project}/invoices`);
+    if (!path) return { ok: false, error: "تعذّر رفع الصورة" };
   }
   const { error } = await supabase.rpc("submit_invoice", {
     p_id: v.id, p_line: v.line, p_vendor: v.vendor, p_subtotal: v.subtotal, p_vat: v.kind === "tax" ? v.vat : 0, p_kind: v.kind,
@@ -159,17 +158,15 @@ export async function sendCustody(formData: FormData): Promise<Result> {
   if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "بيانات غير صالحة" };
   const v = d.data;
   const supabase = await createClient();
-  const file = formData.get("file");
+  const file = fileOf(formData);
   let path: string | null = null;
   let name: string | null = null;
-  if (file instanceof File && file.size > 0) {
+  if (file) {
     if (file.size > MAX_FILE) return { ok: false, error: "حجم الملف أكبر من 10 ميغابايت" };
     if (!/^(image\/|application\/pdf)/.test(file.type)) return { ok: false, error: "ارفع صورة أو ملف PDF" };
-    const safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
-    path = `custody/${crypto.randomUUID()}/${safe}`;
     name = file.name.slice(0, 200);
-    const up = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || undefined });
-    if (up.error) return { ok: false, error: "تعذّر رفع الإيصال" };
+    path = await putFile(supabase, file, "custody");
+    if (!path) return { ok: false, error: "تعذّر رفع الإيصال" };
   }
   const { error } = await supabase.rpc("send_custody", {
     p_source: v.source, p_from_project: v.fromProject, p_to: v.to, p_project: v.project, p_amount: v.amount,

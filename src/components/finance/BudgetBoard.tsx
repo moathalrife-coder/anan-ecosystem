@@ -1,5 +1,6 @@
 "use client";
 
+import { stageLarge } from "@/lib/stage";
 import { arCount } from "@/lib/marketing";
 import type React from "react";
 import { useState, useTransition } from "react";
@@ -290,7 +291,7 @@ export function BudgetBoard({
       )}
 
       {/* ٦. الفواتير */}
-      <Section order={5} title="الفواتير" lead={invoices.length ? `${invoices.length} ${invoices.length === 1 ? "فاتورة" : invoices.length === 2 ? "فاتورتان" : "فواتير"} على المشروع.` : "تظهر هنا كل فاتورة تُرفع على المشروع وحالتها."}>
+      <Section order={5} title="الفواتير" lead={invoices.length ? `${invoices.length === 1 ? "فاتورة واحدة تظهر" : invoices.length === 2 ? "فاتورتان تظهران" : `${invoices.length} فواتير تظهر`} لك. يرى كل عضو فواتير لجنته، والقيادة والمالية يرون الكل.` : "تظهر هنا فواتير لجنتك وحالتها. القيادة والمالية يرون كل فواتير المشروع."}>
         {invoices.length > 0 && (
           <Surface>
             <ul className="m-0 p-0 list-none flex flex-col">
@@ -315,7 +316,7 @@ export function BudgetBoard({
       {form && (
         <InvoiceForm projectId={projectId} lines={form.edit ? lines.filter((l) => spendable.includes(l.id) || l.id === form.edit!.line_id).map((l) => ({ id: l.id, name: l.name, remaining: l.remaining + (l.id === form.edit!.line_id && form.edit!.status === "pending" ? Number(form.edit!.total) : 0) })) : spendLines}
           initial={form.edit} initialLine={form.line} pending={pending} error={error} onClose={close(() => setForm(null))}
-          onSend={(fd) => run(() => submitInvoice(fd), () => setForm(null))} />
+          onSend={(fd) => run(async () => (await stageLarge(fd, `projects/${String(fd.get("project"))}/invoices`).then((e) => e && { ok: false, error: e })) || submitInvoice(fd), () => setForm(null))} />
       )}
       {lineDlg && (
         <LineDialog line={lineDlg === "new" ? null : lineDlg} editable={canEdit && open} committees={committees.filter((c) => !lines.some((l) => l.committee === c))}
@@ -343,7 +344,7 @@ export function BudgetBoard({
       )}
       {sendDlg && (
         <SendDialog sources={sendSources} recipients={recipients} project={projectId} projectLabel={projectName} pending={pending} error={error}
-          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(() => sendCustody(fd), () => setSendDlg(false))} />
+          onClose={close(() => setSendDlg(false))} onSend={(fd) => run(async () => (await stageLarge(fd, "custody").then((e) => e && { ok: false, error: e })) || sendCustody(fd), () => setSendDlg(false))} />
       )}
       {finalize && (
         <Modal open onClose={close(() => setFinalize(false))} title="اعتماد الميزانية التفصيلية" icon="flag"

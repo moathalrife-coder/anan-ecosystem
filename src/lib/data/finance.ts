@@ -1,4 +1,5 @@
 import "server-only";
+import type { LineSums } from "@/lib/finance";
 import { createClient } from "@/lib/supabase/server";
 import { SECTION_LABEL, STAGE_LABEL } from "@/lib/roles";
 import { COMMITTEE_LABEL } from "@/lib/team";
@@ -21,14 +22,18 @@ async function withUrls(supabase: Supa, list: Invoice[]) {
 /** ميزانية مشروع: رأسها وبنودها وكل فواتيرها */
 export async function getBudget(projectId: string) {
   const supabase = await createClient();
-  const [head, lines, invoices] = await Promise.all([
+  const [head, lines, invoices, totals] = await Promise.all([
     supabase.from("project_budgets").select("project_id, cap, status, finalized_at").eq("project_id", projectId).maybeSingle(),
     supabase.from("budget_lines").select(LINE_COLS).eq("project_id", projectId).order("sort").order("name"),
     supabase.from("invoices").select(INV_COLS).eq("project_id", projectId).neq("status", "cancelled").order("created_at", { ascending: false }),
+    supabase.rpc("budget_line_totals", { p_project: projectId }),
   ]);
   return {
     head: (head.data ?? null) as BudgetHead | null,
     lines: (lines.data ?? []) as BudgetLine[],
+    /** مجاميع كل بند من الخادم: صحيحة حتى لمن لا يرى كل الفواتير */
+    sums: Object.fromEntries(((totals.data ?? []) as { line_id: string; reserved: number; spent: number }[])
+      .map((t) => [t.line_id, { reserved: Number(t.reserved), spent: Number(t.spent) }])) as LineSums,
     invoices: await withUrls(supabase, (invoices.data ?? []) as unknown as Invoice[]),
   };
 }
