@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { readSensitive, type Sensitive } from "@/lib/data/sensitive";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -67,4 +68,12 @@ export async function revokeEvalAccess(id: string): Promise<Result> {
   if (error) return { ok: false, error: "تعذّر السحب" };
   revalidatePath("/people");
   return { ok: true };
+}
+
+/** فتح البيانات الحساسة لمشرف: القاعدة تتحقق من الصلاحية وتسجّل الفتح باسمك */
+export async function openSensitive(userId: string): Promise<{ ok: true; data: Sensitive } | { ok: false; error: string }> {
+  if (!z.uuid().safeParse(userId).success) return { ok: false, error: "بيانات غير صالحة" };
+  const data = await readSensitive(await createClient(), userId);
+  if (!data) return { ok: false, error: "لا تملك عرض هذه البيانات" };
+  return { ok: true, data };
 }
