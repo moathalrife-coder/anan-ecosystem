@@ -9,7 +9,7 @@
   --color-primary: #17324d;
   --color-primary-soft: #23507a;
   --color-on-primary: #ffffff;
-  --color-accent: #f07b2c;
+  --color-accent: #f08106;
   --color-accent-text: #a3470c; /* الإبراز حين يكون نصاً صغيراً (تحت 24) */
   --color-on-accent: #1a1206; /* النص فوق البرتقالي، لا أبيض */
   --color-accent-tint: #fce6d5;
@@ -21,7 +21,7 @@
   --color-navy-soft: #17324d;
   --color-blue: #23507a; /* = primary-soft: الأزرار والروابط */
   --color-blue-tint: #e3eaf1;
-  --color-orange: #f07b2c; /* = accent */
+  --color-orange: #f08106; /* = accent */
   --color-page: #f6f4ef; /* = surface: أوف وايت دافئ */
   --color-surface: #ffffff; /* = card */
   --color-soft: #f1eee8;
