@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { PLAN_PARTS, cleanPlanData, splitGoals } from "@/lib/plans";
+import { PLAN_PARTS, cleanPlanData, missingCore, splitGoals, type PlanData } from "@/lib/plans";
 import { COMMITTEE_LABEL, type Committee } from "@/lib/team";
 import { LIBS, libAsPart } from "@/lib/libraries";
 
@@ -56,6 +56,37 @@ export async function savePlanItem(input: z.input<typeof itemSchema>): Promise<R
   return done(v.project, v.committee);
 }
 
+/**
+ * حفظ «خطة اللقاءات»: عناصر كل لقاء تغيّر دفعة واحدة.
+ * ما حُذف من صفحة اللقاء يُحذف، والجديد يُضاف، والموجود يُحدَّث.
+ */
+export async function saveMeetingPlan(
+  project: string, c: string, part: string,
+  changes: { meeting: string; items: { id: string | null; title: string; data: PlanData }[] }[],
+): Promise<Result> {
+  const p = committee.safeParse(c);
+  if (!p.success) return { ok: false, error: "لجنة غير معروفة" };
+  const def = PLAN_PARTS[p.data].find((x) => x.key === part);
+  if (!def?.meeting) return { ok: false, error: "جزء غير معروف" };
+  const supabase = await createClient();
+  const meetings = changes.map((x) => x.meeting);
+  const { data: existing } = await supabase.from("committee_plan_items").select("id, meeting_id")
+    .eq("project_id", project).eq("committee", p.data).eq("part", part).in("meeting_id", meetings);
+  const kept = new Set(changes.flatMap((x) => x.items.map((i) => i.id)).filter(Boolean));
+  for (const row of existing ?? []) {
+    if (kept.has(row.id)) continue;
+    const { error } = await supabase.rpc("delete_plan_item", { p_item: row.id });
+    if (error) return { ok: false, error: dbError(error, "تعذّر حذف عنصر") };
+  }
+  for (const ch of changes) {
+    for (const it of ch.items) {
+      const r = await savePlanItem({ project, committee: p.data, part, item: it.id, title: it.title, meeting: ch.meeting, data: it.data });
+      if (!r.ok) return { ok: false, error: `${r.error} (${it.title || "عنصر بلا عنوان"})` };
+    }
+  }
+  return done(project, c);
+}
+
 export async function deletePlanItem(project: string, c: string, item: string): Promise<Result> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_plan_item", { p_item: item });
@@ -67,6 +98,15 @@ export async function submitParts(project: string, c: string, parts: string[], n
   const p = committee.safeParse(c);
   if (!p.success || parts.length === 0) return { ok: false, error: "اختر جزءاً مكتملاً واحداً على الأقل" };
   const supabase = await createClient();
+  // لا يُرفع جزء فيه بند ينقصه حقل أساسي
+  const { data: items } = await supabase.from("committee_plan_items").select("part, title, meeting_id, data")
+    .eq("project_id", project).eq("committee", p.data).in("part", parts);
+  for (const it of (items ?? []) as { part: string; title: string; meeting_id: string | null; data: PlanData }[]) {
+    const def = PLAN_PARTS[p.data].find((x) => x.key === it.part);
+    if (!def) continue;
+    const miss = missingCore(def, it);
+    if (miss.length) return { ok: false, error: `أكمل الأساسي في «${def.label}»: ${it.title} (ينقص ${miss.join("، ")})` };
+  }
   const { error } = await supabase.rpc("submit_plan_parts", {
     p_project: project, p_committee: p.data, p_parts: parts, p_note: note.trim().slice(0, 1000) || null,
   });
