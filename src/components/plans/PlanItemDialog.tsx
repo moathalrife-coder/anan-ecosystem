@@ -34,7 +34,6 @@ export function PlanItemDialog({
   const [meeting, setMeeting] = useState(item?.meeting_id ?? defaults?.meeting ?? "");
   const [vals, setVals] = useState<PlanData>(item?.data ?? defaults?.data ?? {});
   const [confirmDel, setConfirmDel] = useState(false);
-  const [more, setMore] = useState(false);
   const set = (k: string, v: PlanData[string] | undefined) =>
     setVals((x) => {
       const n = { ...x };
@@ -43,26 +42,7 @@ export function PlanItemDialog({
       return n;
     });
 
-  const shown = part.fields.filter((f) => fieldShown(f, vals));
-  const coreFields = shown.filter((f) => f.core);
-  const optFields = shown.filter((f) => !f.core);
-  const filled = (k: string) => vals[k] !== undefined;
-  const optCount = optFields.length + (part.meeting && !part.meetingCore ? 1 : 0);
-  const optFilled = optFields.filter((f) => filled(f.key)).length + (part.meeting && !part.meetingCore && meeting ? 1 : 0);
   const missing = missingCore(part, { title, meeting_id: meeting || null, data: vals });
-  const meetingField = (
-    <Field label="اللقاء" core={part.meetingCore} optional={!part.meetingCore} hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
-      <Select value={meeting} onChange={(e) => setMeeting(e.target.value)}>
-        <option value="">غير مرتبط بلقاء</option>
-        {meetings.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-      </Select>
-    </Field>
-  );
-  const renderField = (f: FieldDef) => (
-    <div key={f.key} className={wide(f) ? "sm:col-span-2" : ""}>
-      <FieldInput f={f} value={vals[f.key]} set={(v) => set(f.key, v)} sources={sources} editable={editable} />
-    </div>
-  );
 
   return (
     <Modal
@@ -101,43 +81,88 @@ export function PlanItemDialog({
         )
       }
     >
-      <fieldset disabled={!editable} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
-        {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
-        {editable && (
-          <p className="m-0 flex items-center gap-2 text-[13px] text-muted">
-            <span className="inline-flex items-center gap-2"><CoreMark /> أساسي</span>
-            <span className="inline-flex items-center gap-2 ms-3"><OptMark /> اختياري، تحت «تفاصيل إضافية»</span>
-          </p>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className={part.meeting ? "" : "sm:col-span-2"}>
-            <Field label={part.titleLabel} core>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={part.titlePlaceholder} />
-            </Field>
-          </div>
-          {part.meeting && part.meetingCore && meetingField}
-          {coreFields.map(renderField)}
-        </div>
-        {(optFields.length > 0 || (part.meeting && !part.meetingCore)) && (
-          <div className="rounded-[14px] border border-line">
-            <button type="button" onClick={() => setMore((x) => !x)} aria-expanded={more}
-              className="w-full flex items-center gap-3 px-4 min-h-12 bg-transparent border-0 cursor-pointer text-start font-[inherit] text-navy disabled:cursor-pointer">
-              <Icon name="chevron-down" size={18} className={`transition-transform ${more ? "rotate-180" : ""}`} />
-              <span className="font-semibold text-[14.5px]">تفاصيل إضافية</span>
-              <span className="text-[13px] text-muted">
-                {optCount} {optCount > 2 && optCount < 11 ? "حقول" : "حقلاً"}{optFilled > 0 ? ` · معبّأ ${optFilled}` : " · اختيارية"}
-              </span>
-            </button>
-            {more && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 px-4 pb-4 pt-1 border-t border-line">
-                {part.meeting && !part.meetingCore && meetingField}
-                {optFields.map(renderField)}
-              </div>
-            )}
-          </div>
-        )}
-      </fieldset>
+      <PlanItemBody part={part} meetings={meetings} sources={sources} editable={editable}
+        title={title} setTitle={setTitle} meeting={meeting} setMeeting={setMeeting} vals={vals} set={set} />
     </Modal>
+  );
+}
+
+/** حقول عنصر الخطة: الأساسي ظاهر، والاختياري تحت «تفاصيل إضافية». تستخدمها النافذة وصفحة اللقاء */
+export function PlanItemBody({
+  part, meetings, sources, editable, title, setTitle, meeting, setMeeting, vals, set, hideMeeting, hideLegend,
+}: {
+  part: PartDef;
+  meetings: { id: string; label: string }[];
+  sources: Sources;
+  editable: boolean;
+  title: string;
+  setTitle: (t: string) => void;
+  meeting: string;
+  setMeeting: (m: string) => void;
+  vals: PlanData;
+  set: (k: string, v: PlanData[string] | undefined) => void;
+  /** اللقاء محدد من الصفحة نفسها */
+  hideMeeting?: boolean;
+  hideLegend?: boolean;
+}) {
+  const [more, setMore] = useState(false);
+  const withMeeting = part.meeting && !hideMeeting;
+  const shown = part.fields.filter((f) => fieldShown(f, vals));
+  const coreFields = shown.filter((f) => f.core);
+  const optFields = shown.filter((f) => !f.core);
+  const optMeeting = withMeeting && !part.meetingCore;
+  const optCount = optFields.length + (optMeeting ? 1 : 0);
+  const optFilled = optFields.filter((f) => vals[f.key] !== undefined).length + (optMeeting && meeting ? 1 : 0);
+  const meetingField = (
+    <Field label="اللقاء" core={part.meetingCore} optional={!part.meetingCore} hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
+      <Select value={meeting} onChange={(e) => setMeeting(e.target.value)}>
+        <option value="">غير مرتبط بلقاء</option>
+        {meetings.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+      </Select>
+    </Field>
+  );
+  const renderField = (f: FieldDef) => (
+    <div key={f.key} className={wide(f) ? "sm:col-span-2" : ""}>
+      <FieldInput f={f} value={vals[f.key]} set={(v) => set(f.key, v)} sources={sources} editable={editable} />
+    </div>
+  );
+  return (
+    <fieldset disabled={!editable} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
+      {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
+      {editable && !hideLegend && (
+        <p className="m-0 flex items-center gap-2 text-[13px] text-muted">
+          <span className="inline-flex items-center gap-2"><CoreMark /> أساسي</span>
+          <span className="inline-flex items-center gap-2 ms-3"><OptMark /> اختياري، تحت «تفاصيل إضافية»</span>
+        </p>
+      )}
+      <div className={`grid grid-cols-1 gap-3 ${hideMeeting ? "" : "sm:grid-cols-2"}`}>
+        <div className={withMeeting && part.meetingCore ? "" : "sm:col-span-2"}>
+          <Field label={part.titleLabel} core>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={part.titlePlaceholder} />
+          </Field>
+        </div>
+        {withMeeting && part.meetingCore && meetingField}
+        {coreFields.map(renderField)}
+      </div>
+      {optCount > 0 && (
+        <div className="rounded-[14px] border border-line">
+          <button type="button" onClick={() => setMore((x) => !x)} aria-expanded={more}
+            className="w-full flex items-center gap-3 px-4 min-h-12 bg-transparent border-0 cursor-pointer text-start font-[inherit] text-navy disabled:cursor-pointer">
+            <Icon name="chevron-down" size={18} className={`transition-transform ${more ? "rotate-180" : ""}`} />
+            <span className="font-semibold text-[14.5px]">تفاصيل إضافية</span>
+            <span className="text-[13px] text-muted">
+              {optCount} {optCount > 2 && optCount < 11 ? "حقول" : "حقلاً"}{optFilled > 0 ? ` · معبّأ ${optFilled}` : " · اختيارية"}
+            </span>
+          </button>
+          {more && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 px-4 pb-4 pt-1 border-t border-line">
+              {optMeeting && meetingField}
+              {optFields.map(renderField)}
+            </div>
+          )}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
