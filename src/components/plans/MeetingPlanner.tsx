@@ -10,14 +10,14 @@ import { PlanItemBody, type Sources } from "@/components/plans/PlanItemDialog";
 import { missingCore, type PartDef, type PlanData, type PlanItem } from "@/lib/plans";
 
 export type PlannerMeeting = { id: string; date: string };
-type Draft = { id: string | null; title: string; data: PlanData };
+export type Draft = { id: string | null; title: string; data: PlanData };
 
 /**
  * «خطة اللقاءات»: جزء مرتبط باللقاءات (مثل خطة الجلسات) يُبنى في نافذة واحدة.
  * تبدأ بقائمة كل اللقاءات وعناوينها، وكل لقاء صفحة يتنقل بينها بالسابق والتالي.
  */
 export function MeetingPlanner({
-  part, meetings, items, sources, editable, pending, onClose, onSave, initialMeeting,
+  part, meetings, items, sources, editable, pending, onClose, onSave, initialMeeting, onPage,
 }: {
   part: PartDef;
   meetings: PlannerMeeting[];
@@ -29,12 +29,15 @@ export function MeetingPlanner({
   /** يحفظ عناصر اللقاءات التي تغيّرت */
   onSave: (changes: { meeting: string; items: Draft[] }[]) => void;
   initialMeeting?: number | null;
+  /** يُبلَّغ بالصفحة الحالية (لتبقى بعد الحفظ وإعادة التحميل) */
+  onPage?: (n: number | null) => void;
 }) {
   const [drafts, setDrafts] = useState<Record<string, Draft[]>>(() =>
     Object.fromEntries(meetings.map((m) => [m.id, items.filter((i) => i.meeting_id === m.id)
       .map((i) => ({ id: i.id, title: i.title, data: i.data }))])));
   const [dirty, setDirty] = useState<Set<string>>(new Set());
-  const [page, setPage] = useState<number | null>(initialMeeting ?? null);
+  const [page, setPageState] = useState<number | null>(initialMeeting ?? null);
+  const setPage = (n: number | null) => { setPageState(n); onPage?.(n); };
 
   const upd = (mid: string, fn: (list: Draft[]) => Draft[]) => {
     setDrafts((d) => ({ ...d, [mid]: fn(d[mid] ?? []) }));
@@ -50,7 +53,7 @@ export function MeetingPlanner({
     return miss.length ? { tone: "warning" as const, label: `ينقص ${miss.length}` } : { tone: "success" as const, label: "جاهزة" };
   };
   const ready = meetings.filter((m) => statusOf(m.id).tone === "success").length;
-  const save = () => onSave([...dirty].map((mid) => ({ meeting: mid, items: (drafts[mid] ?? []).filter((x) => x.title.trim()) })));
+  const save = () => onSave([...dirty].map((mid) => ({ meeting: mid, items: (drafts[mid] ?? []).filter((x) => x.id || x.title.trim()) })));
 
   const m = page !== null ? meetings[page] : null;
 

@@ -15,11 +15,12 @@ import { formatDate, formatSAR } from "@/lib/format";
 import { dayName, durTxt } from "@/lib/schedule";
 import { taskState } from "@/lib/team";
 import {
-  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, fieldText,
+  PLAN_PARTS, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, fieldText, missingCore,
   type PartDef, type PlanItem, type PlanStatus,
 } from "@/lib/plans";
 import { COMMITTEE_LABEL } from "@/lib/team";
 import { PlanItemDialog } from "@/components/plans/PlanItemDialog";
+import { MeetingPlanner } from "@/components/plans/MeetingPlanner";
 import { CopyMeetingDialog, CopyPastDialog } from "@/components/plans/CopyDialogs";
 import { LibraryCard } from "@/components/plans/LibraryCard";
 import { MediaRecsDialog, SiteCheckDialog, siteCheckSummary } from "@/components/plans/SiteTools";
@@ -30,7 +31,7 @@ import { DesignsBoard } from "@/components/needs/DesignsBoard";
 import type { Design, Need, StockItem } from "@/lib/needs";
 import {
   addMediaRecs, addSiteTemplate, archiveLibraryEntry, copyPlanItems, decidePart, deletePlanItem, generateMediaTasks,
-  rateLibraryEntry, removeSiteTemplate, saveLibraryEntry, savePlanItem, saveSiteChecks, submitParts,
+  rateLibraryEntry, removeSiteTemplate, saveLibraryEntry, saveMeetingPlan, savePlanItem, saveSiteChecks, submitParts,
 } from "@/app/(app)/projects/[id]/committees/[committee]/actions";
 
 type Data = Awaited<ReturnType<typeof getCommitteePlan>>;
@@ -73,6 +74,8 @@ export function CommitteeBoard({
   const parts = PLAN_PARTS[committee];
   const [sec, setSec] = useState<Sec>(initialSec ?? "plan");
   const [itemDlg, setItemDlg] = useState<{ part: PartDef; item: PlanItem | null } | null>(null);
+  const [planner, setPlanner] = useState<PartDef | null>(null);
+  const [plannerPage, setPlannerPage] = useState<number | null>(null);
   const [submitDlg, setSubmitDlg] = useState(false);
   const [returnDlg, setReturnDlg] = useState<PartDef | null>(null);
   const [copyDlg, setCopyDlg] = useState<{ part: PartDef; kind: "past" | "meeting" } | null>(null);
@@ -94,7 +97,11 @@ export function CommitteeBoard({
   const itemsOf = (p: string) => data.items.filter((i) => i.part === p);
   const approved = parts.filter((p) => statusOf(p.key) === "approved").length;
   const pct = Math.round((approved / parts.length) * 100);
-  const submittable = parts.filter((p) => ["draft", "returned"].includes(statusOf(p.key)) && itemsOf(p.key).length > 0);
+  /** بنود الجزء التي ينقصها حقل أساسي */
+  const incompleteOf = (p: PartDef) => itemsOf(p.key).filter((i) => missingCore(p, i).length > 0);
+  const openParts = parts.filter((p) => ["draft", "returned"].includes(statusOf(p.key)) && itemsOf(p.key).length > 0);
+  const submittable = openParts.filter((p) => incompleteOf(p).length === 0);
+  const blocked = openParts.filter((p) => incompleteOf(p).length > 0);
   const head = data.members.find((m) => m.is_head);
   const others = data.members.filter((m) => !m.is_head);
   const nOf = (id: string | null) => (id ? data.meetings.findIndex((m) => m.id === id) + 1 : 0);
@@ -274,6 +281,12 @@ export function CommitteeBoard({
                               <span className="flex flex-wrap items-center gap-2">
                                 <span className="font-semibold text-[15px]">{it.title}</span>
                                 {ml && <span className="text-[12px] text-blue bg-blue-tint rounded-full px-2 py-0.5">{ml}</span>}
+                                {(() => {
+                                  const miss = missingCore(p, it);
+                                  return miss.length > 0 && (
+                                    <span className="text-[12px] font-semibold text-accent-text bg-accent-tint rounded-full px-2 py-0.5">ناقص: {miss.join("، ")}</span>
+                                  );
+                                })()}
                               </span>
                               {preview.length > 0 && <span className="text-[13px] text-muted line-clamp-2 whitespace-pre-line">{preview.join(" · ")}</span>}
                             </button>
@@ -323,6 +336,12 @@ export function CommitteeBoard({
                     );
                   })()}
                   <div className="flex flex-wrap gap-2">
+                    {p.meeting && data.meetings.length > 1 && (editable || all.length > 0) && (
+                      <Button onClick={() => { setPlanner(p); setPlannerPage(mf ? data.meetings.findIndex((m) => m.id === mf) : null); }}>
+                        <Icon name="calendar" size={16} />
+                        {editable ? "خطة اللقاءات" : "عرض خطة اللقاءات"}
+                      </Button>
+                    )}
                     {editable && (
                       <Button variant="ghost" onClick={() => setItemDlg({ part: p, item: null })}>
                         <Icon name="plus" size={16} />
@@ -425,6 +444,11 @@ export function CommitteeBoard({
                   <Icon name="send" size={18} />
                   رفع الأجزاء المكتملة للاعتماد
                 </Button>
+              )}
+              {canSubmit && blocked.length > 0 && (
+                <Caption>
+                  لا يُرفع قبل إكمال الأساسي: {blocked.map((p) => `${p.label} (${incompleteOf(p).length})`).join("، ")}.
+                </Caption>
               )}
               {canWrite && !canSubmit && <Caption>يرفع الخطة مسؤول اللجنة.</Caption>}
             </Card>
@@ -586,6 +610,22 @@ export function CommitteeBoard({
           pending={pending}
           onClose={() => setRecsDlg(false)}
           onAdd={(recs) => run(() => addMediaRecs(projectId, recs), () => setRecsDlg(false))}
+        />
+      )}
+
+      {planner && (
+        <MeetingPlanner
+          key={`${planner.key}:${itemsOf(planner.key).map((i) => `${i.id}${i.title}`).join("|")}`}
+          part={planner}
+          meetings={data.meetings.map((m) => ({ id: m.id, date: `${dayName(m.meeting_date)} ${formatDate(m.meeting_date)}` }))}
+          items={itemsOf(planner.key)}
+          initialMeeting={plannerPage}
+          onPage={setPlannerPage}
+          sources={sources}
+          editable={canWrite && ["draft", "returned"].includes(statusOf(planner.key))}
+          pending={pending}
+          onClose={() => setPlanner(null)}
+          onSave={(changes) => run(() => saveMeetingPlan(projectId, committee, planner.key, changes))}
         />
       )}
 
