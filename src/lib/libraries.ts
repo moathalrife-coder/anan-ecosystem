@@ -56,7 +56,7 @@ export type LibRating = { project_id: string; rating: string; note: string | nul
 export type LibEntry = {
   id: string; kind: LibKind; title: string; data: PlanData; created_by: string | null; project_id: string | null;
   created_at: string;
-  /** صاحب الإضافة، يظهر اسمه شكراً له */
+  /** صاحب الإضافة: اسمه لقسمه، وإلا «من قسم البنين/البنات» */
   creator: { full_name: string } | null;
   /** المشروع الذي أُضيف منه (يظهر لمن يرى المشروع فقط) */
   origin: { name: string } | null;
