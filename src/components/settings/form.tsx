@@ -10,10 +10,19 @@ export function CoreMark() {
   return <span className="inline-block w-2.5 h-2.5 rounded-[3px] bg-accent flex-none" aria-hidden />;
 }
 
-export function Field({ label, hint, core, children }: { label: string; hint?: ReactNode; core?: boolean; children: ReactNode }) {
+/** علامة الحقل الاختياري: نقطة كحلية صغيرة */
+export function OptMark() {
+  return <span className="inline-block w-2 h-2 rounded-full bg-navy flex-none" aria-hidden />;
+}
+
+export function Field({ label, hint, core, optional, children }: {
+  label: string; hint?: ReactNode; core?: boolean; optional?: boolean; children: ReactNode;
+}) {
   return (
     <label className={`flex flex-col gap-1.5 text-[14px] font-semibold text-navy min-w-0`}>
-      {core ? <span className="inline-flex items-center gap-2"><CoreMark />{label}<span className="sr-only"> (أساسي)</span></span> : label}
+      {core ? <span className="inline-flex items-center gap-2"><CoreMark />{label}<span className="sr-only"> (أساسي)</span></span>
+        : optional ? <span className="inline-flex items-center gap-2"><OptMark />{label}<span className="sr-only"> (اختياري)</span></span>
+        : label}
       {children}
       {hint && <span className="text-[13px] font-normal text-muted">{hint}</span>}
     </label>

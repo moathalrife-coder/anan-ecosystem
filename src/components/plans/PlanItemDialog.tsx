@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Pill } from "@/components/ui/Pill";
 import { Caption } from "@/components/ui/Card";
-import { CoreMark, Field, Input, Select, Textarea } from "@/components/settings/form";
+import { CoreMark, OptMark, Field, Input, Select, Textarea } from "@/components/settings/form";
 import {
   SITUATIONS, fieldShown, missingCore,
   type FieldDef, type PartDef, type PlanData, type PlanItem, type SubField,
@@ -51,7 +51,7 @@ export function PlanItemDialog({
   const optFilled = optFields.filter((f) => filled(f.key)).length + (part.meeting && !part.meetingCore && meeting ? 1 : 0);
   const missing = missingCore(part, { title, meeting_id: meeting || null, data: vals });
   const meetingField = (
-    <Field label="اللقاء" core={part.meetingCore} hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
+    <Field label="اللقاء" core={part.meetingCore} optional={!part.meetingCore} hint={meetings.length === 0 ? "لا لقاءات في الجدول بعد." : undefined}>
       <Select value={meeting} onChange={(e) => setMeeting(e.target.value)}>
         <option value="">غير مرتبط بلقاء</option>
         {meetings.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
@@ -105,7 +105,8 @@ export function PlanItemDialog({
         {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
         {editable && (
           <p className="m-0 flex items-center gap-2 text-[13px] text-muted">
-            <CoreMark /> الحقول ذات المربع البرتقالي أساسية، والباقي اختياري تحت «تفاصيل إضافية».
+            <span className="inline-flex items-center gap-2"><CoreMark /> أساسي</span>
+            <span className="inline-flex items-center gap-2 ms-3"><OptMark /> اختياري، تحت «تفاصيل إضافية»</span>
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -155,7 +156,7 @@ function FieldInput({ f, value, set, sources, editable }: {
     case "select": {
       const sit = f.key === "situation_kind" ? SITUATIONS.find((x) => x.label === s)?.hint : undefined;
       return (
-        <Field label={f.label} core={f.core} hint={sit ?? f.hint}>
+        <Field label={f.label} core={f.core} optional={!f.core} hint={sit ?? f.hint}>
           <div className="flex flex-wrap gap-2">
             {f.options.map((o) => <Pill key={o} on={s === o} onClick={() => set(s === o ? undefined : o)} disabled={!editable}>{o}</Pill>)}
           </div>
@@ -166,26 +167,26 @@ function FieldInput({ f, value, set, sources, editable }: {
       return <MultiInput f={f} value={arr} set={set} sources={sources} editable={editable} />;
     case "list":
       return (
-        <Field label={f.label} core={f.core} hint={f.hint}>
+        <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
           <ListInput value={arr} set={set} addLabel={f.addLabel} placeholder={f.placeholder} max={f.max ?? 20} editable={editable} />
         </Field>
       );
     case "rows":
       return (
-        <Field label={f.label} core={f.core} hint={f.hint}>
+        <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
           <RowsInput value={Array.isArray(value) ? (value as Record<string, string>[]) : []} set={set}
             fields={f.fields} addLabel={f.addLabel} rowLabel={f.rowLabel} max={f.max ?? 20} editable={editable} />
         </Field>
       );
     case "textarea":
       return (
-        <Field label={f.label} core={f.core} hint={f.hint}>
+        <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
           <Textarea value={s} onChange={(e) => set(e.target.value)} placeholder={f.placeholder} maxLength={4000} />
         </Field>
       );
     default:
       return (
-        <Field label={f.label} core={f.core} hint={f.hint}>
+        <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
           <Input type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "time" ? "time" : "text"}
             inputMode={f.type === "number" ? "decimal" : undefined} min={f.type === "number" ? 0 : undefined}
             value={s} onChange={(e) => set(e.target.value)} placeholder={f.placeholder} maxLength={300} />
@@ -212,7 +213,7 @@ function MultiInput({ f, value, set, sources, editable }: {
   };
   const empty = f.source === "goals" ? "لا أهداف في بطاقة المشروع." : f.source === "committees" ? "لا لجان أخرى مفعّلة." : "";
   return (
-    <Field label={f.label} core={f.core} hint={f.hint}>
+    <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
       <div className="flex flex-col gap-2">
         {opts.length === 0 && empty ? <span className="text-[13px] text-muted">{empty}</span> : (
           <div className="flex flex-wrap gap-2">
@@ -276,7 +277,7 @@ function RowsInput({ value, set, fields, addLabel, rowLabel, max, editable }: {
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const sub = (s: SubField, r: Record<string, string>, i: number) => (
     <div key={s.key} className={s.type === "select" && s.options.length > 3 ? "sm:col-span-2" : ""}>
-      <Field label={s.label}>
+      <Field label={s.label} core={hasCore && s.core} optional={hasCore && !s.core}>
         {s.type === "select" ? (
           <div className="flex flex-wrap gap-2">
             {s.options.map((o) => (
