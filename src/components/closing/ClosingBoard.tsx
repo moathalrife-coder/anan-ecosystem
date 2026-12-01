@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -65,7 +66,7 @@ export function ClosingBoard(props: {
 
   const kpis: [string, string, string][] = [
     ["الأهداف المتحققة", `${goals.filter((g) => g.level === "achieved").length} من ${goals.length}`, `${goals.filter((g) => g.level === "partial").length} جزئياً`],
-    ["الرضا العام", overall ? `${overall} من 5` : "—", raters ? `${count("participant")} مشاركاً و${count("guardian")} ولي أمر` : "لم يصل تقييم بعد"],
+    ["الرضا العام", overall ? `${overall} من 5` : "—", raters ? `${arCount(count("participant"), ["مشارك واحد", "مشاركان", "مشاركين", "مشاركاً"])} و${arCount(count("guardian"), ["ولي أمر واحد", "وليا أمر", "أولياء أمور", "ولي أمر"])}` : "لم يصل تقييم بعد"],
     ["تقييم الفريق", `${rated.filter((t) => t.rating).length} من ${rated.length}`, "أ إلى د"],
   ];
 
@@ -105,7 +106,7 @@ export function ClosingBoard(props: {
           <Section order={0} title="تحقق أهداف المشروع" lead="الأهداف من بطاقة المشروع. حدد لكل هدف هل تحقق.">
             <Surface className="py-1">
               {goals.length === 0 ? (
-                <p className="m-0 py-4 text-[14px] text-muted">لا أهداف مكتوبة في البطاقة.</p>
+                <p className="m-0 py-4 text-[14px] text-muted">لا أهداف مكتوبة في البطاقة، فلا يلزم تقييمها.</p>
               ) : (
                 <ul className="m-0 p-0 list-none flex flex-col">
                   {goals.map((g, i) => (
@@ -149,7 +150,7 @@ export function ClosingBoard(props: {
                     <div key={w} className="flex flex-col gap-3">
                       <span className="flex items-center justify-between gap-2 text-[14px]">
                         <b>{WHO_LABEL[w]}</b>
-                        <span className="text-muted">{count(w)} مقيّماً</span>
+                        <span className="text-muted">{arCount(count(w), ["مقيّم واحد", "مقيّمان", "مقيّمين", "مقيّماً"])}</span>
                       </span>
                       {count(w) === 0 ? (
                         <span className="text-[14px] text-muted">لم يصل تقييم بعد.</span>
@@ -318,7 +319,7 @@ function FeedbackLinks({ forms, base, project, pending, onOpen, onClose }: {
             : `شاركنا رأيك في برنامج ${project}، التقييم لا يتجاوز دقيقة: ${url}`;
           return (
             <div key={w} className="rounded-[10px] bg-surface p-3 flex flex-col gap-2">
-              <b className="text-[14px]">رابط {WHO_LABEL[w]}</b>
+              <b className="text-[14px]">رابط {w === "participant" ? "المشاركين" : WHO_LABEL[w]}</b>
               <code dir="ltr" className="block rounded-[8px] bg-page px-2.5 py-1.5 text-[12px] break-all text-start">{url}</code>
               <div className="flex flex-wrap gap-2">
                 <Button variant="ghost" onClick={() => {
@@ -462,8 +463,8 @@ function ReportView(props: {
       )}
       {st && (
         <p className="m-0 text-[13px] text-muted">
-          الفريق {st.team} في {st.committees} لجان · {st.decisions} قرارات في الاجتماعات · {st.changes} تغييرات مسجلة · {st.media} مادة إعلامية
-          {props.raters ? ` · الرضا العام ${overallOf(props.scores) ?? "—"} من 5 (${props.raters} مقيّماً)` : ""}
+          الفريق: {arCount(st.team, ["مشرف واحد", "مشرفان", "مشرفين", "مشرفاً"])} في {arCount(st.committees, ["لجنة واحدة", "لجنتين", "لجان", "لجنة"])} · قرارات الاجتماعات: {st.decisions} · التغييرات المسجلة: {st.changes} · المواد الإعلامية: {st.media}
+          {props.raters ? ` · الرضا العام ${overallOf(props.scores) ?? "—"} من 5 (${arCount(props.raters, ["مقيّم واحد", "مقيّمان", "مقيّمين", "مقيّماً"])})` : ""}
         </p>
       )}
 

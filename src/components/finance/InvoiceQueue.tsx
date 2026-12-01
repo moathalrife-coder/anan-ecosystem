@@ -93,7 +93,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, acco
 
   return (
     <div className="flex flex-col gap-8">
-      <Section order={0} title="وين وصلنا" lead={waitingCount ? `${waitingCount} ${waitingCount === 1 ? "طلب ينتظر" : "طلبات تنتظر"} القرار عبر المشاريع.` : "لا شيء ينتظر القرار الآن."}>
+      <Section order={0} title="وين وصلنا" lead={waitingCount ? `${waitingCount === 1 ? "طلب واحد ينتظر" : waitingCount === 2 ? "طلبان ينتظران" : waitingCount <= 10 ? `${waitingCount} طلبات تنتظر` : `${waitingCount} طلباً ينتظر`} قرارك عبر المشاريع (فواتير، تحويلات، استرداد).` : "لا شيء ينتظر القرار الآن."}>
         <Surface className="py-5">
           <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4">
             {stats.map((s) => (

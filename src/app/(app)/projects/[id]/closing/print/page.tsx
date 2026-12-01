@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { arCount } from "@/lib/marketing";
 import Link from "next/link";
 import { getProject } from "@/lib/data/projects";
 import { getClosing } from "@/lib/data/closing";
@@ -74,8 +75,8 @@ export default async function ReportPrint({ params, searchParams }: PageProps<"/
         {!parents && block("ما يحتاج تحسيناً", r?.improve ?? [])}
         {!parents && block("التوصيات", (st?.recommendations ?? []).map((x) => x.body))}
         {!parents && st && block("الفريق والعمل", [
-          `${st.team} من الفريق في ${st.committees} لجان`, `${st.decisions} قرارات في الاجتماعات`,
-          `${st.changes} تغييرات مسجلة`, `${st.media} مادة إعلامية`,
+          `الفريق: ${arCount(st.team, ["مشرف واحد", "مشرفان", "مشرفين", "مشرفاً"])} في ${arCount(st.committees, ["لجنة واحدة", "لجنتين", "لجان", "لجنة"])}`, `قرارات الاجتماعات: ${st.decisions}`,
+          `التغييرات المسجلة: ${st.changes}`, `المواد الإعلامية: ${st.media}`,
         ])}
         {r?.leader_note && (
           <div className="flex flex-col gap-1 break-inside-avoid">

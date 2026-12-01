@@ -39,6 +39,7 @@ export default async function ProjectNeedsPage({ params }: PageProps<"/projects/
         requestCommittees={writable}
         canCancel={writable}
         processable={processor ? [id] : []}
+        logisticsOff={!p.active_committees.includes("logistics")}
       />
       <DesignsBoard designs={designs} meetings={meetingOpts} canRequest={false} canApprove={writable} isVendor={false} />
     </>
