@@ -210,7 +210,7 @@ export function MediaBoard(p: Props) {
                           </span>
                         )}
                         {i.featured && (
-                          <span className="absolute top-2 start-2 inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[12px] font-semibold bg-orange text-white">
+                          <span className="absolute top-2 start-2 inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[12px] font-semibold bg-orange text-on-accent">
                             <Icon name="star" size={14} />للنشر
                           </span>
                         )}

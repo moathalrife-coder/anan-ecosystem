@@ -126,7 +126,7 @@ export function ParticipantsBoard({
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
             className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[10px] text-[14px] cursor-pointer border ${sec === k ? "bg-navy text-white border-navy font-semibold" : "bg-surface text-navy border-line-strong"}`}>
             {l}
-            {n ? <span className={`min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center ${sec === k ? "bg-white text-navy" : "bg-orange text-white"}`}>{n}</span> : null}
+            {n ? <span className={`min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center ${sec === k ? "bg-white text-navy" : "bg-orange text-on-accent"}`}>{n}</span> : null}
           </button>
         ))}
         <span className="flex-1" />

@@ -12,7 +12,7 @@ import { ROLE_LABEL, describeAssignment, type NavItem } from "@/lib/roles";
 import type { CurrentUser } from "@/lib/auth/session";
 
 const onNavyBtn =
-  "inline-flex items-center justify-center gap-2 min-h-10 rounded-[12px] text-white font-semibold text-[14px]";
+  "inline-flex items-center justify-center gap-2 min-h-10 rounded-full text-white font-semibold text-[14px]";
 
 function RoleItems({ user }: { user: CurrentUser }) {
   return (
@@ -50,7 +50,7 @@ export function Header({
   // الدليل يشرح الإجراءات الداخلية، فلا يظهر لجهة التصميم الخارجية وحدها
   const guide = !(user.roles.length > 0 && user.roles.every((r) => r === "design_vendor"));
   return (
-    <header className="no-print max-w-[1416px] mx-auto bg-navy-soft rounded-[20px] h-16 px-3 sm:px-5 flex items-center gap-3 sm:gap-4 text-white">
+    <header className="no-print max-w-[1416px] mx-auto bg-primary rounded-full h-16 px-3 sm:px-5 shadow-[var(--shadow-card)] flex items-center gap-3 sm:gap-4 text-white">
       {/* زر القائمة: تحت 560px فقط */}
       <DropMenu
         className="sm:hidden"
@@ -158,7 +158,7 @@ export function Header({
 
         <DropMenu
           summaryLabel="حسابي"
-          summaryClassName="w-10 h-10 rounded-full bg-[#8eaddf] text-navy inline-flex items-center justify-center font-semibold text-[15px]"
+          summaryClassName="w-10 h-10 rounded-full bg-accent-tint text-navy inline-flex items-center justify-center font-semibold text-[15px]"
           summary={<span aria-hidden>{initial}</span>}
           panelClassName="end-0 w-[min(300px,calc(100vw-24px))]"
         >

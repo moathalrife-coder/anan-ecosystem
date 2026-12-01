@@ -62,7 +62,7 @@ export default async function MarketingPrint({ params }: PageProps<"/projects/[i
           </div>
           <span className="text-[14px] text-on-navy">{STAGE_LABEL[p.stage_level]}{p.type ? ` · ${p.type.name}` : ""}</span>
           <h1 className="m-0 font-display font-bold text-[34px] sm:text-[40px] leading-tight">{p.name}</h1>
-          {f.tagline && <p className="m-0 text-[20px] text-orange font-semibold">{f.tagline}</p>}
+          {f.tagline && <p className="m-0 text-[20px] text-accent-text font-semibold">{f.tagline}</p>}
           {range && <span className="text-[15px] text-on-navy-strong">{range}</span>}
         </div>
         {f.goals.length > 0 && (

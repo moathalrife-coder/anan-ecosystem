@@ -113,7 +113,7 @@ export function ProposalSheet({
             <div className="border border-line rounded-[12px] overflow-x-auto">
               <table className="w-full border-collapse text-[14px]">
                 <thead>
-                  <tr className="bg-[#e8eef8] text-muted">
+                  <tr className="bg-surface-2 text-muted">
                     <th className="text-start font-semibold px-3 py-2.5">البند</th>
                     <th className="text-start font-semibold px-3 py-2.5">ملاحظة المقترِح</th>
                     <th className="text-end font-semibold px-3 py-2.5">المبلغ</th>

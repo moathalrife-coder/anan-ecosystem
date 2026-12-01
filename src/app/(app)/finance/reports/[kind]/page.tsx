@@ -89,7 +89,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
           <div className="border border-line rounded-[12px] overflow-x-auto print:overflow-visible">
             <table className="w-full border-collapse text-[14px] print:text-[11px]">
               <thead>
-                <tr className="bg-[#e8eef8] text-muted">
+                <tr className="bg-surface-2 text-muted">
                   {r.columns.map((c) => (
                     <th key={c.label} className={`text-start font-semibold px-3 py-2.5 whitespace-nowrap print:whitespace-normal ${c.wide ? "min-w-[160px] print:min-w-0" : ""}`}>{c.label}</th>
                   ))}
@@ -103,7 +103,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
                   {g.rows.map((row, k) => (
                     <tr key={k} className="border-t border-line align-top">
                       {row.map((c, j) => (
-                        <td key={j} className={`px-3 py-2 ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-orange font-semibold" : ""}`}>
+                        <td key={j} className={`px-3 py-2 ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-accent-text font-semibold" : ""}`}>
                           {cell(c, r.columns[j]?.money)}
                         </td>
                       ))}
@@ -111,7 +111,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
                   ))}
                   {g.total && (
                     <tr className="border-t border-line bg-page font-semibold">
-                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-orange" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                     </tr>
                   )}
                 </tbody>
@@ -119,7 +119,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
               {r.total && (
                 <tfoot>
                   <tr className="border-t-2 border-navy bg-blue-tint font-bold text-navy">
-                    {r.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-orange" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                    {r.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                   </tr>
                 </tfoot>
               )}

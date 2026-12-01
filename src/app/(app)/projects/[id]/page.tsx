@@ -75,7 +75,7 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
                   aria-current={isCur ? "step" : undefined}
                   className="min-w-0 flex flex-col gap-2 p-1.5 -m-1.5 rounded-[10px] no-underline text-navy hover:bg-soft transition-colors"
                 >
-                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-[#e8eef8]"}`}>
+                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-surface-2"}`}>
                     <span
                       className={`motion-fill block h-full rounded-full ${isCur ? "bg-orange" : "bg-blue"}`}
                       style={{ width: `${fill}%`, "--i": i } as React.CSSProperties}
@@ -251,7 +251,7 @@ function Featured({ href, icon, badge, title, meta, action }: {
         <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
         <span className="text-[13px] text-muted">{meta}</span>
       </span>
-      <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
+      <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-navy">
         {action}
         <Icon name="forward" size={18} />
       </span>

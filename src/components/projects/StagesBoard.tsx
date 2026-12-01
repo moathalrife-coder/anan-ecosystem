@@ -82,11 +82,11 @@ export function StagesBoard(p: Props) {
                 sel ? "border-blue bg-blue-tint" : "border-transparent hover:bg-page"
               }`}
             >
-              <span className={`h-1.5 rounded-full ${done ? "bg-[#0d7a63]" : cur ? "bg-orange" : "bg-[#e8eef8]"}`} />
+              <span className={`h-1.5 rounded-full ${done ? "bg-[#0d7a63]" : cur ? "bg-orange" : "bg-surface-2"}`} />
               <span className="flex items-center gap-2">
                 <span
                   className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] font-semibold flex-none ${
-                    done ? "bg-success-bg text-[#0d7a63]" : cur ? "bg-orange text-navy" : "bg-[#e8eef8] text-muted"
+                    done ? "bg-success-bg text-[#0d7a63]" : cur ? "bg-orange text-navy" : "bg-surface-2 text-muted"
                   }`}
                 >
                   {done ? <Icon name="check" size={14} /> : n}
@@ -159,7 +159,7 @@ export function StagesBoard(p: Props) {
             <Stat label="ناقص" value={st.missing} tone={st.missing ? "text-danger" : "text-muted"} />
             <Stat label="الجاهزية" value={`${st.pct}٪`} tone="text-navy" />
           </div>
-          <div className="h-2 rounded-full bg-[#e8eef8] overflow-hidden" aria-hidden>
+          <div className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
             <div className="h-full bg-[#0d7a63] rounded-full" style={{ width: `${st.pct}%` }} />
           </div>
 

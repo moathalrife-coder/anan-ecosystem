@@ -273,7 +273,7 @@ function ScoreBar({ s }: { s: ScoreRow }) {
         <span className="font-semibold">{s.q}</span>
         <b className="font-display">{s.v ?? "—"} من 5</b>
       </span>
-      <span className="h-2 rounded-full bg-[#dfe6f2] overflow-hidden" aria-hidden>
+      <span className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
         <span className="block h-full rounded-full bg-blue" style={{ width: w }} />
       </span>
     </li>

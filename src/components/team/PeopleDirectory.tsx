@@ -58,7 +58,7 @@ export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]
           <ul className="m-0 p-0 list-none flex flex-col">
             {shown.map((p) => (
               <li key={p.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 border-t border-line first:border-t-0">
-                <span className="w-10 h-10 rounded-full bg-[#8eaddf] text-navy inline-flex items-center justify-center font-semibold flex-none">
+                <span className="w-10 h-10 rounded-full bg-accent-tint text-navy inline-flex items-center justify-center font-semibold flex-none">
                   {p.full_name.charAt(0)}
                 </span>
                 <span className="flex-1 min-w-[180px] flex flex-col gap-0.5">

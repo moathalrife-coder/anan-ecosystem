@@ -153,7 +153,7 @@ export function CommitteeBoard({
             <span className="text-muted">اكتمال الخطة (الأجزاء المعتمدة)</span>
             <b>{pct}%</b>
           </span>
-          <span className="h-2 rounded-full bg-[#dfe6f2] overflow-hidden" aria-hidden>
+          <span className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
             <span className="block h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
           </span>
         </div>

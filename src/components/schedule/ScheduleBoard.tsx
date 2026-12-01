@@ -310,7 +310,7 @@ export function ScheduleBoard({
               </span>
               <span className="text-muted">المستخدم {durTxt(total)} من {durTxt(cap)}</span>
             </div>
-            <span className="h-2 rounded-full bg-[#dfe6f2] overflow-hidden" aria-hidden>
+            <span className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
               <span
                 className="block h-full rounded-full"
                 style={{ width: `${Math.min(100, Math.round((total / cap) * 100))}%`, background: left < 0 ? "#c22b33" : left === 0 ? "#1baf7a" : "#3560ac" }}

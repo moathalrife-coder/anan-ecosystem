@@ -69,7 +69,7 @@ function ProjectRow({ p }: { p: FinanceProjectView }) {
             </span>
           </span>
           <span className="flex flex-col items-end gap-1 flex-none">
-            <span className={`text-[15px] font-semibold whitespace-nowrap ${over ? "text-orange" : ""}`}>{formatSAR(Math.abs(p.remaining))}</span>
+            <span className={`text-[15px] font-semibold whitespace-nowrap ${over ? "text-accent-text" : ""}`}>{formatSAR(Math.abs(p.remaining))}</span>
             <span className="text-[13px] text-muted">{over ? "تجاوز" : "متبقٍ"}</span>
           </span>
         </span>

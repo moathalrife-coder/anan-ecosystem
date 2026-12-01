@@ -174,7 +174,7 @@ export function TasksBoard(p: Props) {
               {committeeOf(next.committee)} · {next.status === "returned" ? "مُعادة للتعديل" : dueText(next.due_on, p.today)}
             </span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
+          <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-navy">
             {next.status === "returned" ? "تعديل وتسليم" : "فتح المهمة"}
             <Icon name="forward" size={18} />
           </span>
@@ -184,7 +184,7 @@ export function TasksBoard(p: Props) {
       {/* أدوات العرض والتصفية: سطر هادئ بلا صندوق */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-[12px] bg-[#e8eef8] p-1" role="group" aria-label="طريقة العرض">
+          <div className="inline-flex rounded-[12px] bg-surface-2 p-1" role="group" aria-label="طريقة العرض">
             {(
               [
                 ["list", "قائمة", "checklist"],
@@ -314,7 +314,7 @@ export function TasksBoard(p: Props) {
           {STATUS_COLS.map((c) => {
             const rows = shown.filter((t) => t.status === c.key);
             return (
-              <section key={c.key} className="rounded-[16px] bg-[#e8eef8] p-2.5 flex flex-col gap-2 min-w-0">
+              <section key={c.key} className="rounded-[16px] bg-surface-2 p-2.5 flex flex-col gap-2 min-w-0">
                 <h2 className="m-0 px-1 text-[14px] font-semibold flex justify-between">
                   {c.label}
                   <span className="text-muted">{rows.length}</span>
