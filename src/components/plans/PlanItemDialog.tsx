@@ -105,7 +105,7 @@ export function PlanItemDialog({
         {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
         {editable && (
           <p className="m-0 flex items-center gap-2 text-[13px] text-muted">
-            <CoreMark /> الحقول الملوّنة أساسية، والباقي اختياري تحت «تفاصيل إضافية».
+            <CoreMark /> الحقول ذات المربع البرتقالي أساسية، والباقي اختياري تحت «تفاصيل إضافية».
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
