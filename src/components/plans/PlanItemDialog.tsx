@@ -104,8 +104,8 @@ export function PlanItemDialog({
       <fieldset disabled={!editable} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
         {!editable && <Caption>هذا الجزء مرفوع أو معتمد، فهو للقراءة فقط.</Caption>}
         {editable && (
-          <p className="m-0 flex items-center gap-2 flex-wrap text-[13px] text-muted">
-            <CoreMark /> يكفي تعبئة الأساسي، والباقي اختياري تحت «تفاصيل إضافية».
+          <p className="m-0 flex items-center gap-2 text-[13px] text-muted">
+            <CoreMark /> الحقول الملوّنة أساسية، والباقي اختياري تحت «تفاصيل إضافية».
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
