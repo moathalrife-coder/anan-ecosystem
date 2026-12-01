@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { navFor } from "@/lib/roles";
 import { getNotifications } from "@/lib/data/notifications";
 import { TourProvider } from "@/components/tour/Tour";
+import { Live } from "@/components/shell/Live";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <TourProvider enabled={guide}>
     <div className="min-h-dvh p-3 box-border">
       <ImpersonationBanner user={user} />
+      <Live userId={user.id} />
       <Header user={user} nav={nav} notices={notices} />
       <div className="max-w-[1416px] mx-auto mt-4 flex gap-4 items-start">
         <Rail items={nav} />

@@ -9,6 +9,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { canWriteProject, isLocked } from "@/lib/proposals";
 import { COMMITTEES, type Committee } from "@/lib/team";
 import { CommitteeBoard } from "@/components/plans/CommitteeBoard";
+import { getQuizzes } from "@/lib/data/quizzes";
+import { PLAN_PARTS } from "@/lib/plans";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]/committees/[committee]">): Promise<Metadata> {
   const { committee } = await params;
@@ -21,9 +23,11 @@ export default async function CommitteePage({ params, searchParams }: PageProps<
   const def = COMMITTEES.find((c) => c.key === committee);
   if (!def) notFound();
   const c = def.key as Committee;
-  const [user, project, data, rules, needs, stock, designs] = await Promise.all([
+  const hasQuiz = PLAN_PARTS[c].some((p) => p.fields.some((f) => f.key === "prepost"));
+  const [user, project, data, rules, needs, stock, designs, quizzes] = await Promise.all([
     getCurrentUser(), getProject(id), getCommitteePlan(id, c), getRules(),
     listNeeds(id, c === "logistics" ? undefined : c), getStock(), listDesigns(id, c),
+    hasQuiz ? getQuizzes(id) : Promise.resolve([]),
   ]);
   const p = project!;
   const editor = canWriteProject(user.id, user.assignments, p);
@@ -44,6 +48,7 @@ export default async function CommitteePage({ params, searchParams }: PageProps<
       designs={designs}
       initialSec={sp.sec === "needs" || sp.sec === "designs" ? sp.sec : undefined}
       openDesign={typeof sp.d === "string" ? sp.d : undefined}
+      quizzes={quizzes.filter((q) => q.committee === c)}
     />
   );
 }

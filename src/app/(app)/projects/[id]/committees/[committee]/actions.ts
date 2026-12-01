@@ -260,3 +260,12 @@ export async function addMediaRecs(project: string, recs: { title: string; kind:
   }
   return done(project, "media");
 }
+
+/** فتح رابط الأسئلة القبلية أو البعدية لجلسة، أو إغلاقه */
+export async function setQuizPhase(project: string, c: string, item: string, phase: "pre" | "post" | "closed"): Promise<Result> {
+  if (!z.uuid().safeParse(item).success || !["pre", "post", "closed"].includes(phase)) return { ok: false, error: "بيانات غير صالحة" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("open_quiz", { p_item: item, p_phase: phase });
+  if (error) return { ok: false, error: dbError(error, "تعذّر فتح الرابط") };
+  return done(project, c);
+}

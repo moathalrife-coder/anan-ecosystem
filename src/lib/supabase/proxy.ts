@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/invite", "/reset-password", "/auth", "/f"];
+const PUBLIC_PATHS = ["/login", "/invite", "/reset-password", "/auth", "/f", "/q"];
 
 /** يحدّث جلسة Supabase ويحوّل غير المسجلين إلى صفحة الدخول. */
 export async function updateSession(request: NextRequest) {

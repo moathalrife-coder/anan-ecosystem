@@ -10,6 +10,7 @@ import { CoreMark, OptMark, Field, Input, Select, Textarea } from "@/components/
 import {
   SITUATIONS, fieldShown, missingCore,
   type FieldDef, type PartDef, type PlanData, type PlanItem, type SubField,
+  asRows,
 } from "@/lib/plans";
 
 export type Sources = { goals: string[]; committees: string[] };
@@ -199,7 +200,7 @@ function FieldInput({ f, value, set, sources, editable }: {
     case "rows":
       return (
         <Field label={f.label} core={f.core} optional={!f.core} hint={f.hint}>
-          <RowsInput value={Array.isArray(value) ? (value as Record<string, string>[]) : []} set={set}
+          <RowsInput value={asRows(f, value)} set={set}
             fields={f.fields} addLabel={f.addLabel} rowLabel={f.rowLabel} max={f.max ?? 20} editable={editable} />
         </Field>
       );

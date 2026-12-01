@@ -71,8 +71,17 @@ const PREPOST: FieldDef[] = [
   { key: "prepost", label: "الأسئلة القبلية والبعدية", type: "select", options: YES_NO },
   { key: "pre_when", label: "القبلية تُرسل", type: "select", options: ["قبل اللقاء بيوم", "بداية الجلسة"], when: { key: "prepost", is: "يوجد" } },
   { key: "post_when", label: "البعدية تُرسل", type: "select", options: ["نهاية الجلسة", "بعد اللقاء بيوم"], when: { key: "prepost", is: "يوجد" } },
-  { key: "questions", label: "الأسئلة", type: "list", addLabel: "سؤال", placeholder: "نص السؤال", max: 15,
-    hint: "تُرسل برابط للمشاركين، وتظهر المقارنة في تقرير اللجنة.", when: { key: "prepost", is: "يوجد" } },
+  { key: "questions", label: "الأسئلة", type: "rows", addLabel: "سؤال", rowLabel: "السؤال", max: 15,
+    hint: "لكل سؤال خياران إلى أربعة بالترتيب، والإجابة الصحيحة. تُرسل برابط للمشاركين بلا أسماء، وتظهر المقارنة قبل وبعد في الجلسة.",
+    when: { key: "prepost", is: "يوجد" },
+    fields: [
+      { key: "q", label: "السؤال", type: "text", core: true },
+      { key: "a", label: "الخيار أ", type: "text", core: true },
+      { key: "b", label: "الخيار ب", type: "text", core: true },
+      { key: "c", label: "الخيار ج", type: "text" },
+      { key: "d", label: "الخيار د", type: "text" },
+      { key: "correct", label: "الإجابة الصحيحة", type: "select", options: ["أ", "ب", "ج", "د"], core: true },
+    ] },
 ];
 const HOMEWORK: FieldDef[] = [
   { key: "home", label: "التكليف بين اللقاءات", type: "select", options: ["يوجد تكليف", "لا يوجد"] },
@@ -438,10 +447,21 @@ export const fieldShown = (f: FieldDef, data: PlanData) => {
 };
 
 /** نص مختصر لقيمة حقل (للمعاينة والطباعة) */
+/**
+ * صفوف الحقل، مع تحويل الصيغة القديمة (قائمة نصوص) إلى صفوف: النص في أول حقل.
+ * (الأسئلة القبلية والبعدية كانت نصوصاً فقط قبل v0.42.0)
+ */
+export function asRows(f: Extract<FieldDef, { type: "rows" }>, v: unknown): Record<string, string>[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((r) => (typeof r === "string" ? { [f.fields[0].key]: r } : r && typeof r === "object" ? (r as Record<string, string>) : null))
+    .filter((r): r is Record<string, string> => !!r);
+}
+
 export function fieldText(f: FieldDef, v: PlanValue | undefined): string {
   if (v == null || v === "" || (Array.isArray(v) && v.length === 0)) return "";
   if (f.type === "rows") {
-    const rows = v as Record<string, string>[];
+    const rows = asRows(f, v);
     return rows.map((r) => f.fields.map((s) => r[s.key]).filter(Boolean).join(" · ")).filter(Boolean).join("، ");
   }
   if (Array.isArray(v)) return (v as string[]).join("، ");
@@ -475,8 +495,7 @@ export function cleanPlanData(
       out[f.key] = arr;
     } else if (f.type === "rows") {
       const rows: Record<string, string>[] = [];
-      for (const r of Array.isArray(v) ? v : []) {
-        if (!r || typeof r !== "object") continue;
+      for (const r of asRows(f, v)) {
         const row: Record<string, string> = {};
         for (const s of f.fields) {
           const sv = str((r as Record<string, unknown>)[s.key]);

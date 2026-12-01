@@ -30,6 +30,8 @@ import type { getCommitteePlan } from "@/lib/data/plans";
 import { NeedsBoard } from "@/components/needs/NeedsBoard";
 import { DesignsBoard } from "@/components/needs/DesignsBoard";
 import type { Design, Need, StockItem } from "@/lib/needs";
+import type { Quiz } from "@/lib/quiz";
+import { QuizDialog, quizSummary } from "@/components/quiz/QuizDialog";
 import {
   addMediaRecs, addSiteTemplate, archiveLibraryEntry, copyPlanItems, decidePart, deletePlanItem, generateMediaTasks,
   rateLibraryEntry, removeSiteTemplate, saveLibraryEntry, saveMeetingPlan, savePlanItem, saveSiteChecks, submitParts,
@@ -53,7 +55,7 @@ const LATER: Record<"budget" | "report", string> = {
 };
 
 export function CommitteeBoard({
-  projectId, committee, active, data, canWrite, canSubmit, canDecide, userId, canEditTemplates, needs, stock, designs, initialSec, openDesign,
+  projectId, committee, active, data, canWrite, canSubmit, canDecide, userId, canEditTemplates, needs, stock, designs, initialSec, openDesign, quizzes = [],
 }: {
   projectId: string;
   committee: Committee;
@@ -69,6 +71,8 @@ export function CommitteeBoard({
   designs: Design[];
   initialSec?: Sec;
   openDesign?: string;
+  /** الأسئلة القبلية والبعدية لجلسات اللجنة */
+  quizzes?: Quiz[];
 }) {
   const router = useRouter();
   const def = COMMITTEES.find((c) => c.key === committee)!;
@@ -82,6 +86,7 @@ export function CommitteeBoard({
   const [copyDlg, setCopyDlg] = useState<{ part: PartDef; kind: "past" | "meeting" } | null>(null);
   const [mf, setMf] = useState<string>(""); // تصفية بحسب اللقاء
   const [siteDlg, setSiteDlg] = useState<PlanItem | null>(null);
+  const [quizDlg, setQuizDlg] = useState<PlanItem | null>(null);
   const [recsDlg, setRecsDlg] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<{ part: PartDef; title: string; data: PlanItem["data"] } | null>(null);
@@ -299,6 +304,17 @@ export function CommitteeBoard({
                                   <Link href={`/projects/${projectId}/committees/sports/tournament/${it.id}`} className="min-h-10 px-2 inline-flex items-center font-semibold">
                                     فتح البطولة
                                   </Link>
+                                </div>
+                              );
+                            })()}
+                            {p.fields.some((f) => f.key === "prepost") && it.data.prepost === "يوجد" && (() => {
+                              const sm = quizSummary(quizzes.find((q) => q.item_id === it.id));
+                              return (
+                                <div className="flex flex-wrap items-center gap-2 px-1 pt-1.5 text-[13px]">
+                                  <Badge tone={sm.tone}>{sm.text}</Badge>
+                                  <button type="button" onClick={() => setQuizDlg(it)} className="min-h-10 px-2 font-semibold text-blue cursor-pointer">
+                                    الأسئلة القبلية والبعدية
+                                  </button>
                                 </div>
                               );
                             })()}
@@ -588,6 +604,10 @@ export function CommitteeBoard({
         />
       )}
 
+      {quizDlg && (
+        <QuizDialog projectId={projectId} committee={committee} itemId={quizDlg.id} title={quizDlg.title}
+          quiz={quizzes.find((q) => q.item_id === quizDlg.id)} canWrite={canWrite} onClose={() => setQuizDlg(null)} />
+      )}
       {siteDlg && (
         <SiteCheckDialog
           title={siteDlg.title}
