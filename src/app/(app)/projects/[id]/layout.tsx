@@ -9,6 +9,7 @@ import { Forbidden } from "@/components/pages/Forbidden";
 import { Icon } from "@/components/ui/Icon";
 import { isLocked } from "@/lib/proposals";
 import { formatDate } from "@/lib/format";
+import { Live } from "@/components/shell/Live";
 
 export default async function ProjectLayout({ children, params }: LayoutProps<"/projects/[id]">) {
   const { id } = await params;
@@ -21,6 +22,7 @@ export default async function ProjectLayout({ children, params }: LayoutProps<"/
   return (
     <>
       <ProjectTabsAside projectId={project.id} />
+      {!isLocked(project) && <Live projectId={project.id} />}
       <PageBody>
         <TitleTile
           crumb={`المشاريع / ${STAGE_LABEL[project.stage_level]} · ${SECTION_LABEL[project.section]}`}
