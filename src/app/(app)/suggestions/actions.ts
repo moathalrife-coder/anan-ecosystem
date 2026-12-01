@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 export type Result = { ok: true } | { ok: false; error: string };
-const err = (m: string | undefined, f: string) => (m && /[؀-ۿ]/.test(m) ? m : f);
+const err = (m: string | undefined, f: string) => (m && /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : f);
 
 export async function submitSuggestion(kind: string, topic: string, body: string, anonymous: boolean): Promise<Result> {
   if (!["suggestion", "question", "complaint"].includes(kind)) return { ok: false, error: "اختر النوع" };

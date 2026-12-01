@@ -25,7 +25,7 @@ export function PartDecision({
   onNote,
 }: {
   label: string;
-  value: D;
+  value: D | null;
   onChange: (d: D) => void;
   note: string;
   onNote: (s: string) => void;
@@ -50,7 +50,7 @@ export function PartDecision({
           </button>
         ))}
       </div>
-      {value !== "ok" && (
+      {value && value !== "ok" && (
         <Field label="الملاحظة (مطلوبة)">
           <Textarea value={note} onChange={(e) => onNote(e.target.value)} />
         </Field>
@@ -60,8 +60,9 @@ export function PartDecision({
 }
 
 export function useDecisions() {
-  const [card, setCard] = useState<D>("ok");
-  const [budget, setBudget] = useState<D>("ok");
+  // لا قرار مسبق: يختار المعتمِد بعد ما يقرأ
+  const [card, setCard] = useState<D | null>(null);
+  const [budget, setBudget] = useState<D | null>(null);
   const [cardNote, setCardNote] = useState("");
   const [budgetNote, setBudgetNote] = useState("");
   return { card, setCard, budget, setBudget, cardNote, setCardNote, budgetNote, setBudgetNote };
@@ -82,12 +83,15 @@ export function FinalDecision({
   const next = step === "stage_leader" ? "مدير المشاريع" : step === "project_manager" ? "الإدارة العليا" : "مدير المشاريع للتعميد";
   const rejected = d.card === "no" || d.budget === "no";
   const back = !rejected && (d.card === "back" || d.budget === "back");
-  const summary = rejected
+  const chosen = !!d.card && !!d.budget;
+  const summary = !chosen
+    ? "اختر قرارك على البطاقة وعلى الميزانية أولاً."
+    : rejected
     ? "رفضت جزءاً من المقترح، فسيُرفض المقترح كاملاً مع ذكر السبب."
     : back
       ? "سيعود المقترح لمن رفعه مع ملاحظاتك، ويرجع إليك بعد التعديل."
       : `اعتمدت البطاقة والميزانية، فيُرفع المقترح إلى ${next}.`;
-  const label = rejected ? "رفض المقترح" : back ? "إعادة للتعديل مع الملاحظات" : `اعتماد ورفع إلى ${next}`;
+  const label = !chosen ? "اختر قرارك أولاً" : rejected ? "رفض المقترح" : back ? "إعادة للتعديل مع الملاحظات" : `اعتماد ورفع إلى ${next}`;
   const cls = rejected ? "bg-danger! hover:bg-danger!" : back ? "bg-orange! text-navy! hover:bg-orange!" : "";
   const notesOk = (d.card === "ok" || d.cardNote.trim().length >= 3) && (d.budget === "ok" || d.budgetNote.trim().length >= 3);
 
@@ -99,10 +103,11 @@ export function FinalDecision({
       <Button
         size="lg"
         className={cls}
-        disabled={pending || !notesOk}
+        disabled={pending || !chosen || !notesOk}
         onClick={() =>
           start(async () => {
             setError(null);
+            if (!d.card || !d.budget) return;
             const r = await decideProposal({ id, card: d.card, budget: d.budget, cardNote: d.cardNote, budgetNote: d.budgetNote });
             if (!r.ok) return setError(r.error);
             router.refresh();
@@ -112,7 +117,7 @@ export function FinalDecision({
         <Icon name={rejected ? "close" : back ? "back" : "send"} size={20} />
         {pending ? "جارٍ الحفظ…" : label}
       </Button>
-      {!notesOk && <Caption>اكتب ملاحظة لكل جزء لم تعتمده.</Caption>}
+      {chosen && !notesOk && <Caption>اكتب ملاحظة لكل جزء لم تعتمده.</Caption>}
       <Caption>يصل إشعار بالقرار لمن رفع المقترح، ويُسجَّل في سجل التدقيق.</Caption>
     </Card>
   );

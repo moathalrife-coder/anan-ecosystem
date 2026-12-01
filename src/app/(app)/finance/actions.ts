@@ -13,7 +13,7 @@ const money = (msg: string) => z.coerce.number({ error: msg }).min(0, msg).max(1
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 
 function refresh(project?: string) {

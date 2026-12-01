@@ -47,7 +47,7 @@ export function ProposalSheet({
 }) {
   const d = useDecisions();
   const sum = total(data.budget);
-  const toneOf = (x: string) => (x === "ok" ? "success" : x === "back" ? "warning" : "danger") as "success" | "warning" | "danger";
+  const toneOf = (x: string | null) => (!x ? "neutral" : x === "ok" ? "success" : x === "back" ? "warning" : "danger") as "neutral" | "success" | "warning" | "danger";
   const facts = [
     { label: "الميزانية التقديرية", v: `${fmt(sum)} ر.س` },
     { label: "عدد اللقاءات", v: data.meetings },
@@ -81,7 +81,7 @@ export function ProposalSheet({
         <Section
           order={2}
           title="بطاقة المشروع"
-          action={decideStep ? <Badge tone={toneOf(d.card)}>{PART_LABEL[d.card]}</Badge> : undefined}
+          action={decideStep ? <Badge tone={toneOf(d.card)}>{d.card ? PART_LABEL[d.card] : "لم تقرر بعد"}</Badge> : undefined}
         >
           <Surface className="flex flex-col pb-4">
             <Row k="نوع المشروع">{data.typeName}</Row>
@@ -101,7 +101,7 @@ export function ProposalSheet({
         <Section
           order={3}
           title="الميزانية التقديرية"
-          action={decideStep ? <Badge tone={toneOf(d.budget)}>{PART_LABEL[d.budget]}</Badge> : undefined}
+          action={decideStep ? <Badge tone={toneOf(d.budget)}>{d.budget ? PART_LABEL[d.budget] : "لم تقرر بعد"}</Badge> : undefined}
         >
           <Surface className="flex flex-col gap-3 py-4">
             <div className="border border-line rounded-[12px] overflow-x-auto">

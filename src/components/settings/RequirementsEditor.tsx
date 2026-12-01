@@ -11,6 +11,7 @@ import { Field, FormError, Group, Input, Select, Textarea } from "./form";
 import { moveTemplateRow, saveRequirement } from "@/app/(app)/settings/actions";
 import { PHASE_NAMES } from "@/lib/roles";
 import { AUTO_EVENTS, OWNER_SUGGESTIONS } from "@/lib/templates";
+import { COMMITTEES, COMMITTEE_LABEL, type Committee } from "@/lib/team";
 
 export type Requirement = {
   id: string;
@@ -20,6 +21,7 @@ export type Requirement = {
   mode: "auto" | "manual";
   auto_event: string | null;
   owner_label: string;
+  committee: Committee | null;
   sort: number;
   active: boolean;
 };
@@ -81,6 +83,7 @@ export function RequirementsEditor({ items, canEdit }: { items: Requirement[]; c
                     <span className="block font-semibold text-[14px]">{r.title}</span>
                     <span className="text-[13px] text-muted">
                       {r.owner_label}
+                      {r.committee ? ` · يسقط إن أُوقفت ${COMMITTEE_LABEL[r.committee]}` : ""}
                       {r.mode === "auto" ? ` · يكتمل عند: ${eventLabel(r.auto_event)}` : " · يدوي بإرفاق"}
                     </span>
                   </button>
@@ -138,6 +141,7 @@ function RequirementDialog({
   const [mode, setMode] = useState<"auto" | "manual">(ex?.mode ?? "manual");
   const [event, setEvent] = useState(ex?.auto_event ?? "");
   const [owner, setOwner] = useState(ex?.owner_label ?? "");
+  const [committee, setCommittee] = useState<Committee | "">(ex?.committee ?? "");
   const [active, setActive] = useState(ex?.active ?? true);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -167,6 +171,7 @@ function RequirementDialog({
                     mode,
                     auto_event: mode === "auto" ? event || null : null,
                     owner_label: owner,
+                    committee: committee || null,
                     active,
                   });
                   if (res.ok) onClose();
@@ -205,6 +210,12 @@ function RequirementDialog({
             </datalist>
           </Field>
         </div>
+        <Field label="مرتبط بلجنة (اختياري)" hint="إن أُوقفت هذه اللجنة في مشروع، لا يُطلب المتطلب فيه.">
+          <Select value={committee} onChange={(e) => setCommittee(e.target.value as Committee | "")}>
+            <option value="">غير مرتبط بلجنة</option>
+            {COMMITTEES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </Select>
+        </Field>
         <Group label="طريقة الاكتمال">
           <div className="flex flex-wrap gap-2">
             <Pill on={mode === "auto"} onClick={() => setMode("auto")}>تلقائي من المنظومة</Pill>

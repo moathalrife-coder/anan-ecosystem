@@ -11,7 +11,7 @@ const uuid = z.uuid();
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 
 function refresh(projectId: string) {

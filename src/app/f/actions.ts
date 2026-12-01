@@ -9,6 +9,6 @@ export async function sendFeedback(token: string, scores: number[], comment: str
   }
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_feedback", { p_token: token, p_scores: scores, p_comment: comment.trim().slice(0, 500) || null });
-  if (error) return { ok: false, error: /[؀-ۿ]/.test(error.message) ? error.message : "تعذّر الإرسال. حاول مرة أخرى." };
+  if (error) return { ok: false, error: /[؀-ۿ]/.test(error.message) && !/[A-Za-z]{4}/.test(error.message) ? error.message : "تعذّر الإرسال. حاول مرة أخرى." };
   return { ok: true };
 }

@@ -304,6 +304,8 @@ function ReqRow({
   onDelete: () => void;
 }) {
   const s = reqState(r);
+  // أكملته المنظومة لأن لجنته موقوفة في هذا المشروع
+  const na = !!r.done_at && !r.done_by_name && !!r.proof_note?.startsWith("لا ينطبق");
   const [confirmDel, setConfirmDel] = useState(false);
   return (
     <li className="flex gap-3 py-3 border-t border-line first:border-t-0">
@@ -319,12 +321,13 @@ function ReqRow({
           <span className="font-semibold text-[15px]">{r.title}</span>
           <Badge tone={r.mode === "auto" ? "info" : "neutral"}>{r.mode === "auto" ? "تلقائي" : "يدوي"}</Badge>
           {!r.done_at && r.exception_note && <Badge tone="warning">استثناء</Badge>}
+          {na && <Badge tone="neutral">لا ينطبق</Badge>}
         </div>
         <span className="text-[13px] text-muted">
           المسؤول: {r.owner_label}
           {r.description ? ` · ${r.description}` : ""}
         </span>
-        {r.done_at && (
+        {r.done_at && !na && (
           <span className="text-[13px] text-[#0d7a63]">
             اكتمل {formatDateTime(r.done_at)}
             {r.done_by_name ? ` · ${r.done_by_name}` : ""}
@@ -346,7 +349,7 @@ function ReqRow({
                 إثبات المتطلب
               </Button>
             )}
-            {canProve && r.done_at && (
+            {canProve && r.done_at && !na && (
               <Button variant="ghost" disabled={pending} onClick={onUndo}>
                 <Icon name="back" size={18} />
                 تراجع عن التأكيد

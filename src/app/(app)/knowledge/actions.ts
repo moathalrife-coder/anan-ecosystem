@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Result = { ok: true } | { ok: false; error: string };
 const uuid = /^[0-9a-f-]{36}$/i;
-const err = (m: string | undefined, f: string) => (m && /[؀-ۿ]/.test(m) ? m : f);
+const err = (m: string | undefined, f: string) => (m && /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : f);
 
 export async function addKnowledge(section: string, stage: string | null, category: string | null, body: string, context: string): Promise<Result> {
   if (section !== "boys" && section !== "girls") return { ok: false, error: "اختر القسم" };

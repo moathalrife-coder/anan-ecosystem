@@ -11,7 +11,7 @@ const uuid = z.uuid();
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 const refresh = (projectId: string) => revalidatePath(`/projects/${projectId}`, "layout");
 
@@ -51,15 +51,16 @@ const rowSchema = z.object({
   diet: opt(300), condition: opt(400), allergy: opt(400), meds: opt(400), emergency: opt(200),
 });
 
-export async function importParticipants(projectId: string, rows: z.input<typeof rowSchema>[]): Promise<R<{ added: number; review: number; skipped: number }>> {
+export async function importParticipants(projectId: string, rows: z.input<typeof rowSchema>[]): Promise<R<{ added: number; review: number; skipped: number; groups: number }>> {
   if (!uuid.safeParse(projectId).success) return { ok: false, error: "طلب غير صالح" };
   const d = z.array(rowSchema).min(1, "الملف فارغ").max(1000, "الحد ألف صف في الملف الواحد").safeParse(rows);
   if (!d.success) return { ok: false, error: d.error.issues[0]?.message ?? "ملف غير صالح" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("import_participants", { p_project: projectId, p_rows: d.data });
   if (error) return { ok: false, error: dbError(error, "تعذّر الاستيراد") };
+  const { count } = await supabase.from("project_groups").select("id", { count: "exact", head: true }).eq("project_id", projectId);
   refresh(projectId);
-  return { ok: true, data: data as { added: number; review: number; skipped: number } };
+  return { ok: true, data: { ...(data as { added: number; review: number; skipped: number }), groups: count ?? 0 } };
 }
 
 export async function resolveParticipant(projectId: string, id: string, action: "keep" | "drop"): Promise<Result> {
