@@ -38,12 +38,12 @@ export default async function ProjectsPage() {
         actions={
           <>
             {canWrite && (
-              <ButtonLink href="/projects/proposals/new" variant="onNavy">
+              <ButtonLink href="/projects/proposals/new" variant="primary">
                 <Icon name="plus" size={18} />
                 مقترح جديد
               </ButtonLink>
             )}
-            {projects.length > 0 && <ExportButton onNavy />}
+            {projects.length > 0 && <ExportButton />}
           </>
         }
       />

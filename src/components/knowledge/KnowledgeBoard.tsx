@@ -13,6 +13,7 @@ import { SECTION_LABEL, STAGE_LABEL, type IconName, type Section, type StageLeve
 import { formatDate } from "@/lib/format";
 import { LIBRARIES, recSource, type KnowledgeRec, type LibraryEntry, type PastProject, type SeasonProject } from "@/lib/knowledge";
 import { SeasonsReport } from "@/components/knowledge/SeasonsReport";
+import { ThankButton } from "@/components/thanks/ThankButton";
 import { addKnowledge, removeKnowledge, applyKnowledge } from "@/app/(app)/knowledge/actions";
 
 type Props = {
@@ -27,6 +28,7 @@ type Props = {
   canPeople: boolean;
   canTemplates: boolean;
   initial: "recs" | "projects" | "seasons" | "libs";
+  userId: string;
 };
 
 const STAGES: StageLevel[] = ["primary", "intermediate", "secondary"];
@@ -151,6 +153,13 @@ function RecDialog({ rec, p, onClose }: { rec: KnowledgeRec; p: Props; onClose: 
         {rec.stage_level ? ` · ${STAGE_LABEL[rec.stage_level]}` : ""}
         {rec.uses ? ` · ${helped(rec.uses)}` : ""}
       </p>
+      {rec.author && (
+        <div className="rounded-[12px] bg-blue-tint p-3 flex flex-wrap items-center gap-3">
+          <Icon name="star" size={20} className="text-orange flex-none" />
+          <span className="flex-1 min-w-0 text-[14.5px]"><span className="text-muted">صاحب الفكرة: </span><b>{rec.author}</b></span>
+          <ThankButton kind="rec" id={rec.id} count={rec.thanks} thanked={rec.thanked} own={rec.mine} />
+        </div>
+      )}
       {rec.project_id && (
         <Link href={`/projects/${rec.project_id}/meetings`} className="text-[14px] font-semibold text-blue min-h-10 inline-flex items-center gap-1 self-start">
           فتح محاضر المشروع
@@ -339,11 +348,15 @@ function Libs(p: Props) {
               {entries.map((e) => {
                 const avg = e.ratings.length ? Math.round(e.ratings.reduce((a, r) => a + (SCORE[r] ?? 0), 0) / e.ratings.length) : 0;
                 return (
-                  <li key={e.id} className="border-t border-line first:border-t-0 py-3 flex items-center gap-3">
-                    <span className="flex-1 min-w-0 text-[15px] break-words">{e.title}</span>
+                  <li key={e.id} className="border-t border-line first:border-t-0 py-3 flex flex-wrap items-center gap-3">
+                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <span className="text-[15px] break-words">{e.title}</span>
+                      {e.by && <span className="text-[13px] text-muted">صاحب الفكرة: {e.by}</span>}
+                    </span>
                     <Badge tone={avg >= 4 ? "success" : avg ? "neutral" : "neutral"}>
                       {avg ? `${LETTER[avg]} · ${e.ratings.length} تقييم` : "لم يُقيَّم"}
                     </Badge>
+                    {e.by && <ThankButton kind="library" id={e.id} count={e.thanks} thanked={e.thanked} own={e.created_by === p.userId} />}
                   </li>
                 );
               })}
