@@ -420,12 +420,14 @@ export function PickDialog({
             <option key={c.key} value={c.key}>يفضّل {c.short}</option>
           ))}
         </select>
-        <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className="min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]">
-          <option value="">كل التقييمات</option>
-          {RATINGS.map((r) => (
-            <option key={r} value={r}>تقييم {r}</option>
-          ))}
-        </select>
+        {directory.some((p) => p.rating) && (
+          <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className="min-h-11 px-2 rounded-[12px] border border-line-strong bg-surface text-[14px]">
+            <option value="">كل التقييمات</option>
+            {RATINGS.map((r) => (
+              <option key={r} value={r}>تقييم {r}</option>
+            ))}
+          </select>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button

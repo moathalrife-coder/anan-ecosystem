@@ -29,7 +29,7 @@ type Res = { ok: boolean; error?: string };
  * ثم البنود، ثم الفواتير.
  */
 export function BudgetBoard({
-  projectId, projectName, head, lines, invoices, userId, canEdit, open, canDecide, spendable, committees, initialInv, initialUpload,
+  projectId, projectName, head, lines, invoices, userId, canEdit, open, canDecide, accountant = false, spendable, committees, initialInv, initialUpload,
   moves, decidableMoves, accounts, transfers, sendSources, recipients,
 }: {
   projectId: string;
@@ -51,6 +51,8 @@ export function BudgetBoard({
   /** الميزانية مفتوحة للتوزيع (مسودة، أو لمدير المشاريع) */
   open: boolean;
   canDecide: boolean;
+  /** المحاسب يعتمد فواتيره؛ غيره فواتيره يعتمدها المحاسب */
+  accountant?: boolean;
   /** البنود التي يرفع عليها المستخدم فواتير */
   spendable: string[];
   /** لجان المشروع المفعلة، لإضافة بند لجنة */
@@ -295,7 +297,7 @@ export function BudgetBoard({
       </Section>
 
       {view && (
-        <InvoiceView inv={view} remaining={remById[view.line_id]} canDecide={canDecide} mine={view.created_by === userId}
+        <InvoiceView inv={view} remaining={remById[view.line_id]} canDecide={canDecide && (accountant || (view.created_by !== userId && view.payer_id !== userId))} mine={view.created_by === userId}
           pending={pending} error={error} onClose={close(() => setView(null))}
           onDecide={(d, note) => run(() => decideInvoice(projectId, view.id, d, note), () => setView(null))}
           onCancel={() => run(() => cancelInvoice(projectId, view.id), () => setView(null))}

@@ -19,11 +19,13 @@ type Res = { ok: boolean; error?: string };
 type Reimb = Invoice & { payer: { full_name: string } | null };
 
 /** المالية (شاشة قصصية): كم ينتظر، ثم ما ينتظر قرارك، ثم الاسترداد والعهد، ثم آخر القرارات */
-export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, stageProjects = [], today, userId, reimburse, accounts, transfers, canManage, recipients, projects, reports }: {
+export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, accountant = false, stageProjects = [], today, userId, reimburse, accounts, transfers, canManage, recipients, projects, reports }: {
   queue: Invoice[];
   recent: Invoice[];
   remaining: Record<string, number>;
   canDecide: boolean;
+  /** المحاسب يعتمد فواتيره؛ غيره فواتيره يعتمدها المحاسب */
+  accountant?: boolean;
   /** مشاريع يعتمد فواتيرها المستخدم كقائد مرحلة (عدا فواتيره) */
   stageProjects?: string[];
   today: string;
@@ -39,7 +41,8 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, stag
   reports?: ReactNode;
 }) {
   const router = useRouter();
-  const canInv = (i: Invoice) => canAll || (stageProjects.includes(i.project_id) && i.created_by !== userId);
+  const own = (i: Invoice) => i.created_by === userId || i.payer_id === userId;
+  const canInv = (i: Invoice) => (canAll && (accountant || !own(i))) || (stageProjects.includes(i.project_id) && !own(i));
   const canDecide = canAll || stageProjects.length > 0;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

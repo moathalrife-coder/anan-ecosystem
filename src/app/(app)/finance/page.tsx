@@ -31,7 +31,7 @@ export default async function FinancePage() {
   return (
     <PageBody gap="gap-8">
       <TitleTile title={LABEL} meta={<span>كل ما يحتاج قراراً مالياً عبر المشاريع</span>} />
-      <InvoiceQueue queue={queue} recent={recent} remaining={remaining} canDecide={canDecide} stageProjects={stageProjects} today={riyadhToday()} userId={user.id}
+      <InvoiceQueue queue={queue} recent={recent} remaining={remaining} canDecide={canDecide} accountant={user.roles.includes("accountant")} stageProjects={stageProjects} today={riyadhToday()} userId={user.id}
         reimburse={reimburse} accounts={custody.accounts} transfers={custody.transfers} canManage={manage} recipients={recipients}
         projects={<FinanceProjects projects={projects} order={3} />} reports={<FinanceReports reports={reports} order={6} />} />
     </PageBody>

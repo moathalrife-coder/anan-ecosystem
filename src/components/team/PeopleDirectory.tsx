@@ -15,7 +15,7 @@ import { saveSupervisorProfile } from "@/app/(app)/people/actions";
 
 const STAGES: StageLevel[] = ["primary", "intermediate", "secondary"];
 
-export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]; canEdit: boolean }) {
+export function PeopleDirectory({ people, canEdit, seesRatings }: { people: DirectoryPerson[]; canEdit: boolean; seesRatings: boolean }) {
   const [q, setQ] = useState("");
   const [stage, setStage] = useState<StageLevel | "">("");
   const [pref, setPref] = useState<Committee | "">("");
@@ -33,7 +33,7 @@ export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]
   return (
     <>
       <Card className="gap-3!">
-        <div className="grid grid-cols-1 sm:grid-cols-2 tabs:grid-cols-4 gap-2">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${seesRatings ? "tabs:grid-cols-4" : "tabs:grid-cols-3"} gap-2`}>
           <Input type="search" placeholder="ابحث بالاسم أو الجوال" aria-label="ابحث" value={q} onChange={(e) => setQ(e.target.value)} />
           <select aria-label="المرحلة" value={stage} onChange={(e) => setStage(e.target.value as StageLevel | "")} className={sel}>
             <option value="">كل المراحل</option>
@@ -43,10 +43,12 @@ export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]
             <option value="">كل اللجان المفضلة</option>
             {COMMITTEES.map((c) => <option key={c.key} value={c.key}>يفضّل {c.short}</option>)}
           </select>
-          <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className={sel}>
-            <option value="">كل التقييمات</option>
-            {RATINGS.map((r) => <option key={r} value={r}>تقييم {r}</option>)}
-          </select>
+          {seesRatings && (
+            <select aria-label="التقييم" value={rating} onChange={(e) => setRating(e.target.value)} className={sel}>
+              <option value="">كل التقييمات</option>
+              {RATINGS.map((r) => <option key={r} value={r}>تقييم {r}</option>)}
+            </select>
+          )}
         </div>
         <span className="text-[13px] text-muted">يظهر {shown.length} من {people.length}</span>
       </Card>
@@ -77,7 +79,7 @@ export function PeopleDirectory({ people, canEdit }: { people: DirectoryPerson[]
                     {p.phone}
                   </a>
                 )}
-                {p.rating ? <Badge tone="info">تقييم {p.rating}</Badge> : <Badge>بلا تقييم</Badge>}
+                {seesRatings && (p.rating ? <Badge tone="info">تقييم {p.rating}</Badge> : <Badge>بلا تقييم</Badge>)}
                 {canEdit && (
                   <Button variant="ghost" onClick={() => setEditing(p)}>
                     <Icon name="edit" size={18} />
@@ -179,7 +181,7 @@ function EditDialog({ p, onClose, onDone }: { p: DirectoryPerson; onClose: () =>
           {RATINGS.map((r) => <option key={r} value={r}>{r}</option>)}
         </Select>
       </Field>
-      <Field label="ملاحظات (تظهر للإدارة وقادة المشاريع)">
+      <Field label="ملاحظات (سرية: للإدارة العليا ومدير المشاريع ومن تمنحه رؤية التقييمات)">
         <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
       <Caption>البيانات الحساسة (الهوية والآيبان وغيرها) تُضاف لاحقاً بصلاحية منفصلة.</Caption>

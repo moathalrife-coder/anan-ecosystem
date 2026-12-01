@@ -53,6 +53,7 @@ export default async function ProjectBudgetPage({ params, searchParams }: PagePr
       canEdit={editor}
       open={!locked && (head?.status !== "final" || pm)}
       canDecide={!locked && (canApproveInvoices(user) || stageApprovesInvoices(user.assignments, p, rules))}
+      accountant={user.roles.includes("accountant")}
       spendable={spendable}
       committees={p.active_committees}
       initialInv={typeof inv === "string" ? inv : undefined}
