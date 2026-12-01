@@ -11,7 +11,7 @@ const MAX_FILE = 10 * 1024 * 1024;
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 
 const line = z.object({
@@ -49,15 +49,13 @@ export async function saveProposal(input: z.input<typeof schema>): Promise<Resul
     revalidatePath(`/projects/proposals/${id}`);
     return { ok: true, id };
   }
-  // كاتب المقترح وحالته تضبطهما القاعدة
-  const { data, error } = await supabase
-    .from("proposals")
-    .insert(row)
-    .select("id")
-    .single();
-  if (error || !data) return { ok: false, error: dbError(error, "تعذّر حفظ المقترح") };
+  // كاتب المقترح وحالته تضبطهما القاعدة. المعرّف يُولَّد هنا لأن قراءة الصف بعد إدخاله
+  // في الأمر نفسه تمنعها قاعدة القراءة (لا ترى الصف الجديد قبل اكتمال الأمر).
+  const newId = crypto.randomUUID();
+  const { error } = await supabase.from("proposals").insert({ id: newId, ...row });
+  if (error) return { ok: false, error: dbError(error, "تعذّر حفظ المقترح") };
   revalidatePath("/projects");
-  return { ok: true, id: data.id };
+  return { ok: true, id: newId };
 }
 
 export async function submitProposal(id: string): Promise<Result> {

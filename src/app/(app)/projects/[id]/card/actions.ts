@@ -16,7 +16,7 @@ const uuid = z.uuid();
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 const refresh = (projectId: string) => revalidatePath(`/projects/${projectId}`, "layout");
 const safeName = (n: string) => n.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(-80);
@@ -26,6 +26,11 @@ const KEYS = ["name", "goals", "acts", "guests", "visits", "dest", "team", "reg"
 
 export async function saveMarketing(project: string, key: ElKey, value: unknown): Promise<R<{ missing: ElKey[] }>> {
   if (!uuid.safeParse(project).success || !(KEYS as readonly string[]).includes(key)) return { ok: false, error: "طلب غير صالح" };
+  if (key === "reg" && value && typeof value === "object") {
+    const v = value as Record<string, unknown>;
+    const bad = (["price", "old_price", "seats"] as const).find((k) => typeof v[k] === "string" && v[k] !== "" && !/^\d+(\.\d+)?$/.test(v[k] as string));
+    if (bad) return { ok: false, error: bad === "seats" ? "اكتب عدد المقاعد أرقاماً" : "اكتب السعر أرقاماً فقط" };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_marketing", { p_project: project, p_key: key, p_value: value });
   if (error) return { ok: false, error: dbError(error, "تعذّر الحفظ") };

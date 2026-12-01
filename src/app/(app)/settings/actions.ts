@@ -10,7 +10,10 @@ import { hashToken, newInviteToken } from "@/lib/auth/token";
 import { normalizeIdentifier } from "@/lib/auth/password";
 import { siteUrl } from "@/lib/env";
 import { ROLES } from "@/lib/roles";
+import { COMMITTEES, type Committee } from "@/lib/team";
 import { MEETING_KEY, PLAN_PARTS } from "@/lib/plans";
+
+const COMMITTEE_KEYS = COMMITTEES.map((c) => c.key) as [Committee, ...Committee[]];
 
 export type ActionResult = { ok: true; inviteUrl?: string } | { ok: false; error: string };
 
@@ -34,7 +37,7 @@ const phone = z
 /** رسالة عربية مفهومة من خطأ القاعدة */
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 
 function done(): ActionResult {
@@ -166,6 +169,7 @@ const reqSchema = z
     mode: z.enum(["auto", "manual"]),
     auto_event: z.string().nullable(),
     owner_label: z.string().trim().min(2, "حدد صاحب المتطلب"),
+    committee: z.enum(COMMITTEE_KEYS).nullable().optional(),
     active: z.boolean(),
   })
   .refine((r) => r.mode === "manual" || !!r.auto_event, { message: "اختر الحدث الذي يكمل المتطلب تلقائياً" });

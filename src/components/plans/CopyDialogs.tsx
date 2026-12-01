@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -62,7 +63,7 @@ export function CopyPastDialog({ projectId, committee, part, meetings, pending, 
                   <span className="w-10 h-10 rounded-[12px] bg-page inline-flex items-center justify-center flex-none"><Icon name="archive" size={20} /></span>
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className="font-semibold text-[15px]">{p.name}</span>
-                    <span className="text-[13px] text-muted">{p.season ? `الموسم ${p.season} · ` : ""}{p.items.length} {part.itemLabel}</span>
+                    <span className="text-[13px] text-muted">{p.season ? `الموسم ${p.season} · ` : ""}{arCount(p.items.length, ["عنصر واحد", "عنصران", "عناصر", "عنصراً"])}</span>
                   </span>
                 </button>
               </li>

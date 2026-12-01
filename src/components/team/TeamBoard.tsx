@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -208,6 +209,7 @@ export function TeamBoard({
           {inactiveDefs.length > 0 && (
             <Card>
               <span className="text-[14px] text-muted">غير مفعّلة في هذا المشروع:</span>
+              <Caption>اللجنة الموقوفة يتوقف كل ما يخصها بعد الحفظ: لا تُطلب متطلباتها، وتُلغى مهامها وطلبات احتياجها وتصاميمها المفتوحة، ولا يُصرف من بندها.</Caption>
               <div className="flex flex-wrap gap-2">
                 {inactiveDefs.map((c) =>
                   canEdit ? (
@@ -521,7 +523,7 @@ function SubmitDialog({
       onClose={onClose}
       icon="send"
       title="رفع الفريق للاعتماد"
-      subtitle={`${count} مشرفين في ${committees} لجان`}
+      subtitle={`${arCount(count, ["مشرف واحد", "مشرفان", "مشرفين", "مشرفاً"])} في ${arCount(committees, ["لجنة واحدة", "لجنتين", "لجان", "لجنة"])}`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

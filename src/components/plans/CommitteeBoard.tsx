@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -434,7 +435,7 @@ export function CommitteeBoard({
                       <Icon name={st === "approved" ? "success" : st === "submitted" ? "hourglass" : st === "returned" ? "warning" : "edit"} size={18}
                         className={st === "approved" ? "text-success" : st === "returned" ? "text-danger" : "text-muted"} />
                       <span className="flex-1">{p.label}</span>
-                      <span className="text-[12px] text-muted">{itemsOf(p.key).length ? `${itemsOf(p.key).length} ${p.itemLabel}` : "فارغ"}</span>
+                      <span className="text-[12px] text-muted">{itemsOf(p.key).length ? arCount(itemsOf(p.key).length, ["عنصر واحد", "عنصران", "عناصر", "عنصراً"]) : "فارغ"}</span>
                     </li>
                   );
                 })}

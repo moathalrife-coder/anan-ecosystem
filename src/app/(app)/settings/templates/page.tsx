@@ -24,7 +24,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/settin
   if (tab.key === "stages") {
     const { data } = await supabase
       .from("phase_requirement_templates")
-      .select("id, phase, title, description, mode, auto_event, owner_label, sort, active")
+      .select("id, phase, title, description, mode, auto_event, owner_label, committee, sort, active")
       .order("phase")
       .order("sort");
     body = <RequirementsEditor items={(data ?? []) as Requirement[]} canEdit={canEdit} />;

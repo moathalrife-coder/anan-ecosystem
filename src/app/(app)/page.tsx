@@ -11,7 +11,7 @@ import { getRules } from "@/lib/data/approvals";
 import { canDecideMove, stageApprovesInvoices } from "@/lib/approvals";
 import { formatSAR } from "@/lib/format";
 import { canDecideAdvance, canDecideStep, WRITER_ROLES } from "@/lib/proposals";
-import { canDecideTeam, committeeOf, dueText, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
+import { canDecideTeam, COMMITTEE_LABEL, committeeOf, dueText, type Committee, riyadhToday, TEAM_STATUS_LABEL, TEAM_STATUS_TONE } from "@/lib/team";
 import { PHASE_NAMES, ROLE_LABEL, SECTION_LABEL, STAGE_LABEL, describeAssignment, type IconName } from "@/lib/roles";
 import { PageBody } from "@/components/pages/PageBody";
 import { Caption } from "@/components/ui/Card";
@@ -36,7 +36,7 @@ export default async function HomePage() {
 
   const approver = canApproveInvoices(user);
   const rules = await getRules();
-  const [projects, proposals, tasks, transitions, reqs, invoices, money] = await Promise.all([
+  const [projects, proposals, tasks, transitions, reqs, invoices, money, more] = await Promise.all([
     field || user.roles.includes("accountant") ? listProjects() : Promise.resolve([]),
     field ? listProposals() : Promise.resolve([]),
     field ? listTasks() : Promise.resolve([]),
@@ -44,6 +44,7 @@ export default async function HomePage() {
     field ? supabase.from("project_requirements").select("project_id, phase, done_at, exception_note") : Promise.resolve({ data: [] }),
     invoiceInbox(user.id, approver || user.roles.includes("stage_leader")),
     moneyInbox(user.id),
+    supabase.rpc("my_decisions"),
   ]);
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
   const active = projects.filter((p) => p.status === "active");
@@ -148,7 +149,9 @@ export default async function HomePage() {
       }),
     );
   // الفواتير: لمن يعتمدها دائماً، أو لقائد المرحلة في المشاريع التي تسمح له القاعدة فيها
-  const myInvoices = approver ? invoices.pending
+  // فاتورتك يعتمدها المحاسب، فلا تظهر لك هنا إلا إن كنت المحاسب
+  const accountant = user.roles.includes("accountant");
+  const myInvoices = approver ? invoices.pending.filter((i) => accountant || i.created_by !== user.id)
     : invoices.pending.filter((i) => byId[i.project_id] && stageApprovesInvoices(user.assignments, byId[i.project_id], rules) && i.created_by !== user.id);
   if (myInvoices.length)
     inbox.push({
@@ -163,6 +166,29 @@ export default async function HomePage() {
       href: "/finance",
       action: "مراجعة",
     });
+  // ما تجمعه القاعدة: خطط اللجان، التعديلات، التقرير، الإغلاق، الاحتياجات، التصاميم، الاسترداد
+  type More = { kind: string; project_id: string | null; project_name: string | null; title: string; meta: string | null; href: string; n: number; at: string | null };
+  const MORE: Record<string, { icon: IconName; state: string; action: string; group: number }> = {
+    plan: { icon: "checklist", state: "بانتظار اعتمادك", action: "مراجعة", group: 2 },
+    change: { icon: "edit", state: "طلب تعديل", action: "مراجعة", group: 2 },
+    report: { icon: "archive", state: "بانتظار اعتمادك", action: "مراجعة", group: 3 },
+    close: { icon: "lock", state: "طلب إغلاق", action: "مراجعة", group: 3 },
+    need: { icon: "package", state: "بانتظار المعالجة", action: "معالجة", group: 4 },
+    stock: { icon: "package", state: "محجوز ينتظر التسليم", action: "تسليم", group: 4 },
+    design: { icon: "image", state: "بانتظار اعتماد اللجنة", action: "مراجعة", group: 4 },
+    design_vendor: { icon: "image", state: "بانتظارك", action: "فتح", group: 4 },
+    reimburse: { icon: "coins", state: "لم تُصرف لأصحابها", action: "صرف", group: 4 },
+  };
+  ((more.data ?? []) as More[]).forEach((m, k) => {
+    const d = MORE[m.kind];
+    if (!d) return;
+    const title =
+      m.kind === "plan" ? `${m.n === 1 ? "جزء" : m.n === 2 ? "جزءان" : `${m.n} أجزاء`} من خطة ${COMMITTEE_LABEL[m.meta as Committee] ?? "لجنة"}`
+      : m.kind === "reimburse" ? `${formatSAR(Number(m.meta))} لأصحاب فواتير دفعوها شخصياً`
+      : m.n > 1 ? `${m.title} (${m.n})` : m.title;
+    const meta = m.kind === "reimburse" ? `${m.n === 1 ? "فاتورة واحدة" : m.n === 2 ? "فاتورتان" : `${m.n} فواتير`}` : m.project_name ?? "";
+    inbox.push({ key: `d${m.kind}${k}`, title, meta, icon: d.icon, state: d.state, tone: "warning", href: m.href, action: d.action, group: d.group, at: m.at });
+  });
   const decisions = inbox.length;
 
   const mine = tasks.filter((t) => t.assignee_id === user.id && (t.status === "open" || t.status === "returned"));
@@ -234,6 +260,53 @@ export default async function HomePage() {
   const shown = rest.slice(0, 3);
   const hidden = rest.slice(3);
 
+  const nowSection = (
+    <>
+          {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
+    <Section id="now" order={1} num={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
+      {!first ? (
+        <Surface className="py-6 flex items-center gap-4">
+          <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
+            <Icon name="check" size={22} />
+          </span>
+          <Caption>لا شيء ينتظرك الآن. ستظهر هنا القرارات المطلوبة منك والمهام المتأخرة.</Caption>
+        </Surface>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <FeatureCard href={first.href} icon={first.icon} state={first.state} tone={first.tone === "danger" || first.tone === "warning" ? "accent" : "calm"} title={first.title} meta={first.meta} action={first.action} />
+          {shown.length > 0 && (
+            <Surface>
+              <ul className="m-0 p-0 list-none flex flex-col">
+                {shown.map((i) => <InboxRow key={i.key} i={i} />)}
+              </ul>
+              <MoreList count={hidden.length}>
+                <ul className="m-0 p-0 list-none flex flex-col">
+                  {hidden.map((i) => <InboxRow key={i.key} i={i} />)}
+                </ul>
+              </MoreList>
+            </Surface>
+          )}
+        </div>
+      )}
+    </Section>
+    </>
+  );
+
+  // صفحات الأدوار التي ليس لها مشاريع ميدانية
+  const links: { href: string; icon: IconName; title: string; meta: string }[] = [
+    ...(accountant ? [
+      { href: "/finance", icon: "wallet" as IconName, title: "المالية", meta: "طابور الفواتير، والعهد، والاسترداد عبر المشاريع." },
+      { href: "/finance/reports/spend", icon: "chart" as IconName, title: "التقارير المالية", meta: "المصروف، ومقارنة المعتمد بالمصروف، والعهد المفتوحة." },
+      { href: "/projects", icon: "projects" as IconName, title: "المشاريع", meta: "ميزانية كل مشروع وفواتيره." },
+    ] : []),
+    ...(user.roles.includes("warehouse_manager") ? [
+      { href: "/needs", icon: "package" as IconName, title: "الاحتياجات والمستودع", meta: "المحجوز للتسليم، والأصناف والمتوفر." },
+    ] : []),
+    ...(user.roles.includes("design_vendor") ? [
+      { href: "/needs", icon: "image" as IconName, title: "طلبات التصميم", meta: "الجديد، والنماذج، وما اعتُمد للطباعة." },
+    ] : []),
+  ];
+
   return (
     <PageBody gap="gap-8">
       {/* ١. وين وصلنا: كتلة أساسية بزخارف «ذوق معاذ»، والأرقام بجانب وصفها */}
@@ -269,44 +342,40 @@ export default async function HomePage() {
       </section>
 
       {!field ? (
-        <Section title="لوحتك" order={1}>
-          <Surface className="py-4">
-            <Caption>
-              {user.assignments.length === 0
-                ? "لم يُسند لك دور بعد. تواصل مع مدير المشاريع."
-                : "صفحات دورك تُبنى في مراحلها القادمة، وتظهر هنا أرقامها وما ينتظرك فيها."}
-            </Caption>
-          </Surface>
-        </Section>
+        user.assignments.length === 0 ? (
+          <Section title="لوحتك" order={1}>
+            <Surface className="py-4"><Caption>لم يُسند لك دور بعد. تواصل مع مدير المشاريع.</Caption></Surface>
+          </Section>
+        ) : (
+          <>
+            {nowSection}
+            {links.length > 0 && (
+              <Section order={2} num={2} title="صفحاتك" lead="من هنا تصل لكل ما يخص دورك.">
+                <Surface>
+                  <ul className="m-0 p-0 list-none flex flex-col">
+                    {links.map((l) => (
+                      <li key={l.title} className="border-t border-line first:border-t-0">
+                        <Link href={l.href} className="group no-underline text-ink hover:text-ink flex items-center gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+                          <span className="w-10 h-10 rounded-full bg-surface-2 text-primary inline-flex items-center justify-center flex-none">
+                            <Icon name={l.icon} size={18} />
+                          </span>
+                          <span className="flex-1 min-w-0 flex flex-col">
+                            <span className="text-[15px] font-semibold">{l.title}</span>
+                            <span className="text-[13px] text-muted">{l.meta}</span>
+                          </span>
+                          <Icon name="forward" size={16} className="text-blue transition-transform group-hover:-translate-x-1" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Surface>
+              </Section>
+            )}
+          </>
+        )
       ) : (
         <>
-          {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
-          <Section id="now" order={1} num={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
-            {!first ? (
-              <Surface className="py-6 flex items-center gap-4">
-                <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
-                  <Icon name="check" size={22} />
-                </span>
-                <Caption>لا شيء ينتظرك الآن. ستظهر هنا القرارات المطلوبة منك والمهام المتأخرة.</Caption>
-              </Surface>
-            ) : (
-              <div className="flex flex-col gap-3">
-                <FeatureCard href={first.href} icon={first.icon} state={first.state} tone={first.tone === "danger" || first.tone === "warning" ? "accent" : "calm"} title={first.title} meta={first.meta} action={first.action} />
-                {shown.length > 0 && (
-                  <Surface>
-                    <ul className="m-0 p-0 list-none flex flex-col">
-                      {shown.map((i) => <InboxRow key={i.key} i={i} />)}
-                    </ul>
-                    <MoreList count={hidden.length}>
-                      <ul className="m-0 p-0 list-none flex flex-col">
-                        {hidden.map((i) => <InboxRow key={i.key} i={i} />)}
-                      </ul>
-                    </MoreList>
-                  </Surface>
-                )}
-              </div>
-            )}
-          </Section>
+          {nowSection}
 
           {/* ٣. التفاصيل: المشاريع وأسبوعك */}
           <div className="flex flex-col tabs:flex-row gap-8 tabs:gap-6 items-start">

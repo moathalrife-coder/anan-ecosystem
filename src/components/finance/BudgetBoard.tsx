@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import type React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -127,13 +128,16 @@ export function BudgetBoard({
   ];
   const primaryUpload = feats.length === 0 && spendLines.length > 0;
   if (primaryUpload)
-    feats.push({ key: "up", icon: "camera", badge: spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`,
+    feats.push({ key: "up", icon: "camera", badge: spendLines.length === 1 ? spendLines[0].name : `${arCount(spendLines.length, ["بند واحد", "بندان", "بنود", "بنداً"])} تصرف منها`,
       title: "رفع فاتورة", meta: "صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب.", action: "رفع فاتورة", onClick: () => setForm({ edit: null }) });
   const needLead = incoming.length ? "وصلتك عهدة: أكّد استلامها لتدخل رصيدك." : myReturned.length ? "فواتير أعادها المحاسب لتصحيحها."
     : toDecide.length ? "مناقلة بين البنود تنتظر قرارك." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها."
       : spendLines.length ? "صرفت شيئاً؟ ارفع فاتورته على بندها." : "لا شيء ينتظرك هنا.";
 
-  const committeeLines = lines.filter((l) => l.grp === "committee");
+  // بند لجنة موقوفة: يختفي إن كان فارغاً، ويظهر بتنبيه إن بقي عليه مبلغ أو صرف
+  const stopped = (l: LineTotals) => l.grp === "committee" && !!l.committee && !committees.includes(l.committee);
+  const committeeLines = lines.filter((l) => l.grp === "committee" && (!stopped(l) || l.planned > 0 || l.spent + l.reserved > 0));
+  const stoppedFunded = committeeLines.filter((l) => stopped(l) && l.planned > 0);
   const otherLines = lines.filter((l) => l.grp !== "committee");
   const active = invoices.filter((i) => i.status === "pending" || i.status === "returned");
   const done = invoices.filter((i) => i.status !== "pending" && i.status !== "returned");
@@ -191,6 +195,11 @@ export function BudgetBoard({
               </Link>
             </Surface>
           )}
+          {stoppedFunded.length > 0 && (
+            <p className="m-0 px-1 text-[14px] text-warning">
+              {stoppedFunded.map((l) => l.name).join("، ")}: {stoppedFunded.length === 1 ? "لجنة موقوفة وعليها" : "لجان موقوفة وعليها"} مبلغ. {draft ? "انقله لبند آخر قبل اعتماد الميزانية." : "انقله بالمناقلة لبند آخر."}
+            </p>
+          )}
           {over.length > 0 && (
             <p className="m-0 px-1 text-[14px] text-warning">
               {over.map((l) => l.name).join("، ")}: المصروف تجاوز المعتمد. الحل بالمناقلة من بند فيه فائض.
@@ -214,7 +223,7 @@ export function BudgetBoard({
                       <button type="button" onClick={() => setLineDlg(l)}
                         className="text-start cursor-pointer flex flex-col gap-2 py-3 -mx-3 px-3 rounded-[12px] hover:bg-soft transition-colors">
                         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                          <span className="text-[15px] font-semibold">{l.name}</span>
+                          <span className="text-[15px] font-semibold">{l.name}{stopped(l) && <span className="ms-2 text-[13px] font-normal text-accent-text">موقوفة</span>}</span>
                           <span className={`text-[13px] ${l.remaining < 0 ? "text-accent-text font-semibold" : "text-muted"}`}>
                             {l.planned === 0 && l.spent + l.reserved === 0 ? "لم يُوزَّع له مبلغ" : `${formatSAR(l.spent + l.reserved)} من ${formatSAR(l.planned)} · ${l.remaining < 0 ? "تجاوز" : "يبقى"} ${formatSAR(Math.abs(l.remaining))}`}
                           </span>

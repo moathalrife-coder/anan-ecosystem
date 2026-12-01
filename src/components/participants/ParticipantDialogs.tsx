@@ -347,7 +347,7 @@ export function ImportDialog({ projectId, run, pending, error, onClose }: Base &
   const [fileName, setFileName] = useState("");
   const [readErr, setReadErr] = useState<string | null>(null);
   const [map, setMap] = useState<Record<number, string>>({});
-  const [result, setResult] = useState<{ added: number; review: number; skipped: number } | null>(null);
+  const [result, setResult] = useState<{ added: number; review: number; skipped: number; groups: number } | null>(null);
   const head = sheet?.[0] ?? [];
   const body = sheet?.slice(1) ?? [];
 
@@ -394,7 +394,7 @@ export function ImportDialog({ projectId, run, pending, error, onClose }: Base &
       <FormError error={error ?? readErr} />
       {result ? (
         <div className="flex flex-col gap-2 text-[15px]">
-          <p className="m-0"><b>أُضيف {countLabel(result.added)}</b> ووُزِّعوا على المجموعات.</p>
+          <p className="m-0"><b>أُضيف {countLabel(result.added)}</b>{result.groups > 0 ? " ووُزِّعوا على المجموعات." : ". وزّعهم على مجموعات من تبويب «المجموعات»."}</p>
           {result.review > 0 && <p className="m-0">{countLabel(result.review)} في «المراجعة»: مكرر أو بيانات ناقصة.</p>}
           {result.skipped > 0 && <p className="m-0 text-muted">تُجوهل {result.skipped} {result.skipped === 1 ? "صف" : "صفوف"} بلا اسم صالح.</p>}
         </div>

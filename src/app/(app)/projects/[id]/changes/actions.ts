@@ -8,7 +8,7 @@ export type Result<T = unknown> = { ok: true; data?: T } | { ok: false; error: s
 
 function dbError(e: { message?: string } | null, fallback: string) {
   const m = e?.message ?? "";
-  return /[؀-ۿ]/.test(m) ? m : fallback;
+  return /[؀-ۿ]/.test(m) && !/[A-Za-z]{4}/.test(m) ? m : fallback;
 }
 const uuid = /^[0-9a-f-]{36}$/i;
 const refresh = (project: string) => {

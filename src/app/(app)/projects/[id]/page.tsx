@@ -254,7 +254,7 @@ function ReqRow({ title, owner, auto }: { title: string; owner: string; auto: bo
       </span>
       <span className="flex-1 min-w-0 flex flex-col gap-1">
         <span className="text-[15px] font-semibold">{title}</span>
-        <span className="text-[13px] text-muted">{auto ? `يكتمل تلقائياً · ${owner}` : `يؤكده ${owner}`}</span>
+        <span className="text-[13px] text-muted">{auto ? `يكتمل تلقائياً · ${owner}` : `يدوي · ${owner}`}</span>
       </span>
     </li>
   );
