@@ -53,3 +53,34 @@ export async function getTeam(projectId: string) {
     approvals: approvals.map((x) => ({ id: x.id, step: x.step, decision: x.decision, note: x.note, at: x.at, actor: x.actor_id ? names[x.actor_id] ?? null : null })),
   };
 }
+
+export type EvalScope = "all" | "section" | "stage" | "committee" | "person";
+export type EvalAccess = {
+  id: string;
+  grantee_id: string;
+  grantee: string;
+  scope: EvalScope;
+  section: Section | null;
+  stage_level: StageLevel | null;
+  committee: Committee | null;
+  person_id: string | null;
+  person: string | null;
+};
+
+/** من مُنح رؤية تقييمات المشرفين (لمدير المشاريع)، أو منحي أنا */
+export async function getEvalAccess() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("eval_access")
+    .select("id, grantee_id, scope, section, stage_level, committee, person_id, g:profiles!eval_access_grantee_id_fkey(full_name), p:profiles!eval_access_person_id_fkey(full_name)")
+    .order("granted_at");
+  type Row = Omit<EvalAccess, "grantee" | "person"> & { g: { full_name: string } | null; p: { full_name: string } | null };
+  return ((data ?? []) as unknown as Row[]).map(({ g, p, ...r }) => ({ ...r, grantee: g?.full_name ?? "", person: p?.full_name ?? null }));
+}
+
+/** المستخدمون الداخليون في قسمك (لاختيار من تُمنح له رؤية التقييمات) */
+export async function listStaff() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("id, full_name").eq("status", "active").order("full_name");
+  return (data ?? []) as { id: string; full_name: string }[];
+}
