@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 const tones: Record<Tone, string> = {
-  neutral: "bg-page text-navy",
+  neutral: "bg-surface-2 text-ink",
   info: "bg-blue-tint text-blue",
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",

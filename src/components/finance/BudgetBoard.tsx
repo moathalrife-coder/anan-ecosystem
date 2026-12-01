@@ -3,6 +3,7 @@
 import type React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import Link from "next/link";
@@ -110,21 +111,21 @@ export function BudgetBoard({
   const canMove = canEdit && !draft;
   type Feat = { key: string; icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void };
   const feats: Feat[] = [
-    ...incoming.map((t) => ({ key: `t${t.id}`, icon: "wallet" as const, badge: <Badge tone="warning">عهدة بانتظار تأكيدك</Badge>,
+    ...incoming.map((t) => ({ key: `t${t.id}`, icon: "wallet" as const, badge: "عهدة بانتظار تأكيدك",
       title: `${formatSAR(t.amount)} من ${t.sender?.full_name ?? "الخزينة"}`, meta: t.purpose, action: "تأكيد الاستلام", onClick: () => setTrView(t) })),
-    ...myReturned.map((i) => ({ key: `i${i.id}`, icon: "warning" as const, badge: <Badge tone="danger">مُعادة للتصحيح</Badge>,
+    ...myReturned.map((i) => ({ key: `i${i.id}`, icon: "warning" as const, badge: "مُعادة للتصحيح",
       title: `${i.vendor} · ${formatSAR(Number(i.total))}`, meta: i.decision_note ?? "", action: "تصحيح", onClick: () => setForm({ edit: i }) })),
-    ...toDecide.map((m) => ({ key: `m${m.id}`, icon: "coins" as const, badge: <Badge tone="warning">مناقلة بانتظار قرارك</Badge>,
+    ...toDecide.map((m) => ({ key: `m${m.id}`, icon: "coins" as const, badge: "مناقلة بانتظار قرارك",
       title: `${lineName(m.from_line)} ← ${lineName(m.to_line)} · ${formatSAR(m.amount)}`, meta: `${m.requester?.full_name ?? ""}: ${m.reason}`, action: "مراجعة", onClick: () => setMoveDlg(m) })),
     ...(showFinalize ? [{ key: "fin", icon: "flag" as const,
-      badge: <Badge tone="warning">{cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`}</Badge>,
+      badge: cap !== null ? `موزَّع ${formatSAR(planned)} من ${formatSAR(cap)}` : `موزَّع ${formatSAR(planned)}`,
       title: "اعتماد الميزانية التفصيلية",
       meta: cap !== null && planned > cap ? "المجموع أكبر من المعتمد في المقترح. خفّض بعض البنود أولاً." : "بعد الاعتماد يتغير البند بالمناقلة فقط.",
       action: "اعتماد", onClick: () => setFinalize(true) }] : []),
   ];
   const primaryUpload = feats.length === 0 && spendLines.length > 0;
   if (primaryUpload)
-    feats.push({ key: "up", icon: "camera", badge: <Badge tone="info">{spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`}</Badge>,
+    feats.push({ key: "up", icon: "camera", badge: spendLines.length === 1 ? spendLines[0].name : `${spendLines.length} بنود تصرف منها`,
       title: "رفع فاتورة", meta: "صوّرها بالجوال، واكتب الجهة والمبلغ، وتصل للمحاسب.", action: "رفع فاتورة", onClick: () => setForm({ edit: null }) });
   const needLead = incoming.length ? "وصلتك عهدة: أكّد استلامها لتدخل رصيدك." : myReturned.length ? "فواتير أعادها المحاسب لتصحيحها."
     : toDecide.length ? "مناقلة بين البنود تنتظر قرارك." : showFinalize ? "وزّع الميزانية على البنود ثم اعتمدها، فيكتمل متطلبها."
@@ -141,7 +142,7 @@ export function BudgetBoard({
       <Section order={0} title="وين وصلنا" lead={lead}>
         <Surface className="py-5 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <span className="h-2.5 rounded-full overflow-hidden bg-[#e8eef8] flex" role="img" aria-label={`المصروف ${pctSpent}٪ والمحجوز حتى ${pctUsed}٪`}>
+            <span className="h-2.5 rounded-full overflow-hidden bg-surface-2 flex" role="img" aria-label={`المصروف ${pctSpent}٪ والمحجوز حتى ${pctUsed}٪`}>
               <span className="motion-fill block h-full bg-blue" style={{ width: `${pctSpent}%` } as React.CSSProperties} />
               <span className="motion-fill block h-full bg-blue/35" style={{ width: `${pctUsed - pctSpent}%`, "--i": 1 } as React.CSSProperties} />
             </span>
@@ -212,12 +213,12 @@ export function BudgetBoard({
                         className="text-start cursor-pointer flex flex-col gap-2 py-3 -mx-3 px-3 rounded-[12px] hover:bg-soft transition-colors">
                         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                           <span className="text-[15px] font-semibold">{l.name}</span>
-                          <span className={`text-[13px] ${l.remaining < 0 ? "text-orange font-semibold" : "text-muted"}`}>
+                          <span className={`text-[13px] ${l.remaining < 0 ? "text-accent-text font-semibold" : "text-muted"}`}>
                             {l.planned === 0 && l.spent + l.reserved === 0 ? "لم يُوزَّع له مبلغ" : `${formatSAR(l.spent + l.reserved)} من ${formatSAR(l.planned)} · ${l.remaining < 0 ? "تجاوز" : "يبقى"} ${formatSAR(Math.abs(l.remaining))}`}
                           </span>
                         </span>
                         {l.planned > 0 && (
-                          <span className="h-1.5 rounded-full overflow-hidden bg-[#e8eef8] flex">
+                          <span className="h-1.5 rounded-full overflow-hidden bg-surface-2 flex">
                             <span className={`motion-fill block h-full ${l.remaining < 0 ? "bg-orange" : "bg-blue"}`} style={{ width: `${Math.min(100, l.pct)}%`, "--i": k } as React.CSSProperties} />
                           </span>
                         )}
@@ -354,21 +355,8 @@ function Featured({ icon, badge, title, meta, action, onClick, primary = false }
   icon: "flag" | "camera" | "warning" | "wallet" | "coins"; badge: React.ReactNode; title: string; meta: string; action: string; onClick: () => void; primary?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick}
-      className={`group motion-lift cursor-pointer text-start text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 ${primary || icon === "warning" ? "border-s-4 border-orange" : ""}`}>
-      <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-        <Icon name={icon} size={24} />
-      </span>
-      <span className="flex-1 min-w-[200px] flex flex-col gap-1">
-        <span className="self-start">{badge}</span>
-        <span className="font-display font-semibold text-[20px] leading-8">{title}</span>
-        {meta && <span className="text-[13px] text-muted">{meta}</span>}
-      </span>
-      <span className={`inline-flex items-center gap-2 rounded-[12px] font-semibold text-[15px] min-h-11 px-5 ${primary ? "bg-blue text-white group-hover:bg-[#2d539a]" : "border border-line-strong"}`}>
-        {action}
-        <Icon name="forward" size={18} />
-      </span>
-    </button>
+    <FeatureCard onClick={onClick} icon={icon} state={badge} tone={primary || icon === "warning" ? "accent" : "calm"}
+      title={title} meta={meta || undefined} action={action} quiet={!primary} />
   );
 }
 
@@ -426,7 +414,7 @@ function LineDialog({ line, editable, committees, canSpend, invoices, pending, e
           {([["المعتمد", line.planned], ["المصروف", line.spent], ["بانتظار المحاسب", line.reserved], ["المتبقي", line.remaining]] as const).map(([l, v]) => (
             <div key={l} className="flex flex-col">
               <dt className="text-[13px] text-muted">{l}</dt>
-              <dd className={`m-0 text-[15px] font-semibold ${l === "المتبقي" && v < 0 ? "text-orange" : ""}`}>{formatSAR(v)}</dd>
+              <dd className={`m-0 text-[15px] font-semibold ${l === "المتبقي" && v < 0 ? "text-accent-text" : ""}`}>{formatSAR(v)}</dd>
             </div>
           ))}
         </dl>

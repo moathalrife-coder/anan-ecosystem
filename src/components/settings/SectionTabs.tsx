@@ -8,7 +8,7 @@ import { SETTINGS_SECTIONS, type SettingsSection } from "@/lib/settings";
 export function SectionTabs({ allowed }: { allowed: SettingsSection[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="أقسام الإعدادات" className="no-print flex flex-wrap gap-1 bg-[#e8eef8] rounded-[12px] p-1">
+    <nav aria-label="أقسام الإعدادات" className="no-print flex flex-wrap gap-1 bg-surface-2 rounded-[12px] p-1">
       {SETTINGS_SECTIONS.filter((s) => allowed.includes(s.key)).map((s) => {
         const on = pathname === s.href || pathname.startsWith(s.href + "/");
         return (

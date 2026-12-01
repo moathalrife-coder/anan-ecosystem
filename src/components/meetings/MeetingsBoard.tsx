@@ -126,7 +126,7 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
             className={`inline-flex items-center justify-center gap-2 min-h-10 px-2 sm:px-3.5 rounded-[10px] text-[14px] whitespace-nowrap cursor-pointer ${sec === k ? "bg-surface text-navy font-semibold shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "bg-transparent text-muted"}`}>
             {l}
-            {n ? <span className="min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center bg-orange text-white">{n}</span> : null}
+            {n ? <span className="min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center bg-orange text-on-accent">{n}</span> : null}
           </button>
         ))}
       </div>

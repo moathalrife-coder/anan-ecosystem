@@ -12,6 +12,7 @@ export function Section({
   children,
   id,
   order,
+  num,
   className = "",
 }: {
   title: ReactNode;
@@ -21,6 +22,8 @@ export function Section({
   id?: string;
   /** ترتيب ظهوره في القصة (0، 1، 2…)؛ يفعّل حركة الظهور */
   order?: number;
+  /** ترقيم القسم في القصة: مربع برتقالي صغير بجانب العنوان */
+  num?: number;
   className?: string;
 }) {
   return (
@@ -30,9 +33,16 @@ export function Section({
       style={order !== undefined ? ({ "--i": order } as React.CSSProperties) : undefined}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <h2 className="m-0 font-display text-[20px] leading-8 font-semibold text-navy">{title}</h2>
-          {lead && <p className="m-0 text-[15px] leading-6 text-muted">{lead}</p>}
+        <div className="flex items-start gap-3 min-w-0">
+          {num !== undefined && (
+            <span aria-hidden className="mt-1 w-8 h-8 rounded-[8px] bg-accent text-on-accent font-display font-bold text-[16px] inline-flex items-center justify-center flex-none">
+              {num}
+            </span>
+          )}
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <h2 className="m-0 font-display text-[22px] leading-[34px] sm:text-[26px] sm:leading-[38px] font-bold text-primary">{title}</h2>
+            {lead && <p className="m-0 text-[15px] leading-6 sm:text-[16px] sm:leading-7 text-muted">{lead}</p>}
+          </div>
         </div>
         {action && <div className="no-print">{action}</div>}
       </div>
@@ -44,7 +54,7 @@ export function Section({
 /** سطح أبيض هادئ لمحتوى القسم: بلا عنوان داخلي، وحشوة واحدة ثابتة */
 export function Surface({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`print-flat bg-surface rounded-[16px] shadow-[var(--shadow-card)] px-5 py-2 min-w-0 ${className}`}>{children}</div>
+    <div className={`print-flat bg-card rounded-[20px] shadow-[var(--shadow-card)] px-5 sm:px-6 py-2 min-w-0 ${className}`}>{children}</div>
   );
 }
 

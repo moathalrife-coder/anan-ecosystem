@@ -52,7 +52,7 @@ export function DropMenu({
         {summary}
       </summary>
       <div
-        className={`absolute z-30 top-[calc(100%+8px)] bg-surface rounded-[12px] shadow-[var(--shadow-pop)] p-2 flex flex-col gap-0.5 text-navy ${panelClassName}`}
+        className={`absolute z-30 top-[calc(100%+8px)] bg-card rounded-[20px] shadow-[var(--shadow-pop)] p-2 flex flex-col gap-0.5 text-ink ${panelClassName}`}
       >
         {children}
       </div>

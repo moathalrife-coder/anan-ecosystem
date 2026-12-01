@@ -21,6 +21,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { PhaseTrack } from "@/components/ui/PhaseTrack";
 import { CountUp } from "@/components/ui/CountUp";
+import { Ornaments } from "@/components/ui/Ornaments";
+import { FeatureCard } from "@/components/ui/FeatureCard";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
@@ -234,27 +236,32 @@ export default async function HomePage() {
 
   return (
     <PageBody gap="gap-8">
-      {/* ١. وين وصلنا: التحية والحال في جملة، والأرقام الأهم بلا صناديق */}
-      <section className="motion-rise print-flat bg-navy-soft rounded-[20px] p-5 sm:p-8 text-white flex flex-col gap-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            {scope && <span className="text-[13px] text-on-navy">{scope}</span>}
-            <h1 className="m-0 font-display text-[32px] leading-[44px] font-semibold">أهلاً {user.fullName}</h1>
-            <p className="m-0 text-[15px] leading-6 text-on-navy-strong">{summary}</p>
-          </div>
+      {/* ١. وين وصلنا: كتلة أساسية بزخارف «ذوق معاذ»، والأرقام بجانب وصفها */}
+      <section className="motion-rise print-flat relative overflow-hidden bg-primary rounded-[28px] sm:rounded-[36px] p-6 sm:p-10 text-on-primary flex flex-col gap-7 shadow-[var(--shadow-card)] [--orn-h:256px]">
+        <Ornaments />
+        <div className="relative flex flex-col gap-3 max-w-[640px] pe-14 sm:pe-0">
+          {scope && (
+            <span className="self-start inline-flex items-center min-h-7 px-3 rounded-full bg-accent text-on-accent text-[14px] leading-5 font-bold">{scope}</span>
+          )}
+          <h1 className="m-0 font-display text-[32px] leading-[46px] sm:text-[44px] sm:leading-[60px] font-bold">
+            أهلاً <span className="text-accent">{user.fullName}</span>
+          </h1>
+          <p className="m-0 text-[17px] leading-7 sm:text-[19px] sm:leading-8 font-medium text-on-navy-strong">{summary}</p>
           {field && (
-            <ButtonLink href="/projects/proposals/new" variant="onNavy" className="no-print">
-              <Icon name="plus" size={18} />
-              مقترح مشروع جديد
-            </ButtonLink>
+            <div className="pt-1">
+              <ButtonLink href="/projects/proposals/new" variant="onNavy" className="no-print">
+                <Icon name="plus" size={18} />
+                مقترح مشروع جديد
+              </ButtonLink>
+            </div>
           )}
         </div>
         {field && (
-          <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-white/15 pt-5">
+          <dl className="relative m-0 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 border-t border-white/15 pt-6">
             {stats.map((s) => (
-              <Link key={s.label} href={s.href} className="no-underline text-white hover:text-white flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-white/15 sm:ps-5 sm:first:ps-1 rounded-[8px]">
-                <dt className="text-[13px] text-on-navy">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}><CountUp value={s.v} /></dd>
+              <Link key={s.label} href={s.href} className="no-underline text-on-primary hover:text-on-primary flex items-center gap-3 sm:border-s sm:first:border-s-0 border-white/15 sm:ps-6 sm:first:ps-0 rounded-[8px] min-w-0">
+                <dd className={`m-0 order-first font-display text-[34px] leading-[40px] sm:text-[48px] sm:leading-[56px] font-extrabold tabular-nums ${s.hot ? "text-accent" : ""}`}><CountUp value={s.v} /></dd>
+                <dt className="text-[14px] leading-5 font-bold text-on-navy">{s.label}</dt>
               </Link>
             ))}
           </dl>
@@ -274,9 +281,9 @@ export default async function HomePage() {
       ) : (
         <>
           {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
-          <Section id="now" order={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
+          <Section id="now" order={1} num={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
             {!first ? (
-              <Surface className="py-6 flex items-center gap-3">
+              <Surface className="py-6 flex items-center gap-4">
                 <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
                   <Icon name="check" size={22} />
                 </span>
@@ -284,23 +291,7 @@ export default async function HomePage() {
               </Surface>
             ) : (
               <div className="flex flex-col gap-3">
-                <Link
-                  href={first.href}
-                  className="group motion-lift no-underline text-navy hover:text-navy bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6 flex flex-wrap items-center gap-4 border-s-4 border-orange"
-                >
-                  <span className="w-12 h-12 rounded-[14px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
-                    <Icon name={first.icon} size={24} />
-                  </span>
-                  <span className="flex-1 min-w-[200px] flex flex-col gap-1">
-                    <span className="self-start"><Badge tone={first.tone}>{first.state}</Badge></span>
-                    <span className="font-display font-semibold text-[20px] leading-8">{first.title}</span>
-                    <span className="text-[13px] text-muted">{first.meta}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-[12px] bg-blue text-white font-semibold text-[15px] min-h-11 px-5 group-hover:bg-[#2d539a]">
-                    {first.action}
-                    <Icon name="forward" size={18} />
-                  </span>
-                </Link>
+                <FeatureCard href={first.href} icon={first.icon} state={first.state} tone={first.tone === "danger" || first.tone === "warning" ? "accent" : "calm"} title={first.title} meta={first.meta} action={first.action} />
                 {shown.length > 0 && (
                   <Surface>
                     <ul className="m-0 p-0 list-none flex flex-col">
@@ -321,6 +312,7 @@ export default async function HomePage() {
           <div className="flex flex-col tabs:flex-row gap-8 tabs:gap-6 items-start">
             <Section
               order={2}
+              num={2}
               className="flex-1 w-full"
               title="مشاريعك"
               lead="وين وصل كل مشروع في رحلته."
@@ -333,10 +325,10 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {active.map((p) => (
                       <li key={p.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${p.id}`} className="no-underline text-navy hover:text-navy flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
+                        <Link href={`/projects/${p.id}`} className="no-underline text-ink hover:text-ink flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
                           <span className="flex flex-wrap items-start justify-between gap-2">
                             <span className="flex flex-col min-w-0">
-                              <span className="font-semibold text-[15px]">{p.name}</span>
+                              <span className="font-bold text-[16px] leading-7">{p.name}</span>
                               <span className="text-[13px] text-muted">
                                 {STAGE_LABEL[p.stage_level]} · {SECTION_LABEL[p.section]} · {p.leader?.full_name ?? "بلا قائد"}
                               </span>
@@ -352,7 +344,7 @@ export default async function HomePage() {
               )}
             </Section>
 
-            <Section order={3} className="w-full tabs:w-[340px] flex-none" title="أسبوعك" lead="مواعيد مهامك في الأيام السبعة القادمة.">
+            <Section order={3} num={3} className="w-full tabs:w-[340px] flex-none" title="أسبوعك" lead="مواعيد مهامك في الأيام السبعة القادمة.">
               <Surface>
                 {agenda.length === 0 ? (
                   <Caption className="py-3">لا مواعيد على مهامك هذا الأسبوع.</Caption>
@@ -360,12 +352,12 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {agenda.map((t) => (
                       <li key={t.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-navy hover:text-navy flex items-center gap-3 min-h-14 py-2 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
-                          <span className={`min-w-[68px] text-center rounded-[10px] px-2 py-1.5 text-[13px] font-semibold ${t.due_on === today ? "bg-orange text-navy" : "bg-[#e8eef8]"}`}>
+                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-ink hover:text-ink flex items-center gap-3 min-h-14 py-2.5 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+                          <span className={`min-w-[72px] text-center rounded-[8px] px-2 py-1.5 text-[13px] font-bold ${t.due_on === today ? "bg-accent text-on-accent" : "bg-surface-2 text-ink"}`}>
                             {t.due_on === today ? "اليوم" : dueText(t.due_on, today)}
                           </span>
                           <span className="flex-1 min-w-0 flex flex-col">
-                            <span className="text-[15px] font-semibold">{t.title}</span>
+                            <span className="text-[15px] leading-6 font-semibold">{t.title}</span>
                             <span className="text-[13px] text-muted">{t.project?.name}</span>
                           </span>
                         </Link>
@@ -385,12 +377,12 @@ export default async function HomePage() {
 function InboxRow({ i }: { i: InboxItem }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={i.href} className="group no-underline text-navy hover:text-navy flex items-start gap-3 py-3 min-h-14 -mx-3 px-3 rounded-[12px] transition-colors hover:bg-soft">
-        <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+      <Link href={i.href} className="group no-underline text-ink hover:text-ink flex items-start gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+        <span className="w-10 h-10 rounded-full bg-surface-2 text-primary inline-flex items-center justify-center flex-none">
           <Icon name={i.icon} size={18} />
         </span>
         <span className="flex-1 min-w-0 flex flex-col gap-1">
-          <span className="font-semibold text-[15px]">{i.title}</span>
+          <span className="font-semibold text-[15px] leading-6">{i.title}</span>
           <span className="text-[13px] text-muted">{i.meta}</span>
           <span className="self-start sm:hidden"><Badge tone={i.tone}>{i.state}</Badge></span>
         </span>

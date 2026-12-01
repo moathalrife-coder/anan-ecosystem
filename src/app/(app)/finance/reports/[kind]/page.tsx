@@ -33,7 +33,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
   const qs = new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(stage && { stage }) }).toString();
   const cell = (c: Cell, money?: boolean) => (money && typeof c === "number" ? formatSAR(c) : c === "" ? "" : String(c));
   const neg = (c: Cell, money?: boolean) => money && typeof c === "number" && c < 0;
-  const ctl = "min-h-11 px-3 rounded-[8px] border border-line-strong bg-surface";
+  const ctl = "min-h-11 px-3 rounded-[12px] border border-line-strong bg-surface";
 
   return (
     <PageBody gap="gap-4">
@@ -77,7 +77,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
       </div>
 
       <PrintHeader title={r.title} />
-      <section className="print-flat rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
+      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 font-display font-semibold text-[22px] text-navy flex items-center gap-2">
             <Icon name={meta.icon} size={24} className="text-blue" />
@@ -89,7 +89,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
           <div className="border border-line rounded-[12px] overflow-x-auto print:overflow-visible">
             <table className="w-full border-collapse text-[14px] print:text-[11px]">
               <thead>
-                <tr className="bg-[#e8eef8] text-muted">
+                <tr className="bg-surface-2 text-muted">
                   {r.columns.map((c) => (
                     <th key={c.label} className={`text-start font-semibold px-3 py-2.5 whitespace-nowrap print:whitespace-normal ${c.wide ? "min-w-[160px] print:min-w-0" : ""}`}>{c.label}</th>
                   ))}
@@ -103,7 +103,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
                   {g.rows.map((row, k) => (
                     <tr key={k} className="border-t border-line align-top">
                       {row.map((c, j) => (
-                        <td key={j} className={`px-3 py-2 ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-orange font-semibold" : ""}`}>
+                        <td key={j} className={`px-3 py-2 ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-accent-text font-semibold" : ""}`}>
                           {cell(c, r.columns[j]?.money)}
                         </td>
                       ))}
@@ -111,7 +111,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
                   ))}
                   {g.total && (
                     <tr className="border-t border-line bg-page font-semibold">
-                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-orange" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                     </tr>
                   )}
                 </tbody>
@@ -119,7 +119,7 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
               {r.total && (
                 <tfoot>
                   <tr className="border-t-2 border-navy bg-blue-tint font-bold text-navy">
-                    {r.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-orange" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                    {r.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                   </tr>
                 </tfoot>
               )}

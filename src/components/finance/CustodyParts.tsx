@@ -29,7 +29,7 @@ export function AccountRow({ a, showProject, onOpen }: { a: CustodyAccount; show
         {a.pending_in > 0 && <span className="text-[13px] text-warning">بانتظار الاستلام {formatSAR(a.pending_in)}</span>}
       </span>
       <span className="flex flex-col items-end flex-none">
-        <span className={`text-[15px] font-semibold whitespace-nowrap ${a.balance < 0 ? "text-orange" : ""}`}>{formatSAR(Math.abs(a.balance))}</span>
+        <span className={`text-[15px] font-semibold whitespace-nowrap ${a.balance < 0 ? "text-accent-text" : ""}`}>{formatSAR(Math.abs(a.balance))}</span>
         <span className="text-[13px] text-muted">{a.balance < 0 ? "مستحق له" : a.balance === 0 && a.received > 0 ? "مسوّاة" : "في يده"}</span>
       </span>
     </>

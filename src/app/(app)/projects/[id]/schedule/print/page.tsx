@@ -33,7 +33,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
       <table className="w-full border-collapse text-[13px]">
         <tbody>
           {team && w.prep_min > 0 && (
-            <tr className="bg-[#eef1f6] text-muted">
+            <tr className="bg-surface-2 text-muted">
               <td className="p-2 w-[130px]">{fmtTime(w.start_min - w.prep_min)} – {fmtTime(w.start_min)}</td>
               <td className="p-2">الإعداد (للفريق)</td>
               <td className="p-2" />
@@ -47,7 +47,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
               <tr key={i} className="border-t border-line">
                 <td className="p-2 w-[130px] font-semibold">{fmtTime(from)} – {fmtTime(t)}</td>
                 <td className="p-2">
-                  <span className="inline-block w-2 h-2 rounded-full me-2 align-middle" style={{ background: ty?.color ?? "#c5cfe0" }} />
+                  <span className="inline-block w-2 h-2 rounded-full me-2 align-middle" style={{ background: ty?.color ?? "#dcd6cb" }} />
                   {s.title}
                   {team && s.note ? <span className="text-muted"> · {s.note}</span> : null}
                 </td>
@@ -58,7 +58,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
             );
           })}
           {team && w.close_min > 0 && (
-            <tr className="bg-[#eef1f6] text-muted border-t border-line">
+            <tr className="bg-surface-2 text-muted border-t border-line">
               <td className="p-2">{fmtTime(w.end_min)} – {fmtTime(w.end_min + w.close_min)}</td>
               <td className="p-2">الإغلاق (للفريق)</td>
               <td className="p-2" />
@@ -71,7 +71,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
 
   return (
     <>
-      <div className="no-print rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${id}/schedule`} className={buttonClass("ghost")}>
           <Icon name="back" size={18} />
           رجوع للجدول
@@ -82,7 +82,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
         <ExportButton />
       </div>
       <PrintHeader title={title} />
-      <section className="print-flat rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
+      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
         <h2 className="m-0 font-display font-semibold text-[18px] text-navy">{title}</h2>
         {list.length === 0 && <p className="m-0 text-muted">لا لقاءات بعد.</p>}
         {list.map((m) => (

@@ -54,10 +54,10 @@ export function GuideBoard({ sections }: { sections: GuideSection[] }) {
           <Icon name="search" size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-muted pointer-events-none" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث: فاتورة، حضور، إغلاق…" className="ps-10" type="search" />
         </label>
-        <nav aria-label="محتويات الدليل" className="hidden lg:block rounded-[16px] bg-surface shadow-[var(--shadow-card)] p-2 max-h-[calc(100dvh-160px)] overflow-y-auto">
+        <nav aria-label="محتويات الدليل" className="hidden lg:block rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-2 max-h-[calc(100dvh-160px)] overflow-y-auto">
           {toc}
         </nav>
-        <details className="lg:hidden rounded-[16px] bg-surface shadow-[var(--shadow-card)]">
+        <details className="lg:hidden rounded-[20px] bg-surface shadow-[var(--shadow-card)]">
           <summary className="min-h-11 px-4 flex items-center gap-2 cursor-pointer font-semibold text-[15px] list-none">
             <Icon name="menu" size={18} className="text-blue" />
             المحتويات
