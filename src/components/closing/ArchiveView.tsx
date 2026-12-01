@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
@@ -43,7 +44,7 @@ function text(r: TimelineRow): string {
     case "close": return "أُغلق المشروع";
     case "reopen": return `أُعيد فتح المشروع${r.label ? `: ${r.label}` : ""}`;
     case "team": return `اعتُمد الفريق${r.n ? ` (${r.n} مشرفاً)` : ""}`;
-    case "team_meeting": return `اجتماع «${r.label ?? ""}»${r.n ? ` · ${r.n} قرارات` : ""}`;
+    case "team_meeting": return `اجتماع «${r.label ?? ""}»${r.n ? ` · ${arCount(r.n, ["قرار واحد", "قراران", "قرارات", "قراراً"])}` : ""}`;
     case "change": return `تغيير: ${r.label ?? ""}`;
     case "meeting": return `نُفّذ اللقاء ${r.n ?? ""}${r.amount !== null ? ` · حضور ${r.amount}%` : ""}`;
     case "custody": return `عهدة ${formatSAR(r.amount ?? 0)}${r.label ? ` · ${r.label}` : ""}`;
@@ -69,11 +70,11 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
     },
     {
       title: "الفريق واللجان", icon: "users", href: `${base}/team`,
-      lines: [st ? `${st.team} مشرفاً في ${st.committees} لجان` : "—", `قائد المشروع: ${a.leader ?? "لم يُحدد"}`],
+      lines: [st ? `${arCount(st.team, ["مشرف واحد", "مشرفان", "مشرفين", "مشرفاً"])} في ${arCount(st.committees, ["لجنة واحدة", "لجنتين", "لجان", "لجنة"])}` : "—", `قائد المشروع: ${a.leader ?? "لم يُحدد"}`],
     },
     ...(a.firstCommittee ? [{
       title: "خطط اللجان", icon: "book" as IconName, href: `${base}/committees/${a.firstCommittee}`,
-      lines: [st ? `${st.committees} لجان مفعّلة` : "—", "الخطط والاحتياجات والتصاميم"],
+      lines: [st ? `اللجان المفعّلة: ${st.committees}` : "—", "الخطط والاحتياجات والتصاميم"],
     }] : []),
     ...(a.finance ? [{
       title: "الميزانية", icon: "coins" as IconName, href: `${base}/budget`,
@@ -81,18 +82,18 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
     }] : []),
     {
       title: "المشاركون", icon: "user", href: `${base}/participants`,
-      lines: st ? [`${st.participants} مشاركاً${st.target ? ` من ${st.target}` : ""}`, st.attendance !== null ? `الحضور ${st.attendance}%` : "لا حضور مسجل"] : ["—"],
+      lines: st ? [`${arCount(st.participants, ["مشارك واحد", "مشاركان", "مشاركين", "مشاركاً"])}${st.target ? ` من ${st.target}` : ""}`, st.attendance !== null ? `الحضور ${st.attendance}%` : "لا حضور مسجل"] : ["—"],
     },
     {
       title: "اللقاءات", icon: "calendar", href: `${base}/schedule`,
-      lines: st ? [`${st.held} من ${st.meetings} لقاءات منفذة`] : ["—"],
+      lines: st ? [`المنفذ: ${st.held} من ${st.meetings}`] : ["—"],
     },
     {
       title: "الاجتماعات والقرارات", icon: "chat", href: `${base}/meetings`,
-      lines: st ? [`${st.decisions} قرارات`, `${st.recommendations.length} توصيات`] : ["—"],
+      lines: st ? [`القرارات: ${st.decisions}`, `التوصيات: ${st.recommendations.length}`] : ["—"],
     },
-    { title: "الإعلامية", icon: "camera", href: `${base}/media`, lines: st ? [`${st.media} مادة`] : ["—"] },
-    { title: "سجل التغييرات", icon: "clock", href: `${base}/changes`, lines: st ? [`${st.changes} تغييرات معتمدة أو مسجلة`] : ["—"] },
+    { title: "الإعلامية", icon: "camera", href: `${base}/media`, lines: st ? [`المواد: ${st.media}`] : ["—"] },
+    { title: "سجل التغييرات", icon: "clock", href: `${base}/changes`, lines: st ? [`التغييرات المعتمدة أو المسجلة: ${st.changes}`] : ["—"] },
     { title: "التقرير الختامي", icon: "chart", href: `${base}/closing?s=report`, lines: [REPORT_STATUS[rep].label] },
   ];
 

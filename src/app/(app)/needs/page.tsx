@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { arCount } from "@/lib/marketing";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canSeeNav, NAV } from "@/lib/roles";
@@ -36,7 +37,7 @@ export default async function NeedsPage({ searchParams }: PageProps<"/needs">) {
     const open = designs.filter((d) => !d.cancelled && d.status < (d.printed ? 5 : 3)).length;
     body = (
       <>
-        {vendor && <p className="m-0 text-[14px] text-muted">{open ? `${open} طلباً مفتوحاً.` : "لا طلبات مفتوحة."} ابدأ الطلب، وارفع النسخة، ثم أرسلها للاعتماد.</p>}
+        {vendor && <p className="m-0 text-[14px] text-muted">{open ? `${arCount(open, ["طلب مفتوح واحد", "طلبان مفتوحان", "طلبات مفتوحة", "طلباً مفتوحاً"])}.` : "لا طلبات مفتوحة."} ابدأ الطلب، وارفع النسخة، ثم أرسلها للاعتماد.</p>}
         <DesignsBoard designs={designs} canRequest={false} canApprove={[]} isVendor={vendor} showProject openId={typeof sp.d === "string" ? sp.d : undefined} />
       </>
     );

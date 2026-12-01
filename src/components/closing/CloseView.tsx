@@ -1,5 +1,6 @@
 "use client";
 
+import { arCount } from "@/lib/marketing";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,7 +79,7 @@ export function CloseView(props: {
           <span className="text-[13px] text-muted">{head.text}</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {pendingReq && c.canRequest && (
+          {pendingReq && c.canRequest && !c.canDecide && (
             <Button variant="ghost" disabled={props.pending} onClick={() => props.run(() => cancelClose(props.projectId))}>
               <Icon name="close" size={16} />
               سحب الطلب
@@ -171,7 +172,7 @@ export function CloseView(props: {
                   <span className="text-[13px] text-muted">
                     {x.status === "approved" ? "اعتمده" : "أعاده"} {x.decider ?? "—"} {formatDateTime(x.decided_at)}
                     {x.decision_note ? ` · ${x.decision_note}` : ""}
-                    {x.status === "approved" && x.tasks_closed ? ` · أُقفلت ${x.tasks_closed} مهام مفتوحة` : ""}
+                    {x.status === "approved" && x.tasks_closed ? ` · أُقفلت ${arCount(x.tasks_closed, ["مهمة مفتوحة واحدة", "مهمتان مفتوحتان", "مهام مفتوحة", "مهمة مفتوحة"])}` : ""}
                   </span>
                 )}
               </li>
@@ -212,7 +213,7 @@ function ReqLine({ r }: { r: Req }) {
 function OnClose({ st }: { st: CloseState }) {
   const lines: string[] = [
     "كل صفحات المشروع تصير للقراءة فقط: الفريق، والجدول، والمهام، والمالية، والمشاركون، والإعلام، والمستندات.",
-    st.tasks ? `تُقفل ${st.tasks} مهام مفتوحة تلقائياً، وتبقى في السجل.` : "لا مهام مفتوحة.",
+    st.tasks ? `تُقفل ${arCount(st.tasks, ["مهمة مفتوحة واحدة", "مهمتان مفتوحتان", "مهام مفتوحة", "مهمة مفتوحة"])} تلقائياً، وتبقى في السجل.` : "لا مهام مفتوحة.",
     ...(st.feedback ? ["يُغلق رابط رأي المشاركين وأولياء الأمور."] : []),
     ...(st.needs ? [`${st.needs} احتياجات لم تُسلَّم تبقى كما هي في السجل.`] : []),
   ];
@@ -263,7 +264,7 @@ function RequestDialog({ projectId, missing, st, onClose }: { projectId: string;
         </div>
       )}
       {st && st.tasks > 0 && (
-        <p className="m-0 text-[14px] rounded-[12px] bg-blue-tint p-3">عند الاعتماد تُقفل {st.tasks} مهام مفتوحة تلقائياً.</p>
+        <p className="m-0 text-[14px] rounded-[12px] bg-blue-tint p-3">عند الاعتماد تُقفل {arCount(st.tasks, ["مهمة مفتوحة واحدة", "مهمتان مفتوحتان", "مهام مفتوحة", "مهمة مفتوحة"])} تلقائياً.</p>
       )}
       <Field label="ملاحظة لقائد المرحلة (اختياري)">
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} />
@@ -306,7 +307,7 @@ function DecideCloseDialog({ projectId, req, st, onClose }: {
         <Pill on={!ok} onClick={() => setOk(false)}>إعادة بملاحظات</Pill>
       </div>
       <Field label={ok ? "ملاحظة (اختياري)" : "الملاحظات"}
-        hint={ok ? `يصير المشروع للقراءة فقط${st?.tasks ? `، وتُقفل ${st.tasks} مهام مفتوحة` : ""}.` : "تصل لقائد المشروع ليكمل ويعيد الطلب."}>
+        hint={ok ? `يصير المشروع للقراءة فقط${st?.tasks ? `، وتُقفل ${arCount(st.tasks, ["مهمة مفتوحة واحدة", "مهمتان مفتوحتان", "مهام مفتوحة", "مهمة مفتوحة"])}` : ""}.` : "تصل لقائد المشروع ليكمل ويعيد الطلب."}>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} />
       </Field>
     </Modal>

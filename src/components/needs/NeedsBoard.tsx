@@ -26,7 +26,7 @@ type Mode = "committee" | "project" | "global";
  * وتعالجها اللوجستية)، وفي الصفحة العامة (كل المشاريع، ومسؤول المستودع يسلّم ويستلم).
  */
 export function NeedsBoard({
-  mode, needs, stock, meetings = [], projectId, committee, requestCommittees = [], canCancel = [], processable = [],
+  mode, needs, stock, meetings = [], projectId, committee, requestCommittees = [], canCancel = [], processable = [], logisticsOff = false,
 }: {
   mode: Mode;
   needs: Need[];
@@ -40,6 +40,8 @@ export function NeedsBoard({
   canCancel?: Committee[];
   /** المشاريع التي يعالج احتياجاتها، أو «all» */
   processable?: string[] | "all";
+  /** اللجنة اللوجستية موقوفة في المشروع: يعالج قائد المشروع */
+  logisticsOff?: boolean;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -64,7 +66,7 @@ export function NeedsBoard({
   const kpis: [string, string, number][] = [
     ["open", "قيد المعالجة", live.filter((n) => OPEN_NEED.includes(n.status)).length],
     ["reserved", "محجوز من المستودع", live.filter((n) => n.status === "reserved").length],
-    ["ready", "جاهز أو مُسلَّم", live.filter((n) => READY_NEED.includes(n.status)).length],
+    ["ready", "جاهز أو مُسلَّم", live.filter((n) => n.status !== "reserved" && READY_NEED.includes(n.status)).length],
     ["rejected", "مرفوض", live.filter((n) => n.status === "rejected").length],
   ];
   const t = q.trim();
@@ -72,7 +74,7 @@ export function NeedsBoard({
     (!t || n.title.includes(t) || n.project_name.includes(t)) &&
     (sf === null ? n.status !== "cancelled"
       : sf === "open" ? OPEN_NEED.includes(n.status)
-        : sf === "ready" ? READY_NEED.includes(n.status) : n.status === sf));
+        : sf === "ready" ? n.status !== "reserved" && READY_NEED.includes(n.status) : n.status === sf));
   const keyOf = (n: Need) => (gb === "committee" ? COMMITTEE_LABEL[n.committee] : gb === "project" ? n.project_name || "مشروع" : meetingLabel(n.meeting_id) ?? "بدون لقاء");
   const groups = [...new Set(rows.map(keyOf))].map((k) => ({ name: k, rows: rows.filter((n) => keyOf(n) === k) }));
 
@@ -92,7 +94,7 @@ export function NeedsBoard({
       </div>
       <Caption>
         {mode === "committee" ? "المستودع أولاً: ما يتوفر يُحجز باسم اللجنة فوراً، وغيره يصل للجنة اللوجستية للشراء أو الاستعارة."
-          : mode === "project" ? "كل احتياجات المشروع من كل اللجان في مكان واحد. اللجنة اللوجستية تعالجها: المستودع أولاً، ثم الشراء أو الاستعارة."
+          : mode === "project" ? `كل احتياجات المشروع من كل اللجان في مكان واحد. ${logisticsOff ? "قائد المشروع يعالجها لأن اللجنة اللوجستية موقوفة" : "اللجنة اللوجستية تعالجها"}: المستودع أولاً، ثم الشراء أو الاستعارة.`
             : "احتياجات كل مشاريعك. مسؤول المستودع يسلّم المحجوز ويستلمه بعد اللقاء."}
       </Caption>
       <FormError error={error} />

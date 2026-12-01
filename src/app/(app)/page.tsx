@@ -187,7 +187,7 @@ export default async function HomePage() {
       : m.kind === "reimburse" ? `${formatSAR(Number(m.meta))} لأصحاب فواتير دفعوها شخصياً`
       : m.n > 1 ? `${m.title} (${m.n})` : m.title;
     const meta = m.kind === "reimburse" ? `${m.n === 1 ? "فاتورة واحدة" : m.n === 2 ? "فاتورتان" : `${m.n} فواتير`}` : m.project_name ?? "";
-    inbox.push({ key: `d${m.kind}${k}`, title, meta, icon: d.icon, state: d.state, tone: "warning", href: m.href, action: d.action, group: d.group, at: m.at });
+    inbox.push({ key: `d${m.kind}${k}`, title, meta, icon: d.icon, state: d.state, tone: "warning", href: m.kind === "report" ? `${m.href}?s=report` : m.kind === "close" ? `${m.href}?s=close` : m.href, action: d.action, group: d.group, at: m.at });
   });
   const decisions = inbox.length;
 
