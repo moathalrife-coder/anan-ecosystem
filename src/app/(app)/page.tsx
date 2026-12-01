@@ -292,16 +292,14 @@ export default async function HomePage() {
               <div className="flex flex-col gap-3">
                 <Link
                   href={first.href}
-                  className="group motion-lift relative no-underline text-ink hover:text-ink bg-card rounded-[20px] shadow-[var(--shadow-card)] flex items-stretch overflow-hidden"
+                  className="group motion-lift no-underline text-ink hover:text-ink bg-card rounded-[20px] rounded-ss-[8px] shadow-[var(--shadow-card)] flex items-stretch gap-2 p-2"
                 >
-                  {/* التذكرة: الجزء البرتقالي للحالة، والأبيض للتفاصيل */}
-                  <span className="w-[96px] sm:w-[148px] flex-none bg-accent text-on-accent flex flex-col items-center justify-center gap-2 p-3 text-center">
+                  {/* جزء ملوّن للحالة وجزء أبيض للتفاصيل: كتلة برتقالية داخل البطاقة، بلا قصّ */}
+                  <span className="w-[96px] sm:w-[140px] flex-none rounded-[14px] rounded-ss-[4px] bg-accent text-on-accent flex flex-col items-center justify-center gap-2 p-3 text-center">
                     <Icon name={first.icon} size={28} />
                     <span className="text-[13px] leading-5 sm:text-[14px] font-bold">{first.state}</span>
                   </span>
-                  <span aria-hidden className="absolute -top-3 start-[84px] sm:start-[136px] w-6 h-6 rounded-full bg-page" />
-                  <span aria-hidden className="absolute -bottom-3 start-[84px] sm:start-[136px] w-6 h-6 rounded-full bg-page" />
-                  <span className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 p-5 sm:p-6 border-s-2 border-dashed border-line">
+                  <span className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 p-3 sm:p-4">
                     <span className="flex-1 min-w-0 flex flex-col gap-1">
                       <span className="font-display font-bold text-[19px] leading-[30px] sm:text-[22px] sm:leading-[34px] text-primary">{first.title}</span>
                       <span className="text-[14px] leading-[22px] text-muted">{first.meta}</span>
