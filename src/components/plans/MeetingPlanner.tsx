@@ -113,7 +113,7 @@ export function MeetingPlanner({
                       placeholder={`${part.titleLabel}…`}
                       aria-label={`${part.titleLabel}: اللقاء ${k + 1}`}
                       maxLength={200}
-                      className="w-full min-h-10 px-0 border-0 border-b border-dashed border-line-strong bg-transparent font-[inherit] text-[16px] font-semibold text-navy focus:outline-none focus:border-solid focus:border-primary-soft"
+                      className="w-full min-h-10 px-3 rounded-[10px] border border-transparent bg-page font-[inherit] text-[16px] font-semibold text-navy placeholder:font-normal placeholder:text-muted hover:border-line focus:outline-none focus:border-primary-soft focus:bg-card"
                     />
                   </div>
                   <button type="button" onClick={() => setPage(k)} aria-label={`فتح اللقاء ${k + 1}`}
