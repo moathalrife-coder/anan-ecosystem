@@ -15,7 +15,7 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 /** المجلدات المسموح الرفع المباشر إليها (القاعدة تتحقق من الصلاحية عند التوقيع) */
 export const UPLOAD_PREFIXES = [
   new RegExp(`^projects/${UUID}/(requirements/${UUID}|tasks/${UUID}|designs/${UUID}|media|marketing|invoices)$`),
-  new RegExp(`^(docs|proposals)/${UUID}$`),
+  new RegExp(`^(docs|proposals|people)/${UUID}$`),
   /^custody$/,
 ];
 export const validPrefix = (p: string) => UPLOAD_PREFIXES.some((r) => r.test(p));

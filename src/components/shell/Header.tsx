@@ -174,6 +174,12 @@ export function Header({
             </div>
           </div>
           {guide && (
+            <Link href="/me" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+              <Icon name="lock" size={20} />
+              بياناتي
+            </Link>
+          )}
+          {guide && (
             <Link href="/guide" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
               <Icon name="book" size={20} />
               دليل المنظومة

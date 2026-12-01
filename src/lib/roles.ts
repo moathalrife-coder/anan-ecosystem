@@ -128,7 +128,9 @@ export function navFor(role: Role | null, grants: readonly GrantKey[] = []): Nav
       n.roles === "all" ||
       n.roles.includes(role) ||
       // من مُنح «تعديل القوالب» يصل لأنواع المشاريع والقوالب في الإعدادات
-      (n.key === "settings" && role !== "design_vendor" && grants.includes("edit_templates")),
+      (n.key === "settings" && role !== "design_vendor" && grants.includes("edit_templates")) ||
+      // من مُنح «البيانات الحساسة للمشرفين» يفتحها من دليل الأشخاص
+      (n.key === "people" && role !== "design_vendor" && grants.includes("supervisor_sensitive_data")),
   );
 }
 
