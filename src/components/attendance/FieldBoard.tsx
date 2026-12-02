@@ -19,6 +19,7 @@ import {
   type AttState, type FieldGroup, type FieldKid, type FieldMeeting, type FieldNote, type FieldSegment, type FieldTask, type Marks,
 } from "@/lib/attendance";
 import { addNote, confirmTask, deleteNote, finishMeeting, markAttendance, reopenMeeting } from "@/app/(app)/projects/[id]/attendance/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Props = {
   projectId: string;
@@ -136,7 +137,7 @@ export function FieldBoard(p: Props) {
   if (p.meetings.length === 0) {
     return (
       <Section order={0} title="الحضور" lead="شاشة المشرف في اللقاء: حضور مجموعته، وما يجري الآن، ومهامه.">
-        <Surface className="py-6 text-center text-[15px] text-muted">لا لقاءات في جدول المشروع بعد. تُضاف اللقاءات من «الجدول».</Surface>
+        <Surface className="py-5"><EmptyState title="الجدول ما فيه لقاءات بعد.">تُضاف اللقاءات من «الجدول»، وبعدها يبدأ التحضير من هنا.</EmptyState></Surface>
       </Section>
     );
   }

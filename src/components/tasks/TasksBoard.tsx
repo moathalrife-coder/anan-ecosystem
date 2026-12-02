@@ -37,6 +37,7 @@ import {
 } from "@/lib/team";
 import type { Delivery, TaskRow } from "@/lib/data/tasks";
 import { cancelTask, createTask, deliverTask, reviewTask } from "@/app/(app)/tasks/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type CreateScope = {
   projectId: string;
@@ -151,7 +152,7 @@ export function TasksBoard(p: Props) {
                 }`}
               >
                 <span className={`text-[14px] leading-5 font-bold ${on ? "text-blue" : "text-muted"}`}>{s.label}</span>
-                <span className={`font-display text-[32px] leading-[40px] sm:text-[40px] sm:leading-[48px] font-extrabold ${hot ? "text-orange" : "text-primary"}`}>{s.v}</span>
+                <span className={`font-display text-[32px] leading-[40px] sm:text-[40px] sm:leading-[48px] font-bold ${hot ? "text-accent-text" : "text-primary"}`}>{s.v}</span>
               </button>
             );
           })}
@@ -263,7 +264,11 @@ export function TasksBoard(p: Props) {
       {/* ٣. التفاصيل: المهام حسب قربها، والمكتملة مطويّة */}
       {shown.length === 0 ? (
         <Surface className="py-5">
-          <Caption>{p.tasks.length === 0 ? "لا مهام بعد. ستظهر هنا مهامك ومهام فريقك." : "لا مهام بهذه الفلاتر."}</Caption>
+          {p.tasks.length === 0 ? (
+            <EmptyState title="ما فيه مهام بعد.">أول ما تتوزع المهام بتظهر هنا مهامك ومهام فريقك.</EmptyState>
+          ) : (
+            <Caption>لا مهام بهذه الفلاتر.</Caption>
+          )}
         </Surface>
       ) : view === "list" ? (
         (["late", "today", "week", "later", "done"] as Urgency[]).map((u, i) => {

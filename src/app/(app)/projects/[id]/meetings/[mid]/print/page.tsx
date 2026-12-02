@@ -58,7 +58,7 @@ export default async function MinutesPrint({ params }: PageProps<"/projects/[id]
           <h3 className="m-0 text-[16px] font-semibold border-b-2 border-orange pb-1">القرارات</h3>
           {decisions.length === 0 ? <p className="m-0 text-muted">لا قرارات.</p> : (
             <table className="w-full border-collapse text-[14px]">
-              <thead><tr className="text-muted text-start"><th className="p-2 text-start font-semibold">القرار</th><th className="p-2 text-start font-semibold">المسؤول</th><th className="p-2 text-start font-semibold">الموعد</th><th className="p-2 text-start font-semibold">المخرج</th></tr></thead>
+              <thead><tr className="text-muted text-start border-b-2 border-navy"><th className="p-2 text-start font-bold">القرار</th><th className="p-2 text-start font-bold">المسؤول</th><th className="p-2 text-start font-bold">الموعد</th><th className="p-2 text-start font-bold">المخرج</th></tr></thead>
               <tbody>
                 {decisions.map((d) => (
                   <tr key={d.id} className="border-t border-line">

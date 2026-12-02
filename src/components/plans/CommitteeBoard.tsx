@@ -272,7 +272,7 @@ export function CommitteeBoard({
                     </div>
                   )}
                   {items.length === 0 ? (
-                    <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+                    <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
                       {all.length && mf ? "لا عناصر في هذا اللقاء." : "لا عناصر بعد."}
                     </div>
                   ) : (
@@ -482,7 +482,7 @@ export function CommitteeBoard({
           </div>
           <Caption>المهمة تُغلق تلقائياً عند تسليم مخرجها المطلوب.</Caption>
           {data.tasks.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">لا مهام لهذه اللجنة بعد.</div>
+            <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">لا مهام لهذه اللجنة بعد.</div>
           ) : (
             <ul className="flex flex-col">
               {data.tasks.map((t) => {

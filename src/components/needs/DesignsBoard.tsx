@@ -79,7 +79,7 @@ export function DesignsBoard({
         {filters.map(([k, l, n]) => <Pill key={k} on={f === k} onClick={() => setF(k)}>{l} ({n})</Pill>)}
       </div>
       {rows.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+        <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
           {designs.length ? "لا طلبات في هذا التصنيف." : "لا طلبات تصميم بعد."}
         </div>
       ) : (

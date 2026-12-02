@@ -163,7 +163,7 @@ export function BudgetBoard({
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1 min-w-0">
                 <dt className="text-[13px] text-muted">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold whitespace-nowrap ${s.hot ? "text-orange" : ""}`}>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold whitespace-nowrap ${s.hot ? "text-accent-text" : ""}`}>
                   {s.v < 0 && "-"}
                   <CountUp value={Math.abs(Math.round(s.v))} group />
                   <span className="text-[13px] font-normal text-muted ms-1">ر.س</span>
@@ -174,6 +174,16 @@ export function BudgetBoard({
         </Surface>
       </Section>
 
+      {/* الزر الثابت على الجوال («هوية عنان 2026»، StickyCTA): أهم فعل هنا، كبسولة برتقالية أسفل الشاشة */}
+      {spendLines.length > 0 && !form && (
+        <div className="no-print sm:hidden fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-6 bg-gradient-to-t from-page via-page/90 to-transparent pointer-events-none">
+          <button type="button" onClick={() => setForm({ edit: null })} className="pointer-events-auto w-full min-h-13 rounded-full bg-accent text-on-accent font-bold text-[16px] inline-flex items-center justify-center gap-2 shadow-[var(--shadow-card)] cursor-pointer">
+            <Icon name="camera" size={20} />
+            رفع فاتورة
+          </button>
+        </div>
+      )}
+      {spendLines.length > 0 && <div aria-hidden className="sm:hidden h-16" />}
       {/* ٢. المطلوب الآن */}
       <Section
         order={1}

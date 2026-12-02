@@ -1,5 +1,6 @@
 "use client";
 
+import { PhaseDot } from "@/components/ui/PhaseTrack";
 import { stageLarge } from "@/lib/stage";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -83,11 +84,15 @@ export function StagesBoard(p: Props) {
                 sel ? "border-blue bg-blue-tint" : "border-transparent hover:bg-page"
               }`}
             >
-              <span className={`h-1.5 rounded-full ${done ? "bg-success" : cur ? "bg-orange" : "bg-surface-2"}`} />
+              {/* الخط الزمني: المرحلة الحالية نقطة عنان البرتقالية */}
+              <span className="flex items-center gap-1.5 h-4">
+                <PhaseDot state={done ? "done" : cur ? "current" : "next"} />
+                <span className={`flex-1 h-[3px] rounded-full ${done ? "bg-primary-soft" : "bg-surface-2"}`} />
+              </span>
               <span className="flex items-center gap-2">
                 <span
                   className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] font-semibold flex-none ${
-                    done ? "bg-success-bg text-success" : cur ? "bg-orange text-navy" : "bg-surface-2 text-muted"
+                    done ? "bg-surface-2 text-primary" : cur ? "bg-accent text-on-accent" : "bg-surface-2 text-muted"
                   }`}
                 >
                   {done ? <Icon name="check" size={14} /> : n}

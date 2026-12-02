@@ -46,18 +46,18 @@ export function WarehouseCard({ stock, canManage }: { stock: StockItem[]; canMan
       <FormError error={error} />
       {stock.length > 6 && <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالصنف أو المكان" aria-label="ابحث في المستودع" />}
       {rows.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+        <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
           {stock.length ? "لا نتائج." : canManage ? "المستودع فارغ. أضف أول صنف." : "لا أصناف في المستودع بعد."}
         </div>
       ) : (
         <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full border-collapse text-[14px] whitespace-nowrap">
             <thead>
-              <tr className="text-muted text-[13px]">
-                <th className="p-2 text-start font-semibold">الصنف</th>
-                <th className="p-2 text-start font-semibold hidden sm:table-cell">المكان</th>
-                <th className="p-2 text-center font-semibold">الكمية</th>
-                <th className="p-2 text-center font-semibold">المتوفر</th>
+              <tr className="text-muted text-[13px] border-b-2 border-navy">
+                <th className="p-2 text-start font-bold">الصنف</th>
+                <th className="p-2 text-start font-bold hidden sm:table-cell">المكان</th>
+                <th className="p-2 text-center font-bold">الكمية</th>
+                <th className="p-2 text-center font-bold">المتوفر</th>
                 {canManage && <th className="p-2"><span className="sr-only">تعديل</span></th>}
               </tr>
             </thead>

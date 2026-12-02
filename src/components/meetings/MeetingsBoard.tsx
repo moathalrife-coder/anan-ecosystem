@@ -14,6 +14,7 @@ import {
   D_STATE, KIND_LABEL, M_STATE, dateParts, decisionState, meetingState, timeOf, type DState, type TeamMeeting,
 } from "@/lib/meetings";
 import { MeetingForm, MeetingView, DecisionDialog, RecDialog } from "./MeetingDialogs";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type TeamPerson = { id: string; name: string; committees: Committee[]; head: boolean; role: string };
 export type ProgramMeeting = { id: string; label: string; date: string };
@@ -133,8 +134,8 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
 
       {sec === "meetings" && (
         list.length === 0 ? (
-          <Surface className="py-6 text-center text-[15px] text-muted">
-            لا اجتماعات بعد.{canCreate ? " أنشئ اجتماعاً، فيصل المدعوين إشعار." : ""}
+          <Surface className="py-5">
+            <EmptyState title="ما اجتمع الفريق بعد.">{canCreate ? "أنشئ أول اجتماع، ويصل المدعوين إشعار." : "أول ما يُنشأ اجتماع بتلقاه هنا."}</EmptyState>
           </Surface>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">

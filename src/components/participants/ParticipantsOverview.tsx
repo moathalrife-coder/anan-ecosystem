@@ -41,7 +41,7 @@ export function ParticipantsOverview({ projects, people }: { projects: OverviewP
         <CardTitle><Icon name="users" size={22} className="text-blue" />المشاريع</CardTitle>
         <Caption>المسجلون في كل مشروع تراه. افتح المشروع لإدارة مشاركيه ومجموعاته.</Caption>
         {projects.length === 0 ? (
-          <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">حين يبدأ التسجيل في مشروع يظهر هنا.</div>
+          <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">حين يبدأ التسجيل في مشروع يظهر هنا.</div>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col">
             {projects.map((p) => {

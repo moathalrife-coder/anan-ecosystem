@@ -19,7 +19,7 @@ export function TitleTile({
   return (
     <section className="print-flat relative overflow-hidden bg-cream rounded-[24px] p-5 sm:px-8 sm:py-7 text-ink flex flex-wrap gap-4 items-end justify-between">
       {/* الرمز خفياً: العين والموجة مقصوصة عند الحافة، ونقطة عنان البرتقالية في مكانها */}
-      <SymbolArt tone="navy" className="end-[-40px] bottom-[-26px] w-[120px] sm:end-[-30px] sm:bottom-[-34px] sm:w-[170px]" />
+      <SymbolArt tone="navy" className="end-[-34px] top-[-14px] w-[120px] sm:end-[-30px] sm:top-[-16px] sm:w-[160px]" />
       <div className="relative flex flex-col gap-1.5 min-w-0 pe-6 sm:pe-0">
         {crumb && <span className="text-[13px] text-muted">{crumb}</span>}
         <h1 className="m-0 font-display text-[26px] leading-[40px] sm:text-[30px] sm:leading-[46px] font-bold text-primary">{title}</h1>

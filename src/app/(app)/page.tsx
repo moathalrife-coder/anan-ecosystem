@@ -21,7 +21,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { PhaseTrack } from "@/components/ui/PhaseTrack";
 import { CountUp } from "@/components/ui/CountUp";
-import { SymbolArt } from "@/components/ui/SymbolArt";
+import { DARK_GLOW, SymbolArt } from "@/components/ui/SymbolArt";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FeatureCard } from "@/components/ui/FeatureCard";
 
@@ -315,7 +315,7 @@ export default async function HomePage() {
           وخلية برتقالية واحدة فقط للأهم (ما ينتظر قرارك). */}
       <section aria-label="ملخص يومك" className="motion-rise grid grid-cols-2 sm:grid-cols-3 tabs:grid-cols-6 gap-3">
         <div className={`print-flat relative overflow-hidden rounded-[24px] p-6 sm:p-9 text-on-primary flex flex-col justify-center gap-3 col-span-2 sm:col-span-3 ${field ? "tabs:col-span-3 tabs:row-span-2" : "tabs:col-span-6"} bg-primary-deep shadow-[var(--shadow-card)]`}
-          style={{ backgroundImage: "radial-gradient(70% 90% at 0% 100%, rgba(254,135,0,.28), transparent 60%), radial-gradient(90% 80% at 100% 0%, #2a4377, transparent 70%)" }}>
+          style={DARK_GLOW}>
           <SymbolArt />
           <div className="relative flex flex-col gap-3 max-w-[560px] pe-16 sm:pe-28">
             {scope && (
@@ -365,7 +365,7 @@ export default async function HomePage() {
       {!field ? (
         user.assignments.length === 0 ? (
           <Section title="لوحتك" order={1}>
-            <Surface className="py-4"><Caption>لم يُسند لك دور بعد. تواصل مع مدير المشاريع.</Caption></Surface>
+            <Surface className="py-5"><EmptyState title="أهلاً بك في عنان.">ما أُسند لك دور بعد. تواصل مع مدير المشاريع ليضيفك.</EmptyState></Surface>
           </Section>
         ) : (
           <>
@@ -409,7 +409,7 @@ export default async function HomePage() {
               action={<ButtonLink href="/projects" variant="link">كل المشاريع</ButtonLink>}
             >
               {active.length === 0 ? (
-                <Surface className="py-4"><Caption>لا مشاريع قائمة ضمن صلاحياتك.</Caption></Surface>
+                <Surface className="py-5"><EmptyState title="ما فيه مشاريع قائمة تخصّك الآن.">أول ما يُعتمد مشروع وأنت فيه، بتشوف رحلته هنا.</EmptyState></Surface>
               ) : (
                 <Surface>
                   <ul className="m-0 p-0 list-none flex flex-col">

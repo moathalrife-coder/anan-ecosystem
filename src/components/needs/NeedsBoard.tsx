@@ -121,7 +121,7 @@ export function NeedsBoard({
       </div>
 
       {groups.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+        <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
           {needs.length ? "لا نتائج." : "لا احتياجات بعد."}
         </div>
       ) : (

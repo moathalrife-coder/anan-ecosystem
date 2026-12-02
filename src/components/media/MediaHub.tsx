@@ -14,6 +14,7 @@ import { STAGE_LABEL, type StageLevel } from "@/lib/roles";
 import { KIND_ICON, MEDIA_KINDS, M_STATE, ago, byKind, cells, summary, type MState } from "@/lib/media";
 import type { HubProject } from "@/lib/data/media";
 import { remindMedia } from "@/app/(app)/projects/[id]/media/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Row = HubProject & ReturnType<typeof summary> & { cs: ReturnType<typeof cells> };
 const FILTERS: (MState | null)[] = [null, "late", "ongoing", "complete"];
@@ -42,7 +43,7 @@ export function MediaHub({ projects, today, canRemind }: { projects: HubProject[
   ];
 
   if (rows.length === 0) {
-    return <Surface className="py-8 text-center text-[15px] text-muted">لا مشاريع جارية تظهر لك هنا.</Surface>;
+    return <Surface className="py-5"><EmptyState title="ما فيه مشاريع جارية تخصّك الآن.">أول ما يبدأ مشروع وأنت في فريقه، بتلقى مواده هنا.</EmptyState></Surface>;
   }
 
   return (

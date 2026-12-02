@@ -104,13 +104,13 @@ export function ProposalSheet({
           action={decideStep ? <Badge tone={toneOf(d.budget)}>{d.budget ? PART_LABEL[d.budget] : "لم تقرر بعد"}</Badge> : undefined}
         >
           <Surface className="flex flex-col gap-3 py-4">
-            <div className="border border-line rounded-[12px] overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full border-collapse text-[14px]">
                 <thead>
-                  <tr className="bg-surface-2 text-muted">
-                    <th className="text-start font-semibold px-3 py-2.5">البند</th>
-                    <th className="text-start font-semibold px-3 py-2.5">ملاحظة المقترِح</th>
-                    <th className="text-end font-semibold px-3 py-2.5">المبلغ</th>
+                  <tr className="text-muted text-[13px] border-b-2 border-navy">
+                    <th className="text-start font-bold px-3 py-2.5">البند</th>
+                    <th className="text-start font-bold px-3 py-2.5">ملاحظة المقترِح</th>
+                    <th className="text-end font-bold px-3 py-2.5">المبلغ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -123,7 +123,7 @@ export function ProposalSheet({
                         <td className="px-3 py-2.5 text-end whitespace-nowrap">{fmt(l.amount)} ر.س</td>
                       </tr>
                     ))}
-                  <tr className="border-t border-line bg-navy text-white">
+                  <tr className="border-t-[3px] border-double border-navy font-bold text-navy">
                     <td className="px-3 py-2.5 font-semibold" colSpan={2}>الإجمالي التقديري</td>
                     <td className="px-3 py-2.5 text-end font-semibold whitespace-nowrap">{fmt(sum)} ر.س</td>
                   </tr>

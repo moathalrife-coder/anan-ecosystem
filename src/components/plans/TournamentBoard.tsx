@@ -264,9 +264,9 @@ function StandingsTable({ rows, compact = false, qualify = 0 }: { rows: Standing
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[14px] whitespace-nowrap">
         <thead>
-          <tr className="text-muted text-[13px]">
-            <th className="p-2 text-start font-semibold w-8">#</th>
-            <th className="p-2 text-start font-semibold">الفريق</th>
+          <tr className="text-muted text-[13px] border-b-2 border-navy">
+            <th className="p-2 text-start font-bold w-8">#</th>
+            <th className="p-2 text-start font-bold">الفريق</th>
             {cols.map(([k, l]) => <th key={k} className="p-2 font-semibold text-center">{l}</th>)}
           </tr>
         </thead>

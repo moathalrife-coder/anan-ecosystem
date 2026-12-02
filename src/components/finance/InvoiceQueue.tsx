@@ -100,7 +100,7 @@ export function InvoiceQueue({ queue, recent, remaining, canDecide: canAll, acco
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse gap-0.5 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1">
                 <dt className="text-[13px] text-muted">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-orange" : ""}`}>
+                <dd className={`m-0 font-display text-[32px] leading-[44px] font-bold ${s.hot ? "text-accent-text" : ""}`}>
                   <CountUp value={s.v} group={s.money} />
                 </dd>
               </div>

@@ -33,7 +33,7 @@ export default async function SchedulePrint({ params, searchParams }: PageProps<
       <table className="w-full border-collapse text-[13px]">
         <tbody>
           {team && w.prep_min > 0 && (
-            <tr className="bg-surface-2 text-muted">
+            <tr className="text-muted text-[13px] border-b-2 border-navy">
               <td className="p-2 w-[130px]">{fmtTime(w.start_min - w.prep_min)} – {fmtTime(w.start_min)}</td>
               <td className="p-2">الإعداد (للفريق)</td>
               <td className="p-2" />

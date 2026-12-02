@@ -5,6 +5,11 @@
  * الأب يحتاج `relative overflow-hidden`، والمحتوى فوقها `relative`. لا تمر على نص:
  * على الجوال تصغر وتنزل للزاوية.
  */
+/** التوهّج على الكحلي العميق («هوية عنان 2026» §3): عمق glow-navy-deep من ركن، وبرتقالي دافئ 28٪ من الركن المقابل */
+export const DARK_GLOW = {
+  backgroundImage: "radial-gradient(70% 90% at 0% 100%, rgba(254,135,0,.28), transparent 60%), radial-gradient(90% 80% at 100% 0%, #2a4377, transparent 70%)",
+} as const;
+
 export function SymbolArt({ tone = "white", className }: { tone?: "white" | "navy"; className?: string }) {
   const navy = tone === "navy";
   return (

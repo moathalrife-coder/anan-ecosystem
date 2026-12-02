@@ -26,11 +26,13 @@ export function Rail({ items }: { items: NavItem[] }) {
             aria-label={n.label}
             title={n.label}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center justify-center w-11 h-11 rounded-full transition-colors ${
+            className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-colors ${
               active ? "bg-primary text-on-primary" : "text-muted hover:bg-soft hover:text-primary"
             }`}
           >
             <Icon name={n.icon} size={24} />
+            {/* نقطة عنان: «أنت هنا» */}
+            {active && <span aria-hidden className="absolute top-0.5 end-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-card" />}
           </Link>
         );
       })}
