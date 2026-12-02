@@ -100,7 +100,7 @@ export function MeetingPlanner({
               const list = drafts[mt.id] ?? [];
               return (
                 <li key={mt.id} className="rounded-[16px] border border-line bg-card p-3 flex items-center gap-3">
-                  <span aria-hidden className="w-9 h-9 rounded-[9px] bg-accent text-on-accent font-display font-bold text-[16px] inline-flex items-center justify-center flex-none">
+                  <span aria-hidden className="w-9 h-9 rounded-[12px] bg-accent text-on-accent font-display font-bold text-[16px] inline-flex items-center justify-center flex-none">
                     {k + 1}
                   </span>
                   <div className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -116,7 +116,7 @@ export function MeetingPlanner({
                       placeholder={`${part.titleLabel}…`}
                       aria-label={`${part.titleLabel}: اللقاء ${k + 1}`}
                       maxLength={200}
-                      className="w-full min-h-10 px-3 rounded-[10px] border border-transparent bg-page font-[inherit] text-[16px] font-semibold text-navy placeholder:font-normal placeholder:text-muted hover:border-line focus:outline-none focus:border-primary-soft focus:bg-card"
+                      className="w-full min-h-10 px-3 rounded-[12px] border border-transparent bg-page font-[inherit] text-[16px] font-semibold text-navy placeholder:font-normal placeholder:text-muted hover:border-line focus:outline-none focus:border-primary-soft focus:bg-card"
                     />
                   </div>
                   <button type="button" onClick={() => setPage(k)} aria-label={`فتح اللقاء ${k + 1}`}
@@ -163,7 +163,7 @@ function MeetingPage({ part, n, total, meeting, list, setList, sources, editable
           <Icon name="back" size={20} />
         </button>
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2.5">
-          <span aria-hidden className="w-8 h-8 rounded-[8px] bg-accent text-on-accent font-display font-bold text-[15px] inline-flex items-center justify-center flex-none">{n}</span>
+          <span aria-hidden className="w-8 h-8 rounded-[12px] bg-accent text-on-accent font-display font-bold text-[15px] inline-flex items-center justify-center flex-none">{n}</span>
           <span className="flex flex-col min-w-0">
             <b className="font-display text-[16px] text-navy">اللقاء {n} من {total}</b>
             <span className="text-[13px] text-muted">{meeting.date}</span>
@@ -188,7 +188,7 @@ function MeetingPage({ part, n, total, meeting, list, setList, sources, editable
               <b className="text-[14px] text-navy">{part.itemLabel} {k + 1}</b>
               {editable && (
                 <button type="button" onClick={() => setList((l) => l.filter((_, j) => j !== k))} aria-label={`حذف ${part.itemLabel} ${k + 1}`}
-                  className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-page border-0 bg-transparent cursor-pointer">
+                  className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-page border-0 bg-transparent cursor-pointer">
                   <Icon name="trash" size={18} />
                 </button>
               )}

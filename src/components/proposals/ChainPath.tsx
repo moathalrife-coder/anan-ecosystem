@@ -76,10 +76,10 @@ export function ChainPath({
     }),
   ];
   const tone = {
-    done: "bg-success-bg text-[#0d7a63]",
+    done: "bg-success-bg text-success",
     current: "bg-orange text-navy",
     pending: "bg-page text-muted",
-    stopped: "bg-warning-bg text-[#8f5a00]",
+    stopped: "bg-warning-bg text-warning",
   };
   return (
     <ol className="m-0 p-0 list-none flex flex-col">

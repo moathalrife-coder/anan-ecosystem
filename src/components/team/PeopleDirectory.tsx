@@ -78,7 +78,7 @@ export function PeopleDirectory({ people, canEdit, seesRatings, sensitive }: {
                     {p.sections.includes("all") ? "القسمان" : p.sections.map((s) => SECTION_LABEL[s as Section]).join("، ")}
                     {p.committees.length > 0 && ` · يفضّل ${p.committees.map((c) => COMMITTEES.find((x) => x.key === c)?.short).join("، ")}`}
                   </span>
-                  {p.busy && <span className="text-[13px] text-[#8f5a00]">مكلّف الآن في: {p.busy}</span>}
+                  {p.busy && <span className="text-[13px] text-warning">مكلّف الآن في: {p.busy}</span>}
                 </span>
                 {p.phone && (
                   <a href={`tel:${p.phone}`} dir="ltr" className="text-[14px] min-h-10 inline-flex items-center gap-1">

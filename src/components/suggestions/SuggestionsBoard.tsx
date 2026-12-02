@@ -16,7 +16,7 @@ import { SuggestButton } from "./SuggestButton";
 type Props = { reviewer: boolean; mine: MySuggestion[]; inbox: InboxSuggestion[] };
 const STATUSES = Object.keys(SG_STATUS) as SgStatus[];
 
-const card = "rounded-[20px] bg-surface shadow-[var(--shadow-card)]";
+const card = "rounded-[24px] bg-surface shadow-[var(--shadow-card)]";
 
 export function SuggestionsBoard({ reviewer, mine, inbox }: Props) {
   const [tab, setTab] = useState<"inbox" | "mine">(reviewer ? "inbox" : "mine");
@@ -27,8 +27,8 @@ export function SuggestionsBoard({ reviewer, mine, inbox }: Props) {
           <div role="tablist" aria-label="الاقتراحات" className="flex flex-wrap gap-1 bg-blue-tint rounded-[12px] p-1">
             {([["inbox", "الواردة", inbox.filter((x) => x.status === "new").length], ["mine", "اقتراحاتي", 0]] as const).map(([k, label, n]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
-                  tab === k ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
+                className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold cursor-pointer ${
+                  tab === k ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted"}`}>
                 {label}
                 {n > 0 && <span className="min-w-6 h-6 px-1.5 rounded-full bg-orange text-navy text-[12px] inline-flex items-center justify-center">{n}</span>}
               </button>

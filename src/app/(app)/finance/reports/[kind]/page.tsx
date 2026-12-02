@@ -77,49 +77,53 @@ export default async function FinanceReport({ params, searchParams }: PageProps<
       </div>
 
       <PrintHeader title={r.title} />
-      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
+      <section className="print-flat rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-4 min-w-0">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 font-display font-semibold text-[22px] text-navy flex items-center gap-2">
+          <h1 className="m-0 font-display font-bold text-[22px] leading-9 text-navy flex items-center gap-2">
             <Icon name={meta.icon} size={24} className="text-blue" />
             {r.title}
           </h1>
           <p className="m-0 text-[15px] text-muted">{r.lead}</p>
         </div>
         {r.groups.length > 0 && (
-          <div className="border border-line rounded-[12px] overflow-x-auto print:overflow-visible">
-            <table className="w-full border-collapse text-[14px] print:text-[11px]">
+          /* الجدول بالأسلوب السويسري: خطوط أفقية فقط، والأرقام محاذاة لنهاية الخلية بعرض ثابت */
+          <div className="overflow-x-auto print:overflow-visible -mx-1 px-1">
+            <table className="w-full border-collapse text-[14px] leading-6 tabular-nums print:text-[11px]">
               <thead>
-                <tr className="bg-surface-2 text-muted">
+                <tr className="text-muted border-b-2 border-navy">
                   {r.columns.map((c) => (
-                    <th key={c.label} className={`text-start font-semibold px-3 py-2.5 whitespace-nowrap print:whitespace-normal ${c.wide ? "min-w-[160px] print:min-w-0" : ""}`}>{c.label}</th>
+                    <th key={c.label} className={`${c.money ? "text-end" : "text-start"} text-[13px] font-bold px-3 pt-1 pb-2.5 whitespace-nowrap print:whitespace-normal ${c.wide ? "min-w-[160px] print:min-w-0" : ""}`}>{c.label}</th>
                   ))}
                 </tr>
               </thead>
               {r.groups.map((g) => (
                 <tbody key={g.title} className="break-inside-avoid">
-                  <tr className="border-t-2 border-orange">
-                    <th colSpan={r.columns.length} className="text-start px-3 pt-3 pb-1.5 text-[15px] font-semibold text-navy">{g.title}</th>
+                  <tr>
+                    <th colSpan={r.columns.length} className="text-start px-3 pt-6 pb-2 text-[15px] font-bold text-navy">
+                      <span className="inline-block w-2 h-2 rounded-full bg-accent me-2 align-middle" aria-hidden />
+                      {g.title}
+                    </th>
                   </tr>
                   {g.rows.map((row, k) => (
                     <tr key={k} className="border-t border-line align-top">
                       {row.map((c, j) => (
-                        <td key={j} className={`px-3 py-2 ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-accent-text font-semibold" : ""}`}>
+                        <td key={j} className={`px-3 py-2.5 ${r.columns[j]?.money ? "text-end" : ""} ${r.columns[j]?.wide ? "min-w-[160px] print:min-w-0" : "whitespace-nowrap print:whitespace-normal"} ${neg(c, r.columns[j]?.money) ? "text-danger font-bold" : ""}`}>
                           {cell(c, r.columns[j]?.money)}
                         </td>
                       ))}
                     </tr>
                   ))}
                   {g.total && (
-                    <tr className="border-t border-line bg-page font-semibold">
-                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                    <tr className="border-t border-navy font-bold text-navy">
+                      {g.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${r.columns[j]?.money ? "text-end" : ""} ${neg(c, r.columns[j]?.money) ? "text-danger" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                     </tr>
                   )}
                 </tbody>
               ))}
               {r.total && (
                 <tfoot>
-                  <tr className="border-t-2 border-navy bg-blue-tint font-bold text-navy">
-                    {r.total.map((c, j) => <td key={j} className={`px-3 py-2.5 whitespace-nowrap ${neg(c, r.columns[j]?.money) ? "text-accent-text" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
+                  <tr className="border-t-[3px] border-double border-navy bg-cream font-bold text-navy text-[15px]">
+                    {r.total.map((c, j) => <td key={j} className={`px-3 py-3.5 whitespace-nowrap ${r.columns[j]?.money ? "text-end" : ""} ${neg(c, r.columns[j]?.money) ? "text-danger" : ""}`}>{cell(c, r.columns[j]?.money)}</td>)}
                   </tr>
                 </tfoot>
               )}

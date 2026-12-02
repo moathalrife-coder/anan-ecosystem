@@ -148,7 +148,7 @@ export function FieldBoard(p: Props) {
   return (
     <div className="flex flex-col gap-6">
       {/* اللقاء والآن والتالي */}
-      <section className="motion-rise rounded-[20px] bg-navy text-white p-4 sm:p-5 flex flex-col gap-4" style={{ "--i": 0 } as React.CSSProperties}>
+      <section className="motion-rise rounded-[24px] bg-navy text-white p-4 sm:p-5 flex flex-col gap-4" style={{ "--i": 0 } as React.CSSProperties}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="text-[14px] text-on-navy">{isToday ? "اليوم" : future ? "لقاء قادم" : "لقاء سابق"} · {p.projectName}</span>
@@ -160,7 +160,7 @@ export function FieldBoard(p: Props) {
           <label className="flex flex-col gap-1 text-[13px] text-on-navy min-w-[180px]">
             اللقاء
             <select value={mid ?? ""} onChange={(e) => { setMid(e.target.value); setError(null); }}
-              className="min-h-11 rounded-[10px] px-2 bg-white/10 border border-white/25 text-white font-[inherit] text-[15px]">
+              className="min-h-11 rounded-[12px] px-2 bg-white/10 border border-white/25 text-white font-[inherit] text-[15px]">
               {p.meetings.map((x) => (
                 <option key={x.id} value={x.id} className="text-navy">اللقاء {x.n} · {formatDate(x.meeting_date)}{x.held_at ? " · منتهٍ" : x.meeting_date === p.today ? " · اليوم" : ""}</option>
               ))}
@@ -177,7 +177,7 @@ export function FieldBoard(p: Props) {
             {[["الآن", now], ["التالي", next]].map(([l, r]) => {
               const row = r as (typeof rows)[number] | null;
               return (
-                <div key={l as string} className={`rounded-[14px] p-3 flex items-center gap-3 ${l === "الآن" ? "bg-orange text-on-accent" : "bg-white/10"}`}>
+                <div key={l as string} className={`rounded-[16px] p-3 flex items-center gap-3 ${l === "الآن" ? "bg-orange text-on-accent" : "bg-white/10"}`}>
                   <span className="w-11 h-11 rounded-[12px] bg-white/15 inline-flex items-center justify-center flex-none">
                     <Icon name={l === "الآن" ? "clock" : "forward"} size={24} />
                   </span>
@@ -242,7 +242,7 @@ export function FieldBoard(p: Props) {
                   return (
                     <li key={k.id} className="border-t border-line first:border-t-0 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                       <button type="button" onClick={() => setKidDlg(k.id)}
-                        className="flex-1 min-w-[180px] min-h-11 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+                        className="flex-1 min-w-[180px] min-h-11 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
                         <span className="w-9 h-9 rounded-full bg-blue-tint text-blue font-semibold inline-flex items-center justify-center flex-none text-[14px]">{i + 1}</span>
                         <span className="flex flex-col min-w-0">
                           <span className="text-[16px] font-semibold break-words">{k.name}</span>
@@ -258,7 +258,7 @@ export function FieldBoard(p: Props) {
                         <div role="group" aria-label={`حضور ${k.name}`} className="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
                           {ATT_KEYS.map((a) => (
                             <button key={a} type="button" aria-pressed={s === a} onClick={() => set({ [k.id]: s === a ? null : a })}
-                              className={`min-h-11 min-w-[72px] px-3 rounded-[10px] border text-[15px] font-semibold cursor-pointer ${s === a ? ATT[a].on : "bg-surface text-muted border-line"}`}>
+                              className={`min-h-11 min-w-[72px] px-3 rounded-[12px] border text-[15px] font-semibold cursor-pointer ${s === a ? ATT[a].on : "bg-surface text-muted border-line"}`}>
                               {ATT[a].label}
                             </button>
                           ))}
@@ -316,7 +316,7 @@ export function FieldBoard(p: Props) {
                       const cur = now?.id === r.id;
                       const past = isToday && r.to <= nowMin;
                       return (
-                        <li key={r.id} className={`flex items-center gap-3 min-h-10 rounded-[10px] px-2 ${cur ? "bg-warning-bg font-semibold" : ""}`}>
+                        <li key={r.id} className={`flex items-center gap-3 min-h-10 rounded-[12px] px-2 ${cur ? "bg-warning-bg font-semibold" : ""}`}>
                           <span className="text-[13px] text-muted w-[72px] flex-none">{fmtTime(r.from)}</span>
                           <span className={`w-2.5 h-2.5 rounded-full flex-none ${cur ? "bg-orange" : past ? "bg-success" : "bg-line"}`} />
                           <span className={`text-[15px] break-words min-w-0 ${past ? "text-muted line-through" : ""}`}>{r.title}</span>
@@ -342,7 +342,7 @@ export function FieldBoard(p: Props) {
             )}
             {kids.concat(p.kids.filter((k) => !kids.includes(k))).filter((k) => !find.trim() || k.name.includes(find.trim())).map((k) => (
               <button key={k.id} type="button" onClick={() => { setPick(false); setKidDlg(k.id); }}
-                className="min-h-11 px-2 rounded-[10px] text-start bg-transparent hover:bg-soft cursor-pointer text-navy text-[15px] border-0">
+                className="min-h-11 px-2 rounded-[12px] text-start bg-transparent hover:bg-soft cursor-pointer text-navy text-[15px] border-0">
                 {k.name}<span className="text-muted text-[13px]"> · {p.groups.find((g) => g.id === k.group_id)?.name ?? "بلا مجموعة"}</span>
               </button>
             ))}
@@ -360,7 +360,7 @@ export function FieldBoard(p: Props) {
   );
 }
 
-const quick = "min-h-[72px] rounded-[14px] bg-surface shadow-[var(--shadow-card)] px-3 flex items-center gap-3 text-[15px] font-semibold text-navy no-underline cursor-pointer border-0 text-start";
+const quick = "min-h-[72px] rounded-[16px] bg-surface shadow-[var(--shadow-card)] px-3 flex items-center gap-3 text-[15px] font-semibold text-navy no-underline cursor-pointer border-0 text-start";
 const quickIcon = "w-11 h-11 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none";
 
 function History(p: Props & { mark: (m: string, k: string) => AttState | null; onKid: (id: string) => void }) {
@@ -395,7 +395,7 @@ function History(p: Props & { mark: (m: string, k: string) => AttState | null; o
             <ul className="m-0 p-0 list-none flex flex-col">
               {absences.map(({ k, n }) => (
                 <li key={k.id} className="border-t border-line">
-                  <button type="button" onClick={() => p.onKid(k.id)} className="w-full min-h-11 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1 border-0">
+                  <button type="button" onClick={() => p.onKid(k.id)} className="w-full min-h-11 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1 border-0">
                     <span className="flex-1 text-[15px]">{k.name}</span>
                     <Badge tone="danger">غاب {n === 2 ? "لقاءين" : `${n} لقاءات`}</Badge>
                   </button>
@@ -452,7 +452,7 @@ function KidDialog({ kid, groups, notes, meetings, meeting, projectId, canManage
                   </span>
                   {(n.mine || canManage) && (
                     <button type="button" aria-label="حذف الملاحظة" disabled={pending} onClick={() => run(() => deleteNote(projectId, n.id))}
-                      className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center bg-transparent border-0 text-muted hover:bg-soft cursor-pointer flex-none">
+                      className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center bg-transparent border-0 text-muted hover:bg-soft cursor-pointer flex-none">
                       <Icon name="trash" size={18} />
                     </button>
                   )}
@@ -552,7 +552,7 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
                     role="tab"
                     aria-selected={on}
                     onClick={() => setTab(x.key)}
-                    className={`min-h-10 px-1 rounded-[10px] text-[13.5px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 ${on ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}
+                    className={`min-h-10 px-1 rounded-[12px] text-[13.5px] font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 ${on ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted"}`}
                   >
                     {x.label}
                     {n > 0 && <span className={`min-w-5 h-5 px-1 rounded-full text-[12px] inline-flex items-center justify-center ${on ? "bg-blue text-white" : "bg-line text-navy"}`}>{n}</span>}
@@ -591,7 +591,7 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
                           <Icon name={open ? "task" : "check"} size={18} />
                         </span>
                       )}
-                      <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="flex-1 min-w-0 py-2 px-1 flex items-center gap-2 text-navy no-underline rounded-[10px] hover:bg-soft">
+                      <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="flex-1 min-w-0 py-2 px-1 flex items-center gap-2 text-navy no-underline rounded-[12px] hover:bg-soft">
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className={`text-[15px] font-semibold break-words ${open ? "" : "text-muted line-through decoration-1"}`}>{untag(t.title)}</span>
                           <span className={`text-[13px] ${late ? "text-danger" : "text-muted"}`}>{sub}</span>
@@ -617,7 +617,7 @@ function MeetingTasks({ meeting: m, tasks, projectId, userId, canManage, active,
                 const late = !!t.due_on && t.due_on < today;
                 return (
                   <li key={t.id} className="border-t border-line first:border-t-0">
-                    <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="min-h-14 py-2 px-1 flex items-center gap-3 text-navy no-underline rounded-[10px] hover:bg-soft">
+                    <Link href={`/projects/${projectId}/tasks?t=${t.id}`} className="min-h-14 py-2 px-1 flex items-center gap-3 text-navy no-underline rounded-[12px] hover:bg-soft">
                       <Icon name="task" size={20} className="text-blue flex-none" />
                       <span className="flex-1 min-w-0 flex flex-col">
                         <span className="text-[15px] font-semibold break-words">{t.title}</span>

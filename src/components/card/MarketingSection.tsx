@@ -119,7 +119,7 @@ export function MarketingSection(p: Props) {
             const clickable = applies(e.key) && (p.editable || e.key === "dates" || e.key === "contact");
             const body = (
               <>
-                <span className="w-10 h-10 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+                <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
                   <Icon name={e.icon} size={20} />
                 </span>
                 <span className="flex-1 min-w-0 flex flex-col">
@@ -133,7 +133,7 @@ export function MarketingSection(p: Props) {
             return (
               <li key={e.key} className={`border-t border-line first:border-t-0 ${applies(e.key) ? "" : "opacity-55"}`}>
                 {clickable ? (
-                  <button type="button" onClick={() => setOpen(e.key)} className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+                  <button type="button" onClick={() => setOpen(e.key)} className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
                     {body}
                   </button>
                 ) : <div className="min-h-16 py-2 flex items-center gap-3 px-1">{body}</div>}
@@ -288,7 +288,7 @@ function LinesDlg({ c, shell, k, initial, hint, placeholder }: { c: DlgCtx; shel
       {rows.map((r, i) => (
         <div key={i} className="flex gap-2 items-start">
           <Textarea value={r} onChange={(e) => setRows(rows.map((x, j) => (j === i ? e.target.value : x)))} maxLength={300} placeholder={placeholder} aria-label={`الهدف ${i + 1}`} className="min-h-[60px]" />
-          <button type="button" aria-label="حذف" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
+          <button type="button" aria-label="حذف" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
             <Icon name="trash" size={18} />
           </button>
         </div>
@@ -468,7 +468,7 @@ function ExtrasDlg({ c, shell }: { c: DlgCtx; shell: Shell }) {
           {list.map((x, i) => (
             <li key={i} className="flex items-center gap-3 py-2 border-t border-line first:border-t-0">
               <span className="flex-1 min-w-0 flex flex-col"><span className="text-[15px] break-words">{x.title}</span><span className="text-[13px] text-muted">{x.kind}</span></span>
-              <button type="button" aria-label="حذف" onClick={() => setList(list.filter((_, j) => j !== i))} className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
+              <button type="button" aria-label="حذف" onClick={() => setList(list.filter((_, j) => j !== i))} className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
                 <Icon name="trash" size={18} />
               </button>
             </li>

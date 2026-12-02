@@ -20,12 +20,12 @@ export function QuizForm({ token, phase, questions, sent }: {
   const left = picks.filter((p) => p === null).length;
 
   if (sent && !done) {
-    return <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">وصلت إجاباتك من هذا الجهاز. شكراً لك.</p>;
+    return <p className="m-0 rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">وصلت إجاباتك من هذا الجهاز. شكراً لك.</p>;
   }
 
   if (done) {
     return (
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
         <span className="w-12 h-12 rounded-full bg-success-bg text-success inline-flex items-center justify-center">
           <Icon name="success" size={26} />
         </span>
@@ -43,7 +43,7 @@ export function QuizForm({ token, phase, questions, sent }: {
 
   return (
     <form
-      className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
+      className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
@@ -63,7 +63,7 @@ export function QuizForm({ token, phase, questions, sent }: {
       {questions.map((q, i) => (
         <fieldset key={i} className="m-0 p-0 border-0 flex flex-col gap-2">
           <legend className="p-0 mb-2 text-[15px] font-semibold flex gap-2">
-            <span aria-hidden className="w-7 h-7 rounded-[8px] bg-accent text-on-accent font-display font-bold text-[14px] inline-flex items-center justify-center flex-none">
+            <span aria-hidden className="w-7 h-7 rounded-[12px] bg-accent text-on-accent font-display font-bold text-[14px] inline-flex items-center justify-center flex-none">
               {i + 1}
             </span>
             <span className="pt-0.5">{q.q}</span>

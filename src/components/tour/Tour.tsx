@@ -80,9 +80,9 @@ export function TourProvider({ enabled, children }: { enabled: boolean; children
       {children}
       {welcome && !steps && (
         <div role="dialog" aria-labelledby="tour-welcome-title"
-          className="no-print fixed z-[900] bottom-3 start-3 end-3 sm:end-auto sm:w-[360px] rounded-[20px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3 motion-rise">
+          className="no-print fixed z-[900] bottom-3 start-3 end-3 sm:end-auto sm:w-[360px] rounded-[24px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3 motion-rise">
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+            <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
               <Icon name="help" size={22} />
             </span>
             <div className="flex flex-col gap-1">
@@ -185,20 +185,20 @@ function TourRunner({ steps, onClose }: { steps: TourStep[]; onClose: () => void
       {/* يمنع الضغط على الصفحة أثناء الجولة */}
       <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} aria-hidden />
       {box ? (
-        <div aria-hidden className="absolute rounded-[14px] transition-all duration-200 pointer-events-none"
+        <div aria-hidden className="absolute rounded-[16px] transition-all duration-200 pointer-events-none"
           style={{ ...box, boxShadow: "0 0 0 3px var(--color-orange), 0 0 0 9999px rgba(19, 33, 68, 0.6)" }} />
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgba(19,33,68,0.55)]" />
       )}
       <div ref={card} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body"
-        className="absolute rounded-[20px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3" style={style}>
+        className="absolute rounded-[24px] bg-surface text-navy shadow-[var(--shadow-pop)] p-4 flex flex-col gap-3" style={style}>
         <div className="flex items-start gap-2">
           <div className="flex-1 flex flex-col gap-1">
             <span className="text-[12px] font-semibold text-blue">{steps.length > 1 ? `${i + 1} من ${steps.length}` : "جولة"}</span>
             <h2 id="tour-title" className="m-0 font-display text-[17px] leading-7 font-semibold">{step.title}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="إنهاء الجولة"
-            className="w-10 h-10 -mt-1 -me-1 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
+            className="w-10 h-10 -mt-1 -me-1 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none">
             <Icon name="close" size={20} />
           </button>
         </div>

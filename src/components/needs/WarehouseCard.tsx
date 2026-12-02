@@ -73,7 +73,7 @@ export function WarehouseCard({ stock, canManage }: { stock: StockItem[]; canMan
                   {canManage && (
                     <td className="p-1 text-end">
                       <button type="button" onClick={() => setEdit(s)} aria-label={`تعديل ${s.name}`}
-                        className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-blue hover:bg-page cursor-pointer">
+                        className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-blue hover:bg-page cursor-pointer">
                         <Icon name="edit" size={18} />
                       </button>
                     </td>

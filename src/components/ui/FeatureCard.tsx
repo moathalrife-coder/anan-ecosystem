@@ -43,12 +43,12 @@ export function FeatureCard({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const cls = `group motion-lift no-underline text-start text-ink hover:text-ink bg-card rounded-[20px] rounded-ss-[8px] shadow-[var(--shadow-card)] flex items-stretch gap-2 p-2 w-full ${
+  const cls = `group motion-lift no-underline text-start text-ink hover:text-ink bg-card rounded-[24px] rounded-ss-[8px] shadow-[var(--shadow-card)] flex items-stretch gap-2 p-2 w-full ${
     href || onClick ? "cursor-pointer" : ""
   } ${className}`;
   const inner = (
     <>
-      <span className={`w-[96px] sm:w-[140px] flex-none rounded-[14px] rounded-ss-[4px] flex flex-col items-center justify-center gap-2 p-3 text-center ${SIDE[tone]}`}>
+      <span className={`w-[96px] sm:w-[140px] flex-none rounded-[16px] rounded-ss-[4px] flex flex-col items-center justify-center gap-2 p-3 text-center ${SIDE[tone]}`}>
         <Icon name={icon} size={28} />
         <span className="text-[13px] leading-5 sm:text-[14px] font-bold">{state}</span>
       </span>

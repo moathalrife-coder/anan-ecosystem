@@ -88,7 +88,7 @@ export function TeamBoard({
 
   return (
     <>
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="users" size={22} />
         </span>
@@ -112,7 +112,7 @@ export function TeamBoard({
       </div>
 
       {status === "returned" && lastReturn?.note && (
-        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3">
+        <div className="rounded-[24px] bg-warning-bg text-warning p-4 flex gap-3">
           <Icon name="warning" size={22} />
           <div className="flex flex-col gap-0.5">
             <span className="font-semibold text-[15px]">أعاده {lastReturn.actor ?? STEP_NAME[lastReturn.step]} للتعديل</span>
@@ -139,7 +139,7 @@ export function TeamBoard({
                       <Link href={`/projects/${projectId}/committees/${c.key}`} className="font-semibold text-[15px] hover:text-blue no-underline text-inherit">
                         {c.label} <span className="text-[13px] text-blue font-normal">· الخطة</span>
                       </Link>
-                      <span className={`text-[13px] ${ms.length === 0 || !head ? "text-[#8f5a00]" : "text-muted"}`}>
+                      <span className={`text-[13px] ${ms.length === 0 || !head ? "text-warning" : "text-muted"}`}>
                         {ms.length === 0 ? "بدون أعضاء" : `${ms.length === 1 ? "عضو واحد" : `${ms.length} أعضاء`}${head ? "" : " · بلا مسؤول"}`}
                       </span>
                     </div>
@@ -186,7 +186,7 @@ export function TeamBoard({
                               type="button"
                               aria-label={`إزالة ${names[m.user_id] ?? ""} من ${c.label}`}
                               onClick={() => change(active, members.filter((x) => !(x.committee === c.key && x.user_id === m.user_id)))}
-                              className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-danger-bg hover:text-danger cursor-pointer"
+                              className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-danger-bg hover:text-danger cursor-pointer"
                             >
                               <Icon name="close" size={18} />
                             </button>
@@ -350,7 +350,7 @@ export function TeamBoard({
 
 function Check({ ok, text }: { ok: boolean; text: string }) {
   return (
-    <li className={`flex gap-2 ${ok ? "text-[#0d7a63]" : "text-[#8f5a00]"}`}>
+    <li className={`flex gap-2 ${ok ? "text-success" : "text-warning"}`}>
       <Icon name={ok ? "success" : "warning"} size={18} />
       {text}
     </li>
@@ -487,7 +487,7 @@ export function PickDialog({
                       {p.rating && ` · تقييم ${p.rating}`}
                     </span>
                     {p.busy && (
-                      <span className="text-[13px] text-[#8f5a00] inline-flex items-center gap-1">
+                      <span className="text-[13px] text-warning inline-flex items-center gap-1">
                         <Icon name="warning" size={14} />
                         مكلّف في مشروع آخر بنفس التاريخ: {p.busy}
                       </span>

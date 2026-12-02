@@ -53,7 +53,7 @@ export function CardChangeBar(p: CardChangeProps) {
 export function PendingCardNote({ projectId, pending }: { projectId: string; pending: { id: string; title: string } }) {
   return (
     <p className="m-0 rounded-[12px] bg-warning-bg px-3.5 py-3 text-[14px] flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="flex items-center gap-2"><Icon name="hourglass" size={18} className="text-[#8f5a00]" />{pending.title}، بانتظار الاعتماد. لا تتغير البطاقة حتى يُعتمد.</span>
+      <span className="flex items-center gap-2"><Icon name="hourglass" size={18} className="text-warning" />{pending.title}، بانتظار الاعتماد. لا تتغير البطاقة حتى يُعتمد.</span>
       <Link href={`/projects/${projectId}/changes?c=${pending.id}`} className="inline-flex items-center gap-1 min-h-10 font-semibold">فتح الطلب<Icon name="forward" size={16} /></Link>
     </p>
   );
@@ -138,7 +138,7 @@ function VersionsDialog({ versions, focus, canRestore, onRestore, onClose }: {
         {CARD_FIELDS.map((f) => {
           const ch = diff.includes(f.key);
           return (
-            <li key={f.key} className={`grid grid-cols-[110px_minmax(0,1fr)] sm:grid-cols-[150px_minmax(0,1fr)] gap-3 py-2.5 border-t border-line first:border-t-0 text-[15px] ${ch ? "bg-blue-tint -mx-2 px-2 rounded-[8px]" : ""}`}>
+            <li key={f.key} className={`grid grid-cols-[110px_minmax(0,1fr)] sm:grid-cols-[150px_minmax(0,1fr)] gap-3 py-2.5 border-t border-line first:border-t-0 text-[15px] ${ch ? "bg-blue-tint -mx-2 px-2 rounded-[12px]" : ""}`}>
               <span className="text-muted">{f.label}</span>
               <span className="break-words whitespace-pre-line">
                 {show(f.key, v.data[f.key])}

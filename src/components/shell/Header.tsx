@@ -24,7 +24,7 @@ function RoleItems({ user }: { user: CurrentUser }) {
           <button
             type="submit"
             aria-pressed={r === user.activeRole}
-            className={`w-full flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-start cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 px-3 min-h-11 rounded-[12px] text-[15px] text-start cursor-pointer ${
               r === user.activeRole ? "bg-blue-tint text-blue font-semibold" : "hover:bg-blue/5"
             }`}
           >
@@ -139,7 +139,7 @@ export function Header({
                     </span>
                   </>
                 );
-                const cls = "flex gap-2.5 px-3 py-2.5 rounded-[8px] text-navy no-underline";
+                const cls = "flex gap-2.5 px-3 py-2.5 rounded-[12px] text-navy no-underline";
                 return (
                   <li key={n.id}>
                     {n.href ? (
@@ -174,23 +174,23 @@ export function Header({
             </div>
           </div>
           {guide && (
-            <Link href="/me" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+            <Link href="/me" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[12px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
               <Icon name="lock" size={20} />
               بياناتي
             </Link>
           )}
           {guide && (
-            <Link href="/guide" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+            <Link href="/guide" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[12px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
               <Icon name="book" size={20} />
               دليل المنظومة
             </Link>
           )}
-          <Link href="/suggestions" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
+          <Link href="/suggestions" className="flex items-center gap-2.5 px-3 min-h-11 rounded-[12px] text-[15px] text-navy no-underline hover:bg-blue/5 hover:text-navy border-t border-line">
             <Icon name="idea" size={20} />
             اقتراحاتي
           </Link>
           <form action={signOut} className="border-t border-line pt-1">
-            <button type="submit" className="w-full flex items-center gap-2.5 px-3 min-h-11 rounded-[8px] text-[15px] text-start cursor-pointer hover:bg-danger-bg hover:text-danger">
+            <button type="submit" className="w-full flex items-center gap-2.5 px-3 min-h-11 rounded-[12px] text-[15px] text-start cursor-pointer hover:bg-danger-bg hover:text-danger">
               <Icon name="logout" size={20} />
               تسجيل الخروج
             </button>

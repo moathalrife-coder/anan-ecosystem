@@ -136,7 +136,7 @@ export function CommitteeBoard({
 
   return (
     <>
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <Link href={`/projects/${projectId}/team`} aria-label="رجوع إلى الفريق واللجان"
             className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-navy hover:bg-page">
@@ -173,7 +173,7 @@ export function CommitteeBoard({
       </div>
 
       {!active.includes(committee) && (
-        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex gap-3 text-[14px]">
+        <div className="rounded-[24px] bg-warning-bg text-warning p-4 flex gap-3 text-[14px]">
           <Icon name="warning" size={22} />
           هذه اللجنة غير مفعّلة في المشروع، ولا تدخل في اكتمال الخطط.
         </div>
@@ -181,7 +181,7 @@ export function CommitteeBoard({
 
       <FormError error={error} />
       {notice && (
-        <div role="status" className="rounded-[12px] bg-success-bg text-[#0d7a63] p-3 text-[14px] flex items-center gap-2">
+        <div role="status" className="rounded-[12px] bg-success-bg text-success p-3 text-[14px] flex items-center gap-2">
           <Icon name="success" size={18} />
           <span className="flex-1">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="إغلاق" className="w-10 h-10 inline-flex items-center justify-center cursor-pointer"><Icon name="close" size={16} /></button>
@@ -191,8 +191,8 @@ export function CommitteeBoard({
       <div role="tablist" aria-label="أقسام اللجنة" className="flex gap-1 bg-blue-tint rounded-[12px] p-1 overflow-x-auto">
         {SECS.map((s) => (
           <button key={s.key} type="button" role="tab" aria-selected={sec === s.key} onClick={() => setSec(s.key)}
-            className={`flex-none inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
-              sec === s.key ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
+            className={`flex-none inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold cursor-pointer ${
+              sec === s.key ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted"}`}>
             <Icon name={s.icon} size={18} />
             {s.label}
             {(() => {
@@ -266,7 +266,7 @@ export function CommitteeBoard({
                   </div>
                   <Caption>{p.desc}</Caption>
                   {st === "returned" && note && (
-                    <div className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3 text-[14px] flex gap-2">
+                    <div className="rounded-[12px] bg-warning-bg text-warning p-3 text-[14px] flex gap-2">
                       <Icon name="warning" size={18} />
                       <span><b>ملاحظة قائد المشروع:</b> {note}</span>
                     </div>

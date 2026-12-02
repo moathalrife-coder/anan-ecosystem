@@ -525,7 +525,7 @@ function InviteLinkDialog({ url, name, onClose }: { url: string; name: string; o
       <p className="m-0 text-[14px] leading-[22px]">
         أرسل الرابط للمدعو. لا يظهر الرابط مرة أخرى بعد إغلاق هذه النافذة، ويمكنك إنشاء رابط جديد من قائمة المستخدمين.
       </p>
-      <div dir="ltr" className="bg-soft rounded-[10px] p-3 text-[13px] break-all select-all">{url}</div>
+      <div dir="ltr" className="bg-soft rounded-[12px] p-3 text-[13px] break-all select-all">{url}</div>
       <div className="flex flex-wrap gap-2">
         <Button
           onClick={async () => {

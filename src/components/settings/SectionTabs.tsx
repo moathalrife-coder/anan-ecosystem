@@ -16,7 +16,7 @@ export function SectionTabs({ allowed }: { allowed: SettingsSection[] }) {
             key={s.key}
             href={s.href}
             aria-current={on ? "page" : undefined}
-            className={`flex-1 basis-[40%] sm:basis-auto sm:flex-none inline-flex items-center justify-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold no-underline ${
+            className={`flex-1 basis-[40%] sm:basis-auto sm:flex-none inline-flex items-center justify-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold no-underline ${
               on ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted hover:text-navy"
             }`}
           >

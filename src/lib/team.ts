@@ -82,7 +82,7 @@ export function taskState(status: TaskStatus, due: string | null, today: string)
 
 export type Urgency = "late" | "today" | "week" | "later" | "done";
 export const URGENCY_LABEL: Record<Urgency, string> = { late: "متأخرة", today: "اليوم", week: "هذا الأسبوع", later: "لاحقاً", done: "مكتملة" };
-export const URGENCY_DOT: Record<Urgency, string> = { late: "#c22b33", today: "#f08106", week: "#3560ac", later: "#8eaddf", done: "#1baf7a" };
+export const URGENCY_DOT: Record<Urgency, string> = { late: "#c52f2f", today: "#fe8700", week: "#325faf", later: "#8eaddf", done: "#15803d" };
 
 export function urgency(status: TaskStatus, due: string | null, today: string): Urgency {
   if (status === "done" || status === "cancelled") return "done";

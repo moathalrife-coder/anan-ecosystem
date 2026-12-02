@@ -119,7 +119,7 @@ export default async function ProposalPage({ params }: PageProps<"/projects/prop
       {p.status === "commissioned" && p.project_id && (
         <Card>
           <CardTitle className="text-[16px]!">
-            <Icon name="success" size={22} className="text-[#0d7a63]" />
+            <Icon name="success" size={22} className="text-success" />
             عُمّد المشروع
           </CardTitle>
           <ButtonLink href={`/projects/${p.project_id}`}>فتح مساحة المشروع</ButtonLink>

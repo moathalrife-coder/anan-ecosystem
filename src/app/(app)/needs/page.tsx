@@ -61,8 +61,8 @@ export default async function NeedsPage({ searchParams }: PageProps<"/needs">) {
         <nav aria-label="أقسام الاحتياجات" className="flex gap-1 bg-blue-tint rounded-[12px] p-1 overflow-x-auto">
           {tabs.map((t) => (
             <Link key={t.key} href={`/needs?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
-              className={`flex-none inline-flex items-center min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold no-underline ${
-                tab === t.key ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted hover:text-navy"}`}>
+              className={`flex-none inline-flex items-center min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold no-underline ${
+                tab === t.key ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted hover:text-navy"}`}>
               {t.label}
             </Link>
           ))}

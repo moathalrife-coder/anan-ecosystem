@@ -70,10 +70,10 @@ export function CardBoard(props: {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-3 sm:flex gap-1 p-1 rounded-[14px] bg-page sm:self-start no-print" role="tablist">
+      <div className="grid grid-cols-3 sm:flex gap-1 p-1 rounded-[16px] bg-page sm:self-start no-print" role="tablist">
         {SECS.map(([k, l, ic]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => pick(k)}
-            className={`inline-flex items-center justify-center gap-2 min-h-10 px-2 sm:px-3.5 rounded-[10px] text-[14px] whitespace-nowrap cursor-pointer ${sec === k ? "bg-surface text-navy font-semibold shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "bg-transparent text-muted"}`}>
+            className={`inline-flex items-center justify-center gap-2 min-h-10 px-2 sm:px-3.5 rounded-[12px] text-[14px] whitespace-nowrap cursor-pointer ${sec === k ? "bg-surface text-navy font-semibold shadow-[var(--shadow-card)]" : "bg-transparent text-muted"}`}>
             <Icon name={ic} size={18} className={`hidden sm:inline ${sec === k ? "text-blue" : ""}`} />
             {l}
             {count(k) ? <span className="hidden sm:inline text-[12px] text-muted">{count(k)}</span> : null}

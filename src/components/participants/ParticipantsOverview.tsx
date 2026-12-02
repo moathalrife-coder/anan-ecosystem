@@ -25,7 +25,7 @@ export function ParticipantsOverview({ projects, people }: { projects: OverviewP
           <ul className="m-0 p-0 list-none flex flex-col">
             {hits.map((p) => (
               <li key={p.id} className="border-t border-line first:border-t-0">
-                <Link href={`/projects/${p.project_id}/participants`} className="no-underline text-navy min-h-12 py-2 flex items-center gap-3 hover:bg-soft rounded-[10px] px-1">
+                <Link href={`/projects/${p.project_id}/participants`} className="no-underline text-navy min-h-12 py-2 flex items-center gap-3 hover:bg-soft rounded-[12px] px-1">
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className="text-[15px] font-semibold break-words">{p.name}</span>
                     <span className="text-[13px] text-muted">{[p.project, p.age ? `${p.age} سنة` : null].filter(Boolean).join(" · ")}</span>
@@ -48,7 +48,7 @@ export function ParticipantsOverview({ projects, people }: { projects: OverviewP
               const pct = p.target ? Math.min(100, Math.round((p.confirmed / p.target) * 100)) : 0;
               return (
                 <li key={p.id} className="border-t border-line first:border-t-0">
-                  <Link href={`/projects/${p.id}/participants`} className="no-underline text-navy py-3 flex flex-col gap-2 hover:bg-soft rounded-[10px] px-1">
+                  <Link href={`/projects/${p.id}/participants`} className="no-underline text-navy py-3 flex flex-col gap-2 hover:bg-soft rounded-[12px] px-1">
                     <span className="flex items-start gap-3">
                       <span className="flex-1 min-w-0 flex flex-col">
                         <span className="text-[15px] font-semibold break-words">{p.name}</span>

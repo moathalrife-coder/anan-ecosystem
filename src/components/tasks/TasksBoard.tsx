@@ -118,7 +118,7 @@ export function TasksBoard(p: Props) {
     { key: "late", label: "متأخرة", v: count("late"), bg: "bg-danger-bg text-danger" },
     { key: "today", label: "اليوم", v: count("today"), bg: "bg-accent-tint text-ink" },
     { key: "week", label: "هذا الأسبوع", v: count("week"), bg: "bg-blue-tint text-blue" },
-    { key: "review", label: "بانتظار اعتمادي", v: toReview, bg: "bg-warning-bg text-[#8f5a00]" },
+    { key: "review", label: "بانتظار اعتمادي", v: toReview, bg: "bg-warning-bg text-warning" },
   ];
   const anyFilter = q || mine !== !!p.defaultMine || fu || fc || fp || fs;
   const current = p.tasks.find((t) => t.id === open) ?? null;
@@ -146,7 +146,7 @@ export function TasksBoard(p: Props) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFu(on ? null : s.key)}
-                className={`text-start flex flex-row-reverse justify-end items-center gap-3 px-3 py-2 rounded-[14px] cursor-pointer transition-colors sm:border-s sm:first:border-s-0 border-line ${
+                className={`text-start flex flex-row-reverse justify-end items-center gap-3 px-3 py-2 rounded-[16px] cursor-pointer transition-colors sm:border-s sm:first:border-s-0 border-line ${
                   on ? "bg-blue-tint" : "hover:bg-soft"
                 }`}
               >
@@ -188,8 +188,8 @@ export function TasksBoard(p: Props) {
                 type="button"
                 aria-pressed={view === k}
                 onClick={() => setView(k)}
-                className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-[9px] text-[14px] cursor-pointer ${
-                  view === k ? "bg-surface font-semibold shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"
+                className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-[12px] text-[14px] cursor-pointer ${
+                  view === k ? "bg-surface font-semibold shadow-[var(--shadow-card)]" : "text-muted"
                 }`}
               >
                 <Icon name={icon} size={16} />
@@ -208,20 +208,20 @@ export function TasksBoard(p: Props) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="اللجنة" value={fc} onChange={(e) => setFc(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px]">
+          <select aria-label="اللجنة" value={fc} onChange={(e) => setFc(e.target.value)} className="min-h-10 px-2 rounded-[12px] border border-line bg-surface text-[14px]">
             <option value="">كل اللجان</option>
             <option value="lead">قيادة المشروع</option>
             {COMMITTEES.map((c) => (
               <option key={c.key} value={c.key}>{c.label}</option>
             ))}
           </select>
-          <select aria-label="المرحلة" value={fs} onChange={(e) => setFs(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px]">
+          <select aria-label="المرحلة" value={fs} onChange={(e) => setFs(e.target.value)} className="min-h-10 px-2 rounded-[12px] border border-line bg-surface text-[14px]">
             <option value="">كل المراحل</option>
             {Object.entries(TASK_STAGE_LABEL).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
-          <select aria-label="المسؤول" value={fp} onChange={(e) => setFp(e.target.value)} className="min-h-10 px-2 rounded-[10px] border border-line bg-surface text-[14px] max-w-[200px]">
+          <select aria-label="المسؤول" value={fp} onChange={(e) => setFp(e.target.value)} className="min-h-10 px-2 rounded-[12px] border border-line bg-surface text-[14px] max-w-[200px]">
             <option value="">كل المسؤولين</option>
             {people.map((x) => (
               <option key={x.id} value={x.id}>{x.name}</option>
@@ -306,7 +306,7 @@ export function TasksBoard(p: Props) {
           {STATUS_COLS.map((c) => {
             const rows = shown.filter((t) => t.status === c.key);
             return (
-              <section key={c.key} className="rounded-[20px] bg-surface-2 p-2.5 flex flex-col gap-2 min-w-0">
+              <section key={c.key} className="rounded-[24px] bg-surface-2 p-2.5 flex flex-col gap-2 min-w-0">
                 <h2 className="m-0 px-1 text-[14px] font-semibold flex justify-between">
                   {c.label}
                   <span className="text-muted">{rows.length}</span>
@@ -356,7 +356,7 @@ function Row({ t, today, showProject, onOpen }: { t: TaskRow; today: string; sho
   return (
     <li className="border-t border-line first:border-t-0 flex flex-col">
       <button type="button" onClick={onOpen} className="text-start flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 min-h-14 cursor-pointer transition-colors hover:bg-soft rounded-[12px] -mx-3 px-3">
-        <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+        <span className="w-9 h-9 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name={committeeIcon(t.committee)} size={18} />
         </span>
         <span className="flex-1 min-w-[180px] flex flex-col">
@@ -381,7 +381,7 @@ function Row({ t, today, showProject, onOpen }: { t: TaskRow; today: string; sho
 function BoardCard({ t, today, showProject, onOpen }: { t: TaskRow; today: string; showProject?: boolean; onOpen: () => void }) {
   const st = taskState(t.status, t.due_on, today);
   return (
-    <button type="button" onClick={onOpen} className="text-start rounded-[12px] bg-surface p-3 flex flex-col gap-1.5 cursor-pointer shadow-[0_1px_2px_rgba(15,26,44,.06)] hover:-translate-y-px transition-transform">
+    <button type="button" onClick={onOpen} className="text-start rounded-[12px] bg-surface p-3 flex flex-col gap-1.5 cursor-pointer shadow-[var(--shadow-card)] hover:-translate-y-px transition-transform">
       <span className="font-semibold text-[14px]">{t.title}</span>
       <span className="text-[12.5px] text-muted">
         {showProject && t.project ? `${t.project.name} · ` : ""}
@@ -550,7 +550,7 @@ function TaskDialog({
                   multiple={o.type === "image"}
                   accept={o.type === "pdf" ? "application/pdf" : o.type === "image" ? "image/*" : "video/*"}
                   onChange={(e) => setFiles((f) => ({ ...f, [o.type]: Array.from(e.target.files ?? []) }))}
-                  className="block w-full text-[14px] file:me-3 file:min-h-10 file:px-4 file:rounded-[10px] file:border file:border-line-strong file:bg-surface file:font-semibold file:text-navy file:cursor-pointer"
+                  className="block w-full text-[14px] file:me-3 file:min-h-10 file:px-4 file:rounded-[12px] file:border file:border-line-strong file:bg-surface file:font-semibold file:text-navy file:cursor-pointer"
                 />
               </Field>
             ),
@@ -586,7 +586,7 @@ function TaskDialog({
                   {i.type === "link" && i.value && (
                     <a href={i.value} target="_blank" rel="noreferrer" dir="ltr" className="w-fit break-all">{i.value}</a>
                   )}
-                  {i.type === "check" && <span className="inline-flex items-center gap-1 text-[#0d7a63]"><Icon name="check" size={16} />أكّد التنفيذ</span>}
+                  {i.type === "check" && <span className="inline-flex items-center gap-1 text-success"><Icon name="check" size={16} />أكّد التنفيذ</span>}
                   {(i.urls ?? []).map((u, j) => (
                     <a key={j} href={u || undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 w-fit">
                       <Icon name={OUTPUT_ICON[i.type as OutputType] ?? "link"} size={16} />

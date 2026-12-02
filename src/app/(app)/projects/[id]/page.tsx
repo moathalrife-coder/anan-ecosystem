@@ -16,6 +16,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { FeatureCard } from "@/components/ui/FeatureCard";
+import { PhaseDot } from "@/components/ui/PhaseTrack";
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
@@ -23,6 +24,18 @@ function Row({ k, v }: { k: string; v: string }) {
       <span className="text-muted">{k}</span>
       <span>{v}</span>
     </div>
+  );
+}
+
+/** دائرة نسبة صغيرة (إنفوجرافيك): الممتلئ أزرق، والباقي أزرق فاتح */
+function Ring({ pct }: { pct: number }) {
+  const r = 20;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden className="flex-none -rotate-90">
+      <circle cx="26" cy="26" r={r} fill="none" stroke="var(--color-surface-2)" strokeWidth="7" />
+      <circle cx="26" cy="26" r={r} fill="none" stroke="var(--color-primary-soft)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} />
+    </svg>
   );
 }
 
@@ -62,45 +75,55 @@ export default async function ProjectOverview({ params }: PageProps<"/projects/[
     <div className="flex flex-col gap-8">
       {/* ١. وين وصلنا: الرحلة والأرقام */}
       <Section order={0} num={1} title="وين وصلنا" lead={`المشروع في مرحلة «${PHASE_NAMES[cur - 1]}»، وهي المرحلة ${cur} من ${PHASE_NAMES.length}.`}>
-        <Surface className="py-5 flex flex-col gap-5">
-          <nav aria-label="مراحل المشروع" className="grid gap-x-2 gap-y-4 grid-cols-3 tabs:grid-cols-6">
-            {PHASE_NAMES.map((name, i) => {
-              const n = i + 1;
-              const done = n < cur;
-              const isCur = n === cur;
-              const fill = done ? 100 : isCur ? pct : 0;
-              return (
-                <Link
-                  key={name}
-                  href={`/projects/${project.id}/stages?phase=${n}`}
-                  aria-current={isCur ? "step" : undefined}
-                  className="min-w-0 flex flex-col gap-2 p-1.5 -m-1.5 rounded-[10px] no-underline text-navy hover:bg-soft transition-colors"
-                >
-                  <span className={`h-2 rounded-full overflow-hidden ${isCur ? "bg-orange/20" : "bg-surface-2"}`}>
-                    <span
-                      className={`motion-fill block h-full rounded-full ${isCur ? "bg-orange" : "bg-blue"}`}
-                      style={{ width: `${fill}%`, "--i": i } as React.CSSProperties}
-                    />
-                  </span>
-                  <span className={`text-[13px] ${isCur ? "font-semibold text-navy" : done ? "text-navy" : "text-muted"}`}>
-                    {n}. {name}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-          <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-line pt-5">
-            {stats.map((s) => (
-              <div key={s.label} className="flex flex-row-reverse justify-end items-center gap-3 px-1 sm:border-s sm:first:border-s-0 border-line sm:ps-5 sm:first:ps-1 min-w-0">
-                <dt className="text-[14px] leading-5 font-bold text-muted">{s.label}</dt>
-                <dd className={`m-0 font-display text-[32px] leading-[40px] sm:text-[40px] sm:leading-[48px] font-extrabold whitespace-nowrap ${s.hot ? "text-orange" : "text-primary"}`}>
-                  <CountUp value={s.v} />
-                  {s.unit}
-                </dd>
+        <div className="flex flex-col gap-3">
+          {/* الخط الزمني: المراحل نقاط على خط، والحالية نقطة عنان البرتقالية */}
+          <Surface className="py-5">
+            <nav aria-label="مراحل المشروع" className="flex flex-col sm:flex-row">
+              {PHASE_NAMES.map((name, i) => {
+                const n = i + 1;
+                const done = n < cur;
+                const isCur = n === cur;
+                const fill = done ? 100 : isCur ? pct : 0;
+                const last = n === PHASE_NAMES.length;
+                return (
+                  <Link
+                    key={name}
+                    href={`/projects/${project.id}/stages?phase=${n}`}
+                    aria-current={isCur ? "step" : undefined}
+                    className="group flex-1 min-w-0 flex sm:flex-col gap-3 sm:gap-2.5 no-underline text-navy hover:text-navy"
+                  >
+                    <span className="flex flex-col sm:flex-row items-center w-5 sm:w-auto flex-none">
+                      <span className="w-5 h-5 inline-flex items-center justify-center flex-none"><PhaseDot state={done ? "done" : isCur ? "current" : "next"} size="lg" /></span>
+                      <span className={`${last ? "invisible" : ""} flex-1 w-[3px] min-h-6 sm:min-h-0 sm:w-auto sm:h-[3px] my-1 sm:my-0 sm:mx-2 rounded-full bg-surface-2 overflow-hidden`}>
+                        <span className="sm:hidden block w-full rounded-full bg-primary-soft" style={{ height: `${fill}%` }} />
+                        <span className="hidden sm:block motion-fill h-full rounded-full bg-primary-soft" style={{ width: `${fill}%`, "--i": i } as React.CSSProperties} />
+                      </span>
+                    </span>
+                    <span className={`pb-3 sm:pb-0 sm:pe-3 text-[14px] leading-6 group-hover:underline ${isCur ? "font-bold" : done ? "" : "text-muted"}`}>
+                      <span className="text-muted font-normal">{n}. </span>{name}
+                      {isCur && <span className="block text-[13px] font-normal text-accent-text">الحالية · جاهزيتها {pct}٪</span>}
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </Surface>
+          {/* الأرقام: كل رقم في خلية (بينتو)، والجاهزية دائرة نسبة (إنفوجرافيك) */}
+          <dl className="m-0 grid grid-cols-2 tabs:grid-cols-4 gap-3">
+            {stats.map((s, i) => (
+              <div key={s.label} className="bg-card rounded-[24px] p-5 shadow-[var(--shadow-card)] flex items-center justify-between gap-3 min-w-0">
+                <div className="flex flex-col gap-1 min-w-0">
+                  <dt className="text-[14px] leading-5 font-bold text-muted">{s.label}</dt>
+                  <dd className={`m-0 font-display text-[32px] leading-[42px] sm:text-[36px] sm:leading-[46px] font-bold whitespace-nowrap ${s.hot ? "text-accent-text" : "text-primary"}`}>
+                    <CountUp value={s.v} />
+                    {s.unit}
+                  </dd>
+                </div>
+                {i === 0 && <Ring pct={pct} />}
               </div>
             ))}
           </dl>
-        </Surface>
+        </div>
       </Section>
 
       {/* ٢. وش المطلوب: الانتقال المعلّق أو الناقص للانتقال، ثم مهامي */}
@@ -249,7 +272,7 @@ function Featured({ href, icon, state, tone, title, meta, action }: {
 function ReqRow({ title, owner, auto }: { title: string; owner: string; auto: boolean }) {
   return (
     <li className="flex items-start gap-3 py-3 border-t border-line first:border-t-0">
-      <span className="w-9 h-9 rounded-[10px] bg-warning-bg text-warning inline-flex items-center justify-center flex-none">
+      <span className="w-9 h-9 rounded-[12px] bg-warning-bg text-warning inline-flex items-center justify-center flex-none">
         <Icon name="clock" size={18} />
       </span>
       <span className="flex-1 min-w-0 flex flex-col gap-1">

@@ -95,7 +95,7 @@ export function FinanceReports({ reports, order }: { reports: ReportLink[]; orde
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {reports.map((r) => (
           <Link key={r.kind} href={`/finance/reports/${r.kind}`}
-            className="print-flat no-underline text-navy bg-surface rounded-[20px] shadow-[var(--shadow-card)] p-4 flex items-start gap-3 min-h-[76px] transition-colors hover:bg-soft">
+            className="print-flat no-underline text-navy bg-surface rounded-[24px] shadow-[var(--shadow-card)] p-4 flex items-start gap-3 min-h-[76px] transition-colors hover:bg-soft">
             <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
               <Icon name={r.icon} size={20} />
             </span>

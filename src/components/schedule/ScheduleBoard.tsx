@@ -106,7 +106,7 @@ export function ScheduleBoard({
 
   return (
     <>
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="calendar" size={22} />
         </span>
@@ -147,8 +147,8 @@ export function ScheduleBoard({
             role="tab"
             aria-selected={sec === k}
             onClick={() => setSec(k)}
-            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
-              sec === k ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"
+            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold cursor-pointer ${
+              sec === k ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted"
             }`}
           >
             <Icon name={icon} size={18} />
@@ -212,9 +212,9 @@ export function ScheduleBoard({
                           <Icon name="flag" size={14} />
                           {m.place ?? schedule.base_place ?? "مقر اللقاءات"}
                         </span>
-                        {outside && <span className="text-[13px] text-[#8f5a00]">خارج مدة المشروع في البطاقة.</span>}
+                        {outside && <span className="text-[13px] text-warning">خارج مدة المشروع في البطاقة.</span>}
                         {rq && (
-                          <Link href={reqHref(rq)} className="text-[13px] text-[#8f5a00] font-semibold inline-flex items-center gap-1 underline-offset-2 hover:underline min-h-6">
+                          <Link href={reqHref(rq)} className="text-[13px] text-warning font-semibold inline-flex items-center gap-1 underline-offset-2 hover:underline min-h-6">
                             <Icon name="clock" size={14} />
                             {rq.action === "delete"
                               ? "طلب حذف بانتظار الاعتماد"
@@ -313,7 +313,7 @@ export function ScheduleBoard({
             <span className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
               <span
                 className="block h-full rounded-full"
-                style={{ width: `${Math.min(100, Math.round((total / cap) * 100))}%`, background: left < 0 ? "#c22b33" : left === 0 ? "#1baf7a" : "#3560ac" }}
+                style={{ width: `${Math.min(100, Math.round((total / cap) * 100))}%`, background: left < 0 ? "#c52f2f" : left === 0 ? "#15803d" : "#325faf" }}
               />
             </span>
             <span className={`text-[13px] ${left < 0 ? "text-danger font-semibold" : "text-muted"}`}>
@@ -352,7 +352,7 @@ export function ScheduleBoard({
               const ty = s.type_id ? typeOf[s.type_id] : null;
               return (
                 <li key={s.id ?? i} className="flex items-stretch gap-3 rounded-[12px] border border-line bg-surface overflow-hidden">
-                  <span className="w-1.5 flex-none" style={{ background: ty?.color ?? "#dcd6cb" }} aria-hidden />
+                  <span className="w-1.5 flex-none" style={{ background: ty?.color ?? "#bdcce5" }} aria-hidden />
                   <span className="flex flex-col justify-center py-2 w-[68px] flex-none text-[13px]">
                     <b className="text-navy">{fmtTime(from)}</b>
                     <span className="text-muted">إلى {fmtTime(to)}</span>
@@ -374,11 +374,11 @@ export function ScheduleBoard({
                   {canEdit && (
                     <span className="flex flex-col justify-center pe-1">
                       <button type="button" aria-label="تحريك للأعلى" disabled={i === 0 || pending} onClick={() => move(i, -1)}
-                        className="w-10 h-9 inline-flex items-center justify-center rounded-[8px] text-muted hover:bg-page disabled:opacity-30 cursor-pointer">
+                        className="w-10 h-9 inline-flex items-center justify-center rounded-[12px] text-muted hover:bg-page disabled:opacity-30 cursor-pointer">
                         <Icon name="up" size={16} />
                       </button>
                       <button type="button" aria-label="تحريك للأسفل" disabled={i === rows.length - 1 || pending} onClick={() => move(i, 1)}
-                        className="w-10 h-9 inline-flex items-center justify-center rounded-[8px] text-muted hover:bg-page disabled:opacity-30 cursor-pointer">
+                        className="w-10 h-9 inline-flex items-center justify-center rounded-[12px] text-muted hover:bg-page disabled:opacity-30 cursor-pointer">
                         <Icon name="down" size={16} />
                       </button>
                     </span>
@@ -532,7 +532,7 @@ function SegmentDialog({
           <div className="flex flex-wrap gap-2">
             {types.map((ty) => (
               <Pill key={ty.id} on={type === ty.id} onClick={() => setType(ty.id)}>
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: ty.color ?? "#dcd6cb" }} aria-hidden />
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: ty.color ?? "#bdcce5" }} aria-hidden />
                 {ty.title}
               </Pill>
             ))}
@@ -606,7 +606,7 @@ function WindowDialog({
   const reasonOk = reason.trim().length >= 3;
   const reasonBox = (
     <div className="rounded-[12px] bg-warning-bg p-3 flex flex-col gap-3">
-      <p className="m-0 text-[14px] text-[#8f5a00] flex gap-2">
+      <p className="m-0 text-[14px] text-warning flex gap-2">
         <Icon name="warning" size={18} className="flex-none mt-0.5" />
         {askDel
           ? "الجدول أُرسل للفريق، فحذف اللقاء يحتاج اعتماد قائد المرحلة ثم مدير المشاريع. يُحذف بعد الاعتماد ويُبلَّغ الفريق."
@@ -669,7 +669,7 @@ function WindowDialog({
       <div className="flex flex-col gap-4">
         {askDel ? reasonBox : <>
         {request && (
-          <div className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3 text-[14px] flex gap-2">
+          <div className="rounded-[12px] bg-warning-bg text-warning p-3 text-[14px] flex gap-2">
             <Icon name="clock" size={18} className="flex-none mt-0.5" />
             على هذا اللقاء طلب {request.action === "delete" ? "حذف" : "تغيير تاريخ"} بانتظار الاعتماد، فلا يتغيّر تاريخه حتى يُبتّ فيه. الوقت والمكان يُحفظان مباشرة.
           </div>
@@ -707,7 +707,7 @@ function WindowDialog({
           </div>
         </Group>
         {len > 0 && len < progLen && (
-          <div className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3 text-[14px] flex gap-2">
+          <div className="rounded-[12px] bg-warning-bg text-warning p-3 text-[14px] flex gap-2">
             <Icon name="warning" size={18} />
             البرنامج الحالي {durTxt(progLen)}، أطول من الوقت الجديد. ستحتاج لاختصار فقرات بعد الحفظ.
           </div>

@@ -75,8 +75,8 @@ export function ClosingBoard(props: {
       <div role="tablist" aria-label="أقسام الإغلاق" className="flex flex-wrap gap-1 bg-blue-tint rounded-[12px] p-1 self-start">
         {([["eval", "التقييم الختامي", "star"], ["report", "التقرير الختامي", "chart"], ["close", "الإغلاق", "lock"], ["archive", "الأرشيف", "archive"]] as const).map(([k, label, icon]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
-            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[9px] text-[14px] font-semibold cursor-pointer ${
-              sec === k ? "bg-surface text-navy shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "text-muted"}`}>
+            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] font-semibold cursor-pointer ${
+              sec === k ? "bg-surface text-navy shadow-[var(--shadow-card)]" : "text-muted"}`}>
             <Icon name={icon} size={18} />
             {label}
           </button>
@@ -200,7 +200,7 @@ export function ClosingBoard(props: {
                             {RATINGS.map((r) => (
                               <button key={r} type="button" role="radio" aria-checked={t.rating === r} title={RATING_HINT[r]} disabled={pending}
                                 onClick={() => run(() => rateMember(props.projectId, t.user_id, t.rating === r ? null : (r as Rating), t.note ?? ""))}
-                                className={`w-10 h-10 rounded-[10px] border font-display font-bold text-[16px] cursor-pointer disabled:opacity-60 ${
+                                className={`w-10 h-10 rounded-[12px] border font-display font-bold text-[16px] cursor-pointer disabled:opacity-60 ${
                                   t.rating === r ? "bg-navy text-white border-navy" : "bg-surface text-navy border-line-strong"}`}>
                                 {r}
                               </button>
@@ -217,7 +217,7 @@ export function ClosingBoard(props: {
             </Section>
           )}
 
-          <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+          <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
             <span className={`w-10 h-10 rounded-[12px] inline-flex items-center justify-center flex-none ${complete ? "bg-success-bg text-success" : "bg-blue-tint text-blue"}`}>
               <Icon name={complete ? "success" : "checklist"} size={22} />
             </span>
@@ -318,9 +318,9 @@ function FeedbackLinks({ forms, base, project, pending, onOpen, onClose }: {
             ? `السلام عليكم، نسعد برأيكم في برنامج ${project}. التقييم لا يتجاوز دقيقة: ${url}`
             : `شاركنا رأيك في برنامج ${project}، التقييم لا يتجاوز دقيقة: ${url}`;
           return (
-            <div key={w} className="rounded-[10px] bg-surface p-3 flex flex-col gap-2">
+            <div key={w} className="rounded-[12px] bg-surface p-3 flex flex-col gap-2">
               <b className="text-[14px]">رابط {w === "participant" ? "المشاركين" : WHO_LABEL[w]}</b>
-              <code dir="ltr" className="block rounded-[8px] bg-page px-2.5 py-1.5 text-[12px] break-all text-start">{url}</code>
+              <code dir="ltr" className="block rounded-[12px] bg-page px-2.5 py-1.5 text-[12px] break-all text-start">{url}</code>
               <div className="flex flex-wrap gap-2">
                 <Button variant="ghost" onClick={() => {
                   navigator.clipboard?.writeText(url).then(() => { setCopied(w); setTimeout(() => setCopied(null), 2000); }).catch(() => {});
@@ -372,7 +372,7 @@ function ReportView(props: {
 
   return (
     <>
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
           <Icon name="chart" size={22} />
         </span>
@@ -439,7 +439,7 @@ function ReportView(props: {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {lists.map((l) => (
-          <div key={l.title} className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
+          <div key={l.title} className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-2">
             <span className="flex items-center gap-2 font-semibold text-[15px]">
               <Icon name={l.icon} size={18} className="text-blue" />
               {l.title}
@@ -456,7 +456,7 @@ function ReportView(props: {
         ))}
       </div>
       {r?.leader_note && (
-        <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1">
+        <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1">
           <span className="font-semibold text-[15px]">كلمة قائد المشروع</span>
           <p className="m-0 text-[14px] whitespace-pre-line">{r.leader_note}</p>
         </div>

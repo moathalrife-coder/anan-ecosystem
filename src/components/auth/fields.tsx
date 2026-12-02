@@ -26,7 +26,7 @@ export function PasswordInput({ onValue, ...props }: ComponentProps<"input"> & {
         type="button"
         onClick={() => setShow((s) => !s)}
         aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-        className="absolute end-1 top-1/2 -translate-y-1/2 w-11 h-10 rounded-[10px] text-muted inline-flex items-center justify-center cursor-pointer"
+        className="absolute end-1 top-1/2 -translate-y-1/2 w-11 h-10 rounded-[12px] text-muted inline-flex items-center justify-center cursor-pointer"
       >
         <Icon name={show ? "hide" : "view"} size={20} />
       </button>

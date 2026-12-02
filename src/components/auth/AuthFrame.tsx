@@ -7,7 +7,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
     <div className="min-h-dvh box-border p-3 min-[900px]:p-4 flex flex-col min-[900px]:flex-row gap-4 items-stretch max-w-[1416px] mx-auto">
       <section
         aria-label="عنان"
-        className="relative overflow-hidden rounded-[36px] bg-primary text-on-primary p-6 min-[900px]:p-10 flex flex-col justify-between gap-6 min-[900px]:min-h-[560px] min-[900px]:flex-1"
+        className="relative overflow-hidden rounded-[24px] bg-primary text-on-primary p-6 min-[900px]:p-10 flex flex-col justify-between gap-6 min-[900px]:min-h-[560px] min-[900px]:flex-1"
       >
         <span
           aria-hidden

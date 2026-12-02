@@ -25,7 +25,7 @@ export function FeedbackForm({ token, who, girls, questions }: { token: string; 
 
   if (done || sent) {
     return (
-      <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
+      <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-3 text-center">
         <span className="w-12 h-12 rounded-full bg-success-bg text-success inline-flex items-center justify-center">
           <Icon name="success" size={26} />
         </span>
@@ -37,7 +37,7 @@ export function FeedbackForm({ token, who, girls, questions }: { token: string; 
 
   return (
     <form
-      className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
+      className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;

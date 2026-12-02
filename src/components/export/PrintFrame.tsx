@@ -7,7 +7,7 @@ export function PrintHeader({ title }: { title: string }) {
     <div className="print-only">
       <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b-4 border-orange">
         <div className="flex items-center gap-3">
-          <span className="inline-flex rounded-[10px] bg-navy p-1.5">
+          <span className="inline-flex rounded-[12px] bg-navy p-1.5">
             <Mark size={36} />
           </span>
           <div className="flex flex-col">

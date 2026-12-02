@@ -4,7 +4,7 @@ export function Card({ children, className = "", as: As = "section", label }: {
   children: ReactNode; className?: string; as?: "section" | "div" | "article"; label?: string;
 }) {
   return (
-    <As aria-label={label} className={`print-flat bg-card rounded-[20px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-3 min-w-0 ${className}`}>
+    <As aria-label={label} className={`print-flat bg-card rounded-[24px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-3 min-w-0 ${className}`}>
       {children}
     </As>
   );

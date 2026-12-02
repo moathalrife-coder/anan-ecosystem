@@ -124,7 +124,7 @@ export function ParticipantsBoard({
       <div className="flex gap-2 overflow-x-auto no-print [&>button]:flex-none [&>button]:whitespace-nowrap" role="tablist">
         {secs.map(([k, l, n]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
-            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[10px] text-[14px] cursor-pointer border ${sec === k ? "bg-navy text-white border-navy font-semibold" : "bg-surface text-navy border-line-strong"}`}>
+            className={`inline-flex items-center gap-2 min-h-10 px-3.5 rounded-[12px] text-[14px] cursor-pointer border ${sec === k ? "bg-navy text-white border-navy font-semibold" : "bg-surface text-navy border-line-strong"}`}>
             {l}
             {n ? <span className={`min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center ${sec === k ? "bg-white text-navy" : "bg-orange text-on-accent"}`}>{n}</span> : null}
           </button>
@@ -155,7 +155,7 @@ export function ParticipantsBoard({
                   return (
                     <li key={p.id} className="border-t border-line first:border-t-0">
                       <button type="button" onClick={() => setDlg({ k: "person", id: p.id })}
-                        className={`w-full min-h-14 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1 ${p.status === "withdrawn" ? "opacity-60" : ""}`}>
+                        className={`w-full min-h-14 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1 ${p.status === "withdrawn" ? "opacity-60" : ""}`}>
                         <span className="w-9 h-9 rounded-full inline-flex items-center justify-center text-white text-[14px] font-semibold flex-none" style={{ background: p.status === "active" ? gColor(p.group_id) : "#8a94a6" }} aria-hidden>
                           {p.name.trim().charAt(0)}
                         </span>

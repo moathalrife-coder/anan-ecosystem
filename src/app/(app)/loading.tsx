@@ -1,6 +1,6 @@
 /** هيكل الصفحة أثناء التحميل: بلاطة العنوان ثم بطاقات، بنفس أماكنها */
 export default function Loading() {
-  const bar = "rounded-[8px] bg-soft motion-safe:animate-pulse";
+  const bar = "rounded-[12px] bg-soft motion-safe:animate-pulse";
   return (
     <main className="flex-1 min-w-0 flex flex-col gap-6" aria-busy="true" aria-label="جارٍ التحميل">
       <div className="bg-surface rounded-[16px] shadow-[var(--shadow-card)] p-6 flex flex-col gap-3">

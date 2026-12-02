@@ -21,10 +21,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { MoreList, Section, Surface } from "@/components/ui/Section";
 import { PhaseTrack } from "@/components/ui/PhaseTrack";
 import { CountUp } from "@/components/ui/CountUp";
-import { Ornaments } from "@/components/ui/Ornaments";
+import { SymbolArt } from "@/components/ui/SymbolArt";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { FeatureCard } from "@/components/ui/FeatureCard";
 
 export const metadata: Metadata = { title: "لوحتي" };
+
+const STAT_ICON: IconName[] = ["flag", "hourglass", "warning", "projects"];
 
 type InboxItem = { key: string; title: string; meta: string; icon: IconName; state: string; tone: "warning" | "info" | "danger" | "success"; href: string; action: string; group: number; at?: string | null };
 
@@ -265,11 +268,10 @@ export default async function HomePage() {
           {/* ٢. وش المطلوب مني: أهم شيء كبير، والباقي تحته، والزائد مطويّ */}
     <Section id="now" order={1} num={1} title="المطلوب منك" lead={first ? "القرارات أولاً ثم مهامك المتأخرة. ابدأ بالأولى." : undefined}>
       {!first ? (
-        <Surface className="py-6 flex items-center gap-4">
-          <span className="w-11 h-11 rounded-full bg-success-bg text-success inline-flex items-center justify-center flex-none">
-            <Icon name="check" size={22} />
-          </span>
-          <Caption>لا شيء ينتظرك الآن. ستظهر هنا القرارات المطلوبة منك والمهام المتأخرة.</Caption>
+        <Surface className="py-5">
+          <EmptyState title="صفحتك نظيفة، ما في شيء ينتظرك الآن.">
+            أول ما يصلك قرار أو تتأخر مهمة بتلقاها هنا في أول الصفحة.
+          </EmptyState>
         </Surface>
       ) : (
         <div className="flex flex-col gap-3">
@@ -309,36 +311,55 @@ export default async function HomePage() {
 
   return (
     <PageBody gap="gap-8">
-      {/* ١. وين وصلنا: كتلة أساسية بزخارف «ذوق معاذ»، والأرقام بجانب وصفها */}
-      <section className="motion-rise print-flat relative overflow-hidden bg-primary rounded-[28px] sm:rounded-[36px] p-6 sm:p-10 text-on-primary flex flex-col gap-7 shadow-[var(--shadow-card)] [--orn-h:256px]">
-        <Ornaments />
-        <div className="relative flex flex-col gap-3 max-w-[640px] pe-14 sm:pe-0">
-          {scope && (
-            <span className="self-start inline-flex items-center min-h-7 px-3 rounded-full bg-accent text-on-accent text-[14px] leading-5 font-bold">{scope}</span>
-          )}
-          <h1 className="m-0 font-display text-[32px] leading-[46px] sm:text-[44px] sm:leading-[60px] font-bold">
-            أهلاً <span className="text-accent">{user.fullName}</span>
-          </h1>
-          <p className="m-0 text-[17px] leading-7 sm:text-[19px] sm:leading-8 font-medium text-on-navy-strong">{summary}</p>
-          {field && (
-            <div className="pt-1">
-              <ButtonLink href="/projects/proposals/new" variant="onNavy" className="no-print">
-                <Icon name="plus" size={18} />
-                مقترح مشروع جديد
-              </ButtonLink>
-            </div>
-          )}
+      {/* ١. وين وصلنا: شبكة بينتو («هوية عنان 2026»). الترحيب في خلية كبيرة، وكل رقم في خلية وحده،
+          وخلية برتقالية واحدة فقط للأهم (ما ينتظر قرارك). */}
+      <section aria-label="ملخص يومك" className="motion-rise grid grid-cols-2 sm:grid-cols-3 tabs:grid-cols-6 gap-3">
+        <div className={`print-flat relative overflow-hidden rounded-[24px] p-6 sm:p-9 text-on-primary flex flex-col justify-center gap-3 col-span-2 sm:col-span-3 ${field ? "tabs:col-span-3 tabs:row-span-2" : "tabs:col-span-6"} bg-primary-deep shadow-[var(--shadow-card)]`}
+          style={{ backgroundImage: "radial-gradient(70% 90% at 0% 100%, rgba(254,135,0,.28), transparent 60%), radial-gradient(90% 80% at 100% 0%, #2a4377, transparent 70%)" }}>
+          <SymbolArt />
+          <div className="relative flex flex-col gap-3 max-w-[560px] pe-16 sm:pe-28">
+            {scope && (
+              <span className="self-start inline-flex items-center min-h-7 px-3 rounded-full bg-white/10 text-on-navy-strong text-[13px] leading-5 font-medium">{scope}</span>
+            )}
+            <h1 className="m-0 font-display text-[30px] leading-[46px] sm:text-[40px] sm:leading-[60px] font-bold">
+              أهلاً <span className="text-accent">{user.fullName}</span>
+            </h1>
+            <p className="m-0 text-[16px] leading-7 sm:text-[18px] sm:leading-8 text-on-navy-strong">{summary}</p>
+            {field && (
+              <div className="pt-1">
+                <ButtonLink href="/projects/proposals/new" variant="onNavy" className="no-print">
+                  <Icon name="plus" size={18} />
+                  مقترح مشروع جديد
+                </ButtonLink>
+              </div>
+            )}
+          </div>
         </div>
-        {field && (
-          <dl className="relative m-0 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 border-t border-white/15 pt-6">
-            {stats.map((s) => (
-              <Link key={s.label} href={s.href} className="no-underline text-on-primary hover:text-on-primary flex items-center gap-3 sm:border-s sm:first:border-s-0 border-white/15 sm:ps-6 sm:first:ps-0 rounded-[8px] min-w-0">
-                <dd className={`m-0 order-first font-display text-[34px] leading-[40px] sm:text-[48px] sm:leading-[56px] font-extrabold tabular-nums ${s.hot ? "text-accent" : ""}`}><CountUp value={s.v} /></dd>
-                <dt className="text-[14px] leading-5 font-bold text-on-navy">{s.label}</dt>
+        {field &&
+          stats.map((s, i) => {
+            const hero = i === 0; // الخلية البرتقالية الوحيدة
+            return (
+              <Link
+                key={s.label}
+                href={s.href}
+                className={`motion-lift no-underline rounded-[24px] p-5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4 min-h-[112px] sm:min-h-[132px] min-w-0 shadow-[var(--shadow-card)] ${
+                  hero
+                    ? "col-span-2 sm:col-span-3 tabs:col-span-3 bg-accent text-on-accent hover:text-on-accent"
+                    : `bg-card text-ink hover:text-ink ${i === 3 ? "col-span-2 sm:col-span-1" : ""}`
+                }`}
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className={`text-[14px] leading-5 font-bold ${hero ? "" : "text-muted"}`}>{s.label}</span>
+                  <span className={`w-10 h-10 rounded-full inline-flex items-center justify-center flex-none ${hero ? "bg-white/35" : "bg-surface-2 text-primary-soft"}`}>
+                    <Icon name={STAT_ICON[i]} size={20} weight="duotone" />
+                  </span>
+                </span>
+                <span className={`font-display font-bold tabular-nums ${hero ? "text-[44px] leading-[52px] sm:text-[52px] sm:leading-[60px]" : `text-[36px] leading-[44px] sm:text-[40px] sm:leading-[48px] ${s.hot ? "text-danger" : ""}`}`}>
+                  <CountUp value={s.v} />
+                </span>
               </Link>
-            ))}
-          </dl>
-        )}
+            );
+          })}
       </section>
 
       {!field ? (
@@ -355,7 +376,7 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {links.map((l) => (
                       <li key={l.title} className="border-t border-line first:border-t-0">
-                        <Link href={l.href} className="group no-underline text-ink hover:text-ink flex items-center gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+                        <Link href={l.href} className="group no-underline text-ink hover:text-ink flex items-center gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[16px] transition-colors hover:bg-soft">
                           <span className="w-10 h-10 rounded-full bg-surface-2 text-primary inline-flex items-center justify-center flex-none">
                             <Icon name={l.icon} size={18} />
                           </span>
@@ -394,7 +415,7 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {active.map((p) => (
                       <li key={p.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${p.id}`} className="no-underline text-ink hover:text-ink flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+                        <Link href={`/projects/${p.id}`} className="no-underline text-ink hover:text-ink flex flex-col gap-3 py-4 -mx-3 px-3 rounded-[16px] transition-colors hover:bg-soft">
                           <span className="flex flex-wrap items-start justify-between gap-2">
                             <span className="flex flex-col min-w-0">
                               <span className="font-bold text-[16px] leading-7">{p.name}</span>
@@ -421,8 +442,8 @@ export default async function HomePage() {
                   <ul className="m-0 p-0 list-none flex flex-col">
                     {agenda.map((t) => (
                       <li key={t.id} className="border-t border-line first:border-t-0">
-                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-ink hover:text-ink flex items-center gap-3 min-h-14 py-2.5 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
-                          <span className={`min-w-[72px] text-center rounded-[8px] px-2 py-1.5 text-[13px] font-bold ${t.due_on === today ? "bg-accent text-on-accent" : "bg-surface-2 text-ink"}`}>
+                        <Link href={`/projects/${t.project_id}/tasks?t=${t.id}`} className="no-underline text-ink hover:text-ink flex items-center gap-3 min-h-14 py-2.5 -mx-3 px-3 rounded-[16px] transition-colors hover:bg-soft">
+                          <span className={`min-w-[72px] text-center rounded-[12px] px-2 py-1.5 text-[13px] font-bold ${t.due_on === today ? "bg-accent text-on-accent" : "bg-surface-2 text-ink"}`}>
                             {t.due_on === today ? "اليوم" : dueText(t.due_on, today)}
                           </span>
                           <span className="flex-1 min-w-0 flex flex-col">
@@ -446,7 +467,7 @@ export default async function HomePage() {
 function InboxRow({ i }: { i: InboxItem }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={i.href} className="group no-underline text-ink hover:text-ink flex items-start gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[14px] transition-colors hover:bg-soft">
+      <Link href={i.href} className="group no-underline text-ink hover:text-ink flex items-start gap-3 py-3.5 min-h-14 -mx-3 px-3 rounded-[16px] transition-colors hover:bg-soft">
         <span className="w-10 h-10 rounded-full bg-surface-2 text-primary inline-flex items-center justify-center flex-none">
           <Icon name={i.icon} size={18} />
         </span>

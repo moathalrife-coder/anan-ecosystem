@@ -55,16 +55,16 @@ export function CalendarBoard({ month, today, items, sections }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Link href={`/calendar?m=${shiftMonth(month, -1)}`} aria-label="الشهر السابق"
-            className="w-10 h-10 rounded-[10px] bg-surface shadow-[var(--shadow-card)] inline-flex items-center justify-center text-navy">
+            className="w-10 h-10 rounded-[12px] bg-surface shadow-[var(--shadow-card)] inline-flex items-center justify-center text-navy">
             <Icon name="back" size={20} />
           </Link>
           <h2 className="m-0 font-display text-[22px] min-w-[150px] text-center">{MONTHS[mo - 1]} {y}</h2>
           <Link href={`/calendar?m=${shiftMonth(month, 1)}`} aria-label="الشهر التالي"
-            className="w-10 h-10 rounded-[10px] bg-surface shadow-[var(--shadow-card)] inline-flex items-center justify-center text-navy">
+            className="w-10 h-10 rounded-[12px] bg-surface shadow-[var(--shadow-card)] inline-flex items-center justify-center text-navy">
             <Icon name="forward" size={20} />
           </Link>
           {!today.startsWith(month) && (
-            <Link href="/calendar" className="min-h-10 px-3 rounded-[10px] inline-flex items-center text-[14px] font-semibold text-blue no-underline">
+            <Link href="/calendar" className="min-h-10 px-3 rounded-[12px] inline-flex items-center text-[14px] font-semibold text-blue no-underline">
               اليوم
             </Link>
           )}
@@ -105,7 +105,7 @@ export function CalendarBoard({ month, today, items, sections }: Props) {
 
       {view === "month" ? (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 items-start">
-          <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-3">
+          <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-2 sm:p-3">
             <div className="grid grid-cols-7 gap-1 mb-1">
               {WEEKDAYS.map((w) => (
                 <span key={w} className="text-center text-[12px] text-muted font-semibold py-1">
@@ -124,7 +124,7 @@ export function CalendarBoard({ month, today, items, sections }: Props) {
                 return (
                   <button key={c} type="button" onClick={() => setPicked(c)} aria-pressed={on}
                     aria-label={`${dayTitle(c)}${list.length ? `، ${list.length} أحداث` : ""}`}
-                    className={`min-h-[52px] sm:min-h-[84px] rounded-[10px] p-1 sm:p-1.5 flex flex-col items-stretch gap-1 text-start cursor-pointer border ${
+                    className={`min-h-[52px] sm:min-h-[84px] rounded-[12px] p-1 sm:p-1.5 flex flex-col items-stretch gap-1 text-start cursor-pointer border ${
                       on ? "border-blue bg-blue-tint" : off ? "border-transparent bg-soft" : "border-transparent hover:bg-page"}`}>
                     <span className={`text-[13px] font-semibold self-start w-6 h-6 inline-flex items-center justify-center rounded-full ${
                       c === today ? "bg-navy text-white" : "text-navy"}`}>
@@ -170,7 +170,7 @@ const until = (d: string) => {
 
 function Empty() {
   return (
-    <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
+    <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[14px] text-muted">
       لا أحداث في هذا الشهر بحسب التصفية.
     </div>
   );
@@ -179,10 +179,10 @@ function Empty() {
 function DayPanel({ day, list }: { day: string; list: CalItem[] }) {
   const busy = new Set(list.filter((x) => x.kind === "meeting").map((x) => x.projectId)).size;
   return (
-    <section className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+    <section className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
       <h3 className="m-0 text-[16px] font-semibold">{dayTitle(day)}</h3>
       {busy > 1 && (
-        <p className="m-0 rounded-[10px] bg-blue-tint text-[13px] p-2.5 flex gap-2">
+        <p className="m-0 rounded-[12px] bg-blue-tint text-[13px] p-2.5 flex gap-2">
           <Icon name="info" size={16} className="flex-none mt-0.5 text-blue" />
           في هذا اليوم لقاءات {busy === 2 ? "لمشروعين" : `لـ ${busy} مشاريع`}. للعلم فقط، وليس تعارضاً.
         </p>
@@ -195,7 +195,7 @@ function DayPanel({ day, list }: { day: string; list: CalItem[] }) {
             const g = CAL_GROUPS.find((c) => c.key === groupOf(x.kind))!;
             const body = (
               <>
-                <span className="w-9 h-9 rounded-[10px] bg-page inline-flex items-center justify-center flex-none relative">
+                <span className="w-9 h-9 rounded-[12px] bg-page inline-flex items-center justify-center flex-none relative">
                   <Icon name={g.icon} size={18} className="text-navy" />
                   <span className={`absolute -top-0.5 -start-0.5 w-2.5 h-2.5 rounded-full ${g.dot}`} />
                 </span>

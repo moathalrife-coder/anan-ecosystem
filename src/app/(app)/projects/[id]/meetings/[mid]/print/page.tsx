@@ -24,13 +24,13 @@ export default async function MinutesPrint({ params }: PageProps<"/projects/[id]
   const title = `محضر: ${m.title}`;
   return (
     <>
-      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${id}/meetings?m=${m.id}`} className={buttonClass("ghost")}><Icon name="back" size={18} />رجوع للاجتماع</Link>
         <span className="flex-1 min-w-[180px] text-[14px] text-muted">{m.status === "closed" ? "المحضر مغلق. للحفظ: «تصدير» ثم «حفظ بصيغة PDF»." : "المحضر لم يُغلق بعد."}</span>
         <ExportButton />
       </div>
       <PrintHeader title={title} />
-      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-4 text-[15px]">
+      <section className="print-flat rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-4 text-[15px]">
         <div className="flex flex-col gap-1">
           <h2 className="m-0 font-display font-semibold text-[20px]">{m.title}</h2>
           <span className="text-muted">

@@ -105,7 +105,7 @@ function Row({ c, onOpen }: { c: Change; onOpen: () => void }) {
   return (
     <li className="border-t border-line first:border-t-0">
       <button type="button" onClick={onOpen}
-        className="w-full min-h-16 py-3 px-1 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft">
+        className="w-full min-h-16 py-3 px-1 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft">
         <span className="flex-none w-10 h-10 rounded-full bg-page grid place-items-center"><Icon name={k.icon} size={20} className="text-blue" /></span>
         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className="text-[15px] font-semibold">{changeTitle(c)}</span>
