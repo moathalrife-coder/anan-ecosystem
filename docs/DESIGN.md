@@ -114,6 +114,8 @@
 | `FeatureCard` | `src/components/ui/FeatureCard.tsx` | أهم عنصر في الشاشة: كتلة الحالة وجزء التفاصيل. `tone`: `accent` لما يحتاج انتباهك، `calm` للهادئ، `success` للجاهز. |
 | `Ornaments` | `src/components/ui/Ornaments.tsx` | زخارف الكتلة الغامقة (§2.1). |
 | `PageBody gap` | `src/components/pages/PageBody.tsx` | `gap-8` للقصصية، والافتراضي للقالبية. |
+| `AnanLogo` / `AnanSymbol` | `src/components/brand/AnanLogo.tsx` | شعار عنان الرسمي فاكتور (من «هوية عنان 2026»): الكامل العمودي، والأفقي، والرمز. `tone`: `color` على الفاتح، `reverse` على الكحلي، `white` على الأزرق والصور، `navy` بلون واحد. نحدد الارتفاع فقط، ولا يُعدَّل الشعار ولا تُغيَّر ألوانه. ملفات التنزيل في `public/brand/`. |
+| `AnanLoader` | نفسه | مؤشر التحميل: الرمز والنقطة تقفز فوق العين. يتوقف مع «تقليل الحركة». |
 
 ## 5. ما لا يتغير أبداً
 
