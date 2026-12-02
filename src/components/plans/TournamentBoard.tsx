@@ -86,7 +86,7 @@ export function TournamentBoard({ projectId, projectName, item, matches, meeting
 
   return (
     <>
-      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${projectId}/committees/sports`} aria-label="رجوع إلى اللجنة الرياضية"
           className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-navy hover:bg-page">
           <Icon name="back" size={22} />
@@ -107,13 +107,13 @@ export function TournamentBoard({ projectId, projectName, item, matches, meeting
 
       <FormError error={error} />
       {notice && (
-        <div role="status" className="rounded-[12px] bg-success-bg text-[#0d7a63] p-3 text-[14px] flex items-center gap-2">
+        <div role="status" className="rounded-[12px] bg-success-bg text-success p-3 text-[14px] flex items-center gap-2">
           <Icon name="success" size={18} />
           {notice}
         </div>
       )}
       {champion && (
-        <div className="rounded-[20px] bg-success-bg text-[#0d7a63] p-4 flex items-center gap-3 print-flat">
+        <div className="rounded-[24px] bg-success-bg text-success p-4 flex items-center gap-3 print-flat">
           <Icon name="trophy" size={22} />
           <span className="font-display font-semibold text-[17px]">البطل: {champion}</span>
         </div>
@@ -155,7 +155,7 @@ export function TournamentBoard({ projectId, projectName, item, matches, meeting
         <>
           {canWrite && (teamsChanged || !mainStarted) && (
             <div className="no-print rounded-[12px] border border-line bg-surface p-3 flex flex-wrap items-center gap-3 text-[14px]">
-              <Icon name={teamsChanged ? "warning" : "info"} size={18} className={teamsChanged ? "text-[#8f5a00]" : "text-blue"} />
+              <Icon name={teamsChanged ? "warning" : "info"} size={18} className={teamsChanged ? "text-warning" : "text-blue"} />
               <span className="flex-1 min-w-[180px]">
                 {teamsChanged
                   ? mainStarted ? "تغيّرت الفرق بعد بدء المباريات. الجدول الحالي يبقى كما هو." : "تغيّرت الفرق في تفاصيل البطولة. أعد إنشاء الجدول ليشملها."
@@ -264,9 +264,9 @@ function StandingsTable({ rows, compact = false, qualify = 0 }: { rows: Standing
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[14px] whitespace-nowrap">
         <thead>
-          <tr className="text-muted text-[13px]">
-            <th className="p-2 text-start font-semibold w-8">#</th>
-            <th className="p-2 text-start font-semibold">الفريق</th>
+          <tr className="text-muted text-[13px] border-b-2 border-navy">
+            <th className="p-2 text-start font-bold w-8">#</th>
+            <th className="p-2 text-start font-bold">الفريق</th>
             {cols.map(([k, l]) => <th key={k} className="p-2 font-semibold text-center">{l}</th>)}
           </tr>
         </thead>
@@ -295,7 +295,7 @@ function MatchRow({ m, canWrite, meetings, onOpen }: { m: Match; canWrite: boole
   const body = (
     <>
       <span className="flex-1 text-end font-semibold">{m.home}</span>
-      <span className={`min-w-[64px] text-center rounded-[8px] px-2 py-0.5 font-bold ${done ? "bg-navy text-white" : "bg-page text-muted"}`}>
+      <span className={`min-w-[64px] text-center rounded-[12px] px-2 py-0.5 font-bold ${done ? "bg-navy text-white" : "bg-page text-muted"}`}>
         {done ? <span className="inline-flex gap-1.5"><span>{m.home_score}</span><span aria-hidden>-</span><span>{m.away_score}</span></span> : "ضد"}
       </span>
       <span className="flex-1 font-semibold">{m.away}</span>
@@ -304,7 +304,7 @@ function MatchRow({ m, canWrite, meetings, onOpen }: { m: Match; canWrite: boole
   );
   return canWrite ? (
     <button type="button" onClick={() => onOpen(m)} aria-label={`نتيجة ${m.home} ضد ${m.away}`}
-      className="w-full flex flex-wrap items-center gap-2 min-h-11 px-2 py-1.5 rounded-[10px] hover:bg-page text-[14px] cursor-pointer">
+      className="w-full flex flex-wrap items-center gap-2 min-h-11 px-2 py-1.5 rounded-[12px] hover:bg-page text-[14px] cursor-pointer">
       {body}
     </button>
   ) : <div className="flex flex-wrap items-center gap-2 min-h-11 px-2 py-1.5 text-[14px]">{body}</div>;
@@ -371,7 +371,7 @@ function Bracket({ ko, canWrite, swap, swapSel, onPick, onOpen }: {
                 const t = m[s];
                 const sc = s === "home" ? m.home_score : m.away_score;
                 const name = t ?? (bye ? "تأهل مباشر" : feeder(m, s) ?? "لم يتحدد");
-                const cls = `flex items-center gap-2 min-h-10 px-2.5 text-[14px] ${t ? "font-semibold" : "text-muted"} ${win === s ? "bg-success-bg text-[#0d7a63]" : ""}`;
+                const cls = `flex items-center gap-2 min-h-10 px-2.5 text-[14px] ${t ? "font-semibold" : "text-muted"} ${win === s ? "bg-success-bg text-success" : ""}`;
                 if (swap && m.round === 1 && t) {
                   return (
                     <button type="button" onClick={() => onPick(t)} aria-pressed={swapSel === t}

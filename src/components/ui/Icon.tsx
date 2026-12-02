@@ -26,26 +26,32 @@ const MAP: Record<IconName, PhosphorIcon> = {
   heart: HandHeart, board: Kanban, help: Question,
 };
 
-// رموز بسيطة: طبقة الظل في «duotone» ترسم لها مربعاً أو مثلثاً خلفها، فتُرسم بخط عادي
+// رموز بسيطة: طبقة الظل في «duotone» ترسم لها مربعاً أو مثلثاً خلفها، فتبقى بخط عادي دائماً
 const PLAIN = new Set<IconName>(["plus", "check", "close", "menu", "text", "chevron-down", "back", "forward", "up", "down"]);
+
+/** «هوية عنان 2026»: Phosphor وحدها؛ Regular للواجهة، وDuotone أو Fill للتأكيد فقط */
+export type IconWeight = "regular" | "duotone" | "fill";
 
 export function Icon({
   name,
   size = 20,
   className,
   label,
+  weight = "regular",
 }: {
   name: IconName;
   size?: number;
   className?: string;
   /** نص بديل؛ اتركه فارغاً إذا كانت الأيقونة بجانب نص */
   label?: string;
+  /** للتأكيد فقط (الأيقونة البطلة، لحظة النجاح) */
+  weight?: IconWeight;
 }) {
   const C = MAP[name];
   return (
     <C
       size={size}
-      weight={PLAIN.has(name) ? "regular" : "duotone"}
+      weight={PLAIN.has(name) ? "regular" : weight}
       className={className}
       aria-hidden={label ? undefined : true}
       aria-label={label}

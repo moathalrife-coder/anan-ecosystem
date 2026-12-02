@@ -14,6 +14,7 @@ import {
   D_STATE, KIND_LABEL, M_STATE, dateParts, decisionState, meetingState, timeOf, type DState, type TeamMeeting,
 } from "@/lib/meetings";
 import { MeetingForm, MeetingView, DecisionDialog, RecDialog } from "./MeetingDialogs";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export type TeamPerson = { id: string; name: string; committees: Committee[]; head: boolean; role: string };
 export type ProgramMeeting = { id: string; label: string; date: string };
@@ -87,7 +88,7 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
     return (
       <li key={m.id} className="border-t border-line first:border-t-0">
         <button type="button" onClick={() => setDlg({ k: "view", id: m.id })}
-          className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+          className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
           <span className={`w-14 h-14 rounded-[12px] flex-none flex flex-col items-center justify-center ${soon ? "bg-navy text-white" : "bg-page text-muted"}`}>
             <span className="font-display font-semibold text-[18px] leading-6">{dp.day}</span>
             <span className="text-[11px]">{dp.mon}</span>
@@ -121,10 +122,10 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
         ))}
       </div>
 
-      <div className="grid grid-cols-3 sm:flex gap-1 p-1 rounded-[14px] bg-page sm:self-start" role="tablist">
+      <div className="grid grid-cols-3 sm:flex gap-1 p-1 rounded-[16px] bg-page sm:self-start" role="tablist">
         {secs.map(([k, l, n]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} onClick={() => setSec(k)}
-            className={`inline-flex items-center justify-center gap-2 min-h-10 px-2 sm:px-3.5 rounded-[10px] text-[14px] whitespace-nowrap cursor-pointer ${sec === k ? "bg-surface text-navy font-semibold shadow-[0_1px_2px_rgba(15,26,44,.08)]" : "bg-transparent text-muted"}`}>
+            className={`inline-flex items-center justify-center gap-2 min-h-10 px-2 sm:px-3.5 rounded-[12px] text-[14px] whitespace-nowrap cursor-pointer ${sec === k ? "bg-surface text-navy font-semibold shadow-[var(--shadow-card)]" : "bg-transparent text-muted"}`}>
             {l}
             {n ? <span className="min-w-6 h-6 px-1.5 rounded-full text-[12px] inline-flex items-center justify-center bg-orange text-on-accent">{n}</span> : null}
           </button>
@@ -133,8 +134,8 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
 
       {sec === "meetings" && (
         list.length === 0 ? (
-          <Surface className="py-6 text-center text-[15px] text-muted">
-            لا اجتماعات بعد.{canCreate ? " أنشئ اجتماعاً، فيصل المدعوين إشعار." : ""}
+          <Surface className="py-5">
+            <EmptyState title="ما اجتمع الفريق بعد.">{canCreate ? "أنشئ أول اجتماع، ويصل المدعوين إشعار." : "أول ما يُنشأ اجتماع بتلقاه هنا."}</EmptyState>
           </Surface>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -166,7 +167,7 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
                   return (
                     <li key={i.id} className="border-t border-line first:border-t-0">
                       <button type="button" onClick={() => setDlg({ k: "dec", id: i.id })}
-                        className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+                        className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
                         <Icon name="flag" size={20} className="text-blue flex-none" />
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className="text-[15px] font-semibold break-words">{i.body}</span>
@@ -192,7 +193,7 @@ export function MeetingsBoard(props: Omit<Ctx, "pending" | "error" | "run" | "cl
               {recs.map(({ i, m }) => (
                 <li key={i.id} className="border-t border-line first:border-t-0">
                   <button type="button" onClick={() => setDlg({ k: "rec", id: i.id })}
-                    className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+                    className="w-full min-h-16 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
                     <Icon name="idea" size={20} className="text-orange flex-none" />
                     <span className="flex-1 min-w-0 flex flex-col">
                       <span className="text-[15px] font-semibold break-words">{i.body}</span>

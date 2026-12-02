@@ -199,7 +199,7 @@ function TypeDialog({ t, canEdit, onClose }: { t: ProjectType | null; canEdit: b
                 aria-pressed={icon === i}
                 aria-label={i}
                 onClick={() => setIcon(i)}
-                className={`w-11 h-11 rounded-[10px] inline-flex items-center justify-center border cursor-pointer ${
+                className={`w-11 h-11 rounded-[12px] inline-flex items-center justify-center border cursor-pointer ${
                   icon === i ? "bg-blue-tint border-blue text-blue" : "bg-surface border-line text-muted"
                 }`}
               >

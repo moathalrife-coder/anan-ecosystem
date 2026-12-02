@@ -159,7 +159,7 @@ export function CommitteeTasksEditor({ items, canEdit }: { items: CommitteeTempl
                                 if (!x.ok) setError(x.error);
                               })
                             }
-                            className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
+                            className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
                           >
                             <Icon name={icon} size={18} />
                           </button>

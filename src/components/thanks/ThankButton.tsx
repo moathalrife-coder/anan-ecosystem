@@ -35,7 +35,7 @@ export function ThankButton({ kind, id, count, thanked, own }: {
             setDone(true);
           });
         }}
-        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-[10px] border border-line bg-surface text-navy text-[14px] font-semibold hover:bg-blue-tint cursor-pointer disabled:opacity-60">
+        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-[12px] border border-line bg-surface text-navy text-[14px] font-semibold hover:bg-blue-tint cursor-pointer disabled:opacity-60">
         <Icon name="star" size={18} className="text-orange" />
         شكراً
         {n > 0 && <span className="text-muted font-normal">· {n}</span>}

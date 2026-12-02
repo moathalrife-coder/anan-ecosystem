@@ -11,8 +11,8 @@ import type { ProposalStep } from "@/lib/proposals";
 
 type D = "ok" | "back" | "no";
 const OPTS: { k: D; label: string; icon: "check" | "back" | "close"; on: string }[] = [
-  { k: "ok", label: "اعتماد", icon: "check", on: "bg-success-bg text-[#0d7a63] border-[#0d7a63]" },
-  { k: "back", label: "إعادة للتعديل", icon: "back", on: "bg-warning-bg text-[#8f5a00] border-[#8f5a00]" },
+  { k: "ok", label: "اعتماد", icon: "check", on: "bg-success-bg text-success border-success" },
+  { k: "back", label: "إعادة للتعديل", icon: "back", on: "bg-warning-bg text-warning border-warning" },
   { k: "no", label: "رفض", icon: "close", on: "bg-danger-bg text-danger border-danger" },
 ];
 

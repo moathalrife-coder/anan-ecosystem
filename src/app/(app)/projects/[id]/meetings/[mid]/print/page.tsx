@@ -24,13 +24,13 @@ export default async function MinutesPrint({ params }: PageProps<"/projects/[id]
   const title = `محضر: ${m.title}`;
   return (
     <>
-      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${id}/meetings?m=${m.id}`} className={buttonClass("ghost")}><Icon name="back" size={18} />رجوع للاجتماع</Link>
         <span className="flex-1 min-w-[180px] text-[14px] text-muted">{m.status === "closed" ? "المحضر مغلق. للحفظ: «تصدير» ثم «حفظ بصيغة PDF»." : "المحضر لم يُغلق بعد."}</span>
         <ExportButton />
       </div>
       <PrintHeader title={title} />
-      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-4 text-[15px]">
+      <section className="print-flat rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-5 flex flex-col gap-4 text-[15px]">
         <div className="flex flex-col gap-1">
           <h2 className="m-0 font-display font-semibold text-[20px]">{m.title}</h2>
           <span className="text-muted">
@@ -58,7 +58,7 @@ export default async function MinutesPrint({ params }: PageProps<"/projects/[id]
           <h3 className="m-0 text-[16px] font-semibold border-b-2 border-orange pb-1">القرارات</h3>
           {decisions.length === 0 ? <p className="m-0 text-muted">لا قرارات.</p> : (
             <table className="w-full border-collapse text-[14px]">
-              <thead><tr className="text-muted text-start"><th className="p-2 text-start font-semibold">القرار</th><th className="p-2 text-start font-semibold">المسؤول</th><th className="p-2 text-start font-semibold">الموعد</th><th className="p-2 text-start font-semibold">المخرج</th></tr></thead>
+              <thead><tr className="text-muted text-start border-b-2 border-navy"><th className="p-2 text-start font-bold">القرار</th><th className="p-2 text-start font-bold">المسؤول</th><th className="p-2 text-start font-bold">الموعد</th><th className="p-2 text-start font-bold">المخرج</th></tr></thead>
               <tbody>
                 {decisions.map((d) => (
                   <tr key={d.id} className="border-t border-line">

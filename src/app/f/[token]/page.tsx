@@ -17,7 +17,7 @@ export default async function FeedbackPage({ params }: PageProps<"/f/[token]">) 
   const form = data as { project: string; who: Who; section: "boys" | "girls"; open: boolean; questions: string[] } | null;
   return (
     <div className="min-h-dvh bg-page px-4 py-6 flex flex-col items-center gap-5">
-      <header className="w-full max-w-[560px] rounded-[20px] bg-navy text-white p-5 flex items-center gap-3">
+      <header className="w-full max-w-[560px] rounded-[24px] bg-navy text-white p-5 flex items-center gap-3">
         <Mark size={40} />
         <div className="flex flex-col gap-0.5">
           <span className="font-display font-bold text-[20px]">{form ? form.project : "عنان"}</span>
@@ -26,13 +26,13 @@ export default async function FeedbackPage({ params }: PageProps<"/f/[token]">) 
       </header>
       <main className="w-full max-w-[560px]">
         {!form ? (
-          <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">الرابط غير صالح.</p>
+          <p className="m-0 rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">الرابط غير صالح.</p>
         ) : sent ? (
-          <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
+          <p className="m-0 rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
             وصل تقييمك من هذا الجهاز. شكراً لك، رأيك يساعدنا نحسّن البرامج القادمة.
           </p>
         ) : !form.open ? (
-          <p className="m-0 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
+          <p className="m-0 rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-6 text-center text-[15px]">
             انتهى وقت التقييم. شكراً لاهتمامك.
           </p>
         ) : (

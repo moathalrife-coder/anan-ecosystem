@@ -115,7 +115,7 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {cards.map((c) => (
             <Link key={c.title} href={c.href}
-              className="motion-lift no-underline text-navy hover:text-navy rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5">
+              className="motion-lift no-underline text-navy hover:text-navy rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-1.5">
               <span className="flex items-center gap-2 font-semibold text-[15px]">
                 <Icon name={c.icon} size={18} className="text-blue" />
                 {c.title}
@@ -129,7 +129,7 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
           ))}
         </div>
       ) : (
-        <div className="rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+        <div className="rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             {cats.map((c) => (
               <Pill key={c.key} on={cat === c.key} onClick={() => setCat(c.key)}>{c.label}</Pill>
@@ -141,7 +141,7 @@ export function ArchiveView({ projectId, data, a }: { projectId: string; data: C
             <ul className="m-0 p-0 list-none flex flex-col">
               {rows.map((r, i) => (
                 <li key={i} className="border-t border-line first:border-t-0 py-3 flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+                  <span className="w-9 h-9 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
                     <Icon name={ICON[r.code] ?? "clock"} size={18} />
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col">

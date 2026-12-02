@@ -35,7 +35,7 @@ export function Section({
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
         <div className="flex items-start gap-3 min-w-0">
           {num !== undefined && (
-            <span aria-hidden className="mt-1 w-8 h-8 rounded-[8px] bg-accent text-on-accent font-display font-bold text-[16px] inline-flex items-center justify-center flex-none">
+            <span aria-hidden className="mt-1 w-8 h-8 rounded-[12px] bg-accent text-on-accent font-display font-bold text-[16px] inline-flex items-center justify-center flex-none">
               {num}
             </span>
           )}
@@ -54,7 +54,7 @@ export function Section({
 /** سطح أبيض هادئ لمحتوى القسم: بلا عنوان داخلي، وحشوة واحدة ثابتة */
 export function Surface({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`print-flat bg-card rounded-[20px] shadow-[var(--shadow-card)] px-5 sm:px-6 py-2 min-w-0 ${className}`}>{children}</div>
+    <div className={`print-flat bg-card rounded-[24px] shadow-[var(--shadow-card)] px-5 sm:px-6 py-2 min-w-0 ${className}`}>{children}</div>
   );
 }
 

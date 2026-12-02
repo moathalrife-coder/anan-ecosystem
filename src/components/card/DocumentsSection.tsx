@@ -85,7 +85,7 @@ export function DocumentsSection({ projectId, docs, autoDocs, canUpload, leaders
                 <ul className="m-0 p-0 list-none flex flex-col">
                   {autos.map((d) => (
                     <li key={d.id} className="border-t border-line first:border-t-0">
-                      <Link href={d.href} className="min-h-14 py-2 flex items-center gap-3 text-navy no-underline rounded-[10px] hover:bg-soft px-1">
+                      <Link href={d.href} className="min-h-14 py-2 flex items-center gap-3 text-navy no-underline rounded-[12px] hover:bg-soft px-1">
                         <Icon name={f.icon} size={20} className="text-muted flex-none" />
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className="text-[15px] font-semibold break-words">{d.name}</span>
@@ -98,7 +98,7 @@ export function DocumentsSection({ projectId, docs, autoDocs, canUpload, leaders
                   {mine.map((d) => (
                     <li key={d.id} className="border-t border-line first:border-t-0">
                       <button type="button" onClick={() => setDlg({ k: "doc", id: d.id })}
-                        className="w-full min-h-14 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft px-1">
+                        className="w-full min-h-14 py-2 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft px-1">
                         <Icon name={f.icon} size={20} className="text-muted flex-none" />
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className="text-[15px] font-semibold break-words">{d.name}</span>

@@ -162,7 +162,7 @@ export function CalendarManager({
                     </span>
                     <span className="grid grid-cols-4 gap-1.5 text-center">
                       {([["خميس", a?.thu], ["جمعة", a?.fri], ["سبت", a?.sat], ["المجموع", a?.total]] as const).map(([l, v]) => (
-                        <span key={l} className={`rounded-[10px] py-2 ${l === "المجموع" ? "bg-navy text-white" : "bg-surface"}`}>
+                        <span key={l} className={`rounded-[12px] py-2 ${l === "المجموع" ? "bg-navy text-white" : "bg-surface"}`}>
                           <span className="block font-display text-[20px] leading-7 font-semibold">{v ?? 0}</span>
                           <span className={`text-[12.5px] ${l === "المجموع" ? "text-white/80" : "text-muted"}`}>{l}</span>
                         </span>

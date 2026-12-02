@@ -125,7 +125,7 @@ export function MediaBoard(p: Props) {
                 {rows.filter((r) => r.per.length || r.uploaded).map(({ m, per, late, uploaded }) => (
                   <li key={m.id} className="border-t border-line first:border-t-0">
                     <button type="button" onClick={() => { setFm(m.id); setFk(null); setBest(false); document.getElementById("media-gallery")?.scrollIntoView({ behavior: "smooth" }); }}
-                      className="w-full min-h-14 py-2 px-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft">
+                      className="w-full min-h-14 py-2 px-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft">
                       <span className="min-w-[110px] flex flex-col">
                         <span className="text-[15px] font-semibold">اللقاء {m.n}</span>
                         <span className="text-[13px] text-muted">{formatDate(m.meeting_date)}</span>
@@ -133,7 +133,7 @@ export function MediaBoard(p: Props) {
                       <span className="flex-1 min-w-[180px] flex flex-wrap gap-1.5">
                         {per.length === 0 && <span className="text-[13px] text-muted">{uploaded} ملفاً بلا متطلبات</span>}
                         {per.map((x) => (
-                          <span key={x.k} className={`inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[13px] ${x.have >= x.need ? "bg-success-bg text-success" : x.have ? "bg-warning-bg text-[#8f5a00]" : "bg-page text-muted"}`}>
+                          <span key={x.k} className={`inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[13px] ${x.have >= x.need ? "bg-success-bg text-success" : x.have ? "bg-warning-bg text-warning" : "bg-page text-muted"}`}>
                             <Icon name={KIND_ICON[x.k]} size={14} />{x.k} {x.have}/{x.need}
                           </span>
                         ))}
@@ -200,7 +200,7 @@ export function MediaBoard(p: Props) {
                 {shown.slice(0, limit).map((i) => (
                   <li key={i.id} className="min-w-0">
                     <button type="button" onClick={() => setView(i.id)}
-                      className="w-full text-start bg-surface rounded-[14px] overflow-hidden shadow-[var(--shadow-card)] cursor-pointer p-0 border-0 font-[inherit] text-navy hover:-translate-y-px transition-transform">
+                      className="w-full text-start bg-surface rounded-[16px] overflow-hidden shadow-[var(--shadow-card)] cursor-pointer p-0 border-0 font-[inherit] text-navy hover:-translate-y-px transition-transform">
                       <span className="relative block aspect-square bg-page">
                         {isImage(i.mime, i.file_name) && i.url ? (
                           // eslint-disable-next-line @next/next/no-img-element

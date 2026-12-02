@@ -146,7 +146,7 @@ export function PlanItemBody({
         {coreFields.map(renderField)}
       </div>
       {optCount > 0 && (
-        <div className="rounded-[14px] border border-line">
+        <div className="rounded-[16px] border border-line">
           <button type="button" onClick={() => setMore((x) => !x)} aria-expanded={more}
             className="w-full flex items-center gap-3 px-4 min-h-12 bg-transparent border-0 cursor-pointer text-start font-[inherit] text-navy disabled:cursor-pointer">
             <Icon name="chevron-down" size={18} className={`transition-transform ${more ? "rotate-180" : ""}`} />
@@ -275,7 +275,7 @@ function ListInput({ value, set, addLabel, placeholder, max, editable }: {
           <Input value={r} onChange={(e) => upd(i, e.target.value)} placeholder={placeholder} maxLength={500} aria-label={`${addLabel} ${i + 1}`} />
           {editable && (
             <button type="button" onClick={() => set(rows.filter((_, k) => k !== i))} aria-label={`حذف ${addLabel} ${i + 1}`}
-              className="w-10 h-10 flex-none rounded-[10px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-page cursor-pointer">
+              className="w-10 h-10 flex-none rounded-[12px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-page cursor-pointer">
               <Icon name="close" size={18} />
             </button>
           )}
@@ -330,7 +330,7 @@ function RowsInput({ value, set, fields, addLabel, rowLabel, max, editable }: {
             </span>
             {editable && (
               <button type="button" onClick={() => set(rows.filter((_, k) => k !== i))} aria-label={`حذف ${rowLabel} ${i + 1}`}
-                className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-surface cursor-pointer">
+                className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:text-danger hover:bg-surface cursor-pointer">
                 <Icon name="trash" size={18} />
               </button>
             )}

@@ -14,6 +14,7 @@ import { STAGE_LABEL, type StageLevel } from "@/lib/roles";
 import { KIND_ICON, MEDIA_KINDS, M_STATE, ago, byKind, cells, summary, type MState } from "@/lib/media";
 import type { HubProject } from "@/lib/data/media";
 import { remindMedia } from "@/app/(app)/projects/[id]/media/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 type Row = HubProject & ReturnType<typeof summary> & { cs: ReturnType<typeof cells> };
 const FILTERS: (MState | null)[] = [null, "late", "ongoing", "complete"];
@@ -42,7 +43,7 @@ export function MediaHub({ projects, today, canRemind }: { projects: HubProject[
   ];
 
   if (rows.length === 0) {
-    return <Surface className="py-8 text-center text-[15px] text-muted">لا مشاريع جارية تظهر لك هنا.</Surface>;
+    return <Surface className="py-5"><EmptyState title="ما فيه مشاريع جارية تخصّك الآن.">أول ما يبدأ مشروع وأنت في فريقه، بتلقى مواده هنا.</EmptyState></Surface>;
   }
 
   return (
@@ -71,7 +72,7 @@ export function MediaHub({ projects, today, canRemind }: { projects: HubProject[
                 {shown.map((r) => (
                   <li key={r.id} className="border-t border-line first:border-t-0">
                     <button type="button" onClick={() => setOpen(r.id)}
-                      className="w-full min-h-16 py-3 px-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft">
+                      className="w-full min-h-16 py-3 px-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft">
                       <span className="flex-1 min-w-[180px] flex flex-col">
                         <span className="text-[15px] font-semibold">{r.name}</span>
                         <span className="text-[13px] text-muted">
@@ -101,7 +102,7 @@ export function MediaHub({ projects, today, canRemind }: { projects: HubProject[
                   {late.map((r) => (
                     <li key={r.id} className="border-t border-line first:border-t-0">
                       <button type="button" onClick={() => setOpen(r.id)}
-                        className="w-full min-h-14 py-2 px-1 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[10px] hover:bg-soft">
+                        className="w-full min-h-14 py-2 px-1 flex items-center gap-3 text-start bg-transparent cursor-pointer text-navy rounded-[12px] hover:bg-soft">
                         <Icon name="warning" size={20} className="text-danger flex-none" />
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className="text-[15px] font-semibold">{r.name}</span>
@@ -175,7 +176,7 @@ export function MediaHub({ projects, today, canRemind }: { projects: HubProject[
                         if (!x.length) return null;
                         const need = x.reduce((n, c) => n + c.need, 0), have = x.reduce((n, c) => n + c.have, 0);
                         return (
-                          <span key={k} className={`inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[13px] ${have >= need ? "bg-success-bg text-success" : have ? "bg-warning-bg text-[#8f5a00]" : "bg-page text-muted"}`}>
+                          <span key={k} className={`inline-flex items-center gap-1 min-h-7 px-2 rounded-full text-[13px] ${have >= need ? "bg-success-bg text-success" : have ? "bg-warning-bg text-warning" : "bg-page text-muted"}`}>
                             <Icon name={KIND_ICON[k]} size={14} />{k} {have}/{need}
                           </span>
                         );

@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Alexandria } from "next/font/google";
 import "./globals.css";
 
+// «هوية عنان 2026»: الإسكندرية وحدها للعربي والإنجليزي (عناوين 700، نص 400)
 const alexandria = Alexandria({
   variable: "--font-alexandria",
   subsets: ["arabic", "latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
-
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -23,14 +17,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17324d",
+  themeColor: "#1b2d52",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${alexandria.variable} ${plexArabic.variable} antialiased`}>
+    <html lang="ar" dir="rtl" className={`${alexandria.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );

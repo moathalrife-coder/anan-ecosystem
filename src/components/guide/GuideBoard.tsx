@@ -36,7 +36,7 @@ export function GuideBoard({ sections }: { sections: GuideSection[] }) {
       {sections.map((s, i) => (
         <li key={s.id}>
           <a href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}
-            className={`flex gap-2 items-start px-3 py-2 min-h-10 rounded-[8px] text-[14px] leading-6 no-underline ${
+            className={`flex gap-2 items-start px-3 py-2 min-h-10 rounded-[12px] text-[14px] leading-6 no-underline ${
               active === s.id ? "bg-blue-tint text-blue font-semibold" : "text-navy hover:bg-blue/5 hover:text-navy"}`}>
             <span className="text-muted w-5 flex-none">{i + 1}</span>
             <span>{s.title}</span>
@@ -54,10 +54,10 @@ export function GuideBoard({ sections }: { sections: GuideSection[] }) {
           <Icon name="search" size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-muted pointer-events-none" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث: فاتورة، حضور، إغلاق…" className="ps-10" type="search" />
         </label>
-        <nav aria-label="محتويات الدليل" className="hidden lg:block rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-2 max-h-[calc(100dvh-160px)] overflow-y-auto">
+        <nav aria-label="محتويات الدليل" className="hidden lg:block rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-2 max-h-[calc(100dvh-160px)] overflow-y-auto">
           {toc}
         </nav>
-        <details className="lg:hidden rounded-[20px] bg-surface shadow-[var(--shadow-card)]">
+        <details className="lg:hidden rounded-[24px] bg-surface shadow-[var(--shadow-card)]">
           <summary className="min-h-11 px-4 flex items-center gap-2 cursor-pointer font-semibold text-[15px] list-none">
             <Icon name="menu" size={18} className="text-blue" />
             المحتويات
@@ -74,7 +74,7 @@ export function GuideBoard({ sections }: { sections: GuideSection[] }) {
           </p>
         )}
         {shown.map((s) => (
-          <section key={s.id} id={s.id} className="scroll-mt-4 rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col gap-4">
+          <section key={s.id} id={s.id} className="scroll-mt-4 rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col gap-4">
             <h2 className="m-0 font-display text-[22px] leading-8 font-semibold">{s.title}</h2>
             <Body body={s.body} />
             {s.parts.map((p) => (

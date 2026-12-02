@@ -97,7 +97,7 @@ export function RequirementsEditor({ items, canEdit }: { items: Requirement[]; c
                           aria-label="تحريك للأعلى"
                           disabled={pending || k === 0}
                           onClick={() => start(async () => { const x = await moveTemplateRow("phase_requirement_templates", r.id, -1); if (!x.ok) setError(x.error); })}
-                          className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
+                          className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
                         >
                           <Icon name="up" size={18} />
                         </button>
@@ -106,7 +106,7 @@ export function RequirementsEditor({ items, canEdit }: { items: Requirement[]; c
                           aria-label="تحريك للأسفل"
                           disabled={pending || k === list.length - 1}
                           onClick={() => start(async () => { const x = await moveTemplateRow("phase_requirement_templates", r.id, 1); if (!x.ok) setError(x.error); })}
-                          className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
+                          className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft disabled:opacity-30 cursor-pointer"
                         >
                           <Icon name="down" size={18} />
                         </button>

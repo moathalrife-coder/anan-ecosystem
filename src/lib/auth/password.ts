@@ -13,7 +13,7 @@ export const newPasswordSchema = z
   });
 
 export const STRENGTH_TEXT = ["8 أحرف على الأقل، فيها حروف وأرقام", "ضعيفة", "مقبولة، أضف أرقاماً أو حروفاً", "جيدة", "قوية"];
-export const STRENGTH_COLOR = ["#e6edf8", "#c22b33", "#f2bf55", "#1baf7a", "#0d7a63"];
+export const STRENGTH_COLOR = ["#e6edf8", "#c52f2f", "#f2bf55", "#15803d", "#15803d"];
 
 /** يحوّل أرقام الجوال العربية/الدولية إلى 05xxxxxxxx */
 export function normalizeIdentifier(raw: string) {

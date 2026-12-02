@@ -26,7 +26,7 @@ function TabLinks({ projectId, active }: { projectId: string; active: string }) 
             key={t.slug}
             href={hrefOf(projectId, t.slug)}
             aria-current={on ? "page" : undefined}
-            className={`flex items-center gap-2.5 px-3 min-h-10 rounded-[8px] text-[14px] no-underline ${
+            className={`flex items-center gap-2.5 px-3 min-h-10 rounded-[12px] text-[14px] no-underline ${
               on ? "bg-blue-tint text-blue font-semibold" : "text-navy hover:bg-blue/5"
             }`}
           >

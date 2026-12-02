@@ -170,7 +170,7 @@ export function ProposalForm({
     <div className="flex flex-col tabs:flex-row gap-4 items-start">
       <div className="flex-1 min-w-0 w-full flex flex-col gap-4">
         {returnNotes && (returnNotes.card || returnNotes.budget) && (
-          <div role="alert" className="rounded-[12px] bg-warning-bg text-[#8f5a00] p-3.5 text-[14px] leading-[22px] flex gap-2">
+          <div role="alert" className="rounded-[12px] bg-warning-bg text-warning p-3.5 text-[14px] leading-[22px] flex gap-2">
             <Icon name="warning" size={20} className="flex-none mt-0.5" />
             <div className="flex flex-col gap-1">
               <b>أُعيد المقترح للتعديل{returnNotes.by ? ` من ${returnNotes.by}` : ""}</b>
@@ -305,7 +305,7 @@ export function ProposalForm({
                 <button
                   type="button"
                   aria-label={`حذف ${a.name}`}
-                  className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer"
+                  className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer"
                   onClick={() =>
                     start(async () => {
                       if (!id) return;
@@ -362,7 +362,7 @@ export function ProposalForm({
           <CardTitle className="text-[16px]!">قبل الإرسال</CardTitle>
           <ul className="m-0 p-0 list-none flex flex-col gap-2">
             {checks.map((c) => (
-              <li key={c.text} className={`flex items-center gap-2 text-[14px] ${c.ok ? "text-[#0d7a63]" : "text-[#8f5a00]"}`}>
+              <li key={c.text} className={`flex items-center gap-2 text-[14px] ${c.ok ? "text-success" : "text-warning"}`}>
                 <Icon name={c.ok ? "success" : "warning"} size={18} />
                 {c.text}
               </li>

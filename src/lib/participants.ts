@@ -51,7 +51,7 @@ export const REVIEW: Record<"duplicate" | "missing", { label: string; tone: "war
   missing: { label: "بيانات ناقصة", tone: "neutral", hint: "العمر أو جوال ولي الأمر غير مدخل" },
 };
 
-export const GROUP_COLORS = ["#3560ac", "#1baf7a", "#ec7f1a", "#e87ba4", "#7a5cc7", "#2a9bb5"];
+export const GROUP_COLORS = ["#325faf", "#15803d", "#ec7f1a", "#e87ba4", "#7a5cc7", "#2a9bb5"];
 
 export const hasHealth = (h: Health | null) => !!h && !!(h.condition || h.allergy || h.meds);
 export const healthShort = (h: Health | null) => (h ? [h.condition, h.allergy && `حساسية ${h.allergy}`].filter(Boolean).join(" · ") : "");

@@ -100,7 +100,7 @@ export function MeetingForm({ c, m, onBack }: { c: Ctx; m: TeamMeeting | null; o
               <Input value={a} onChange={(e) => setAgenda(agenda.map((x, j) => (j === i ? e.target.value : x)))} maxLength={200}
                 placeholder={i === 0 ? "مثال: مراجعة جاهزية اللجان" : "بند"} aria-label={`البند ${i + 1}`} />
               <button type="button" aria-label="حذف البند" onClick={() => setAgenda(agenda.filter((_, j) => j !== i))}
-                className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none"><Icon name="trash" size={18} /></button>
+                className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none"><Icon name="trash" size={18} /></button>
             </div>
           ))}
           {agenda.length < 20 && <Button variant="ghost" className="self-start" onClick={() => setAgenda([...agenda, ""])}><Icon name="plus" size={16} />بند</Button>}
@@ -227,7 +227,7 @@ export function MeetingView({ c, m, state, onEdit }: { c: Ctx; m: TeamMeeting; s
                   {s ? <Badge tone={D_STATE[s].tone}>{D_STATE[s].label}</Badge> : <Badge>توصية</Badge>}
                   {manage && (
                     <button type="button" aria-label="حذف" disabled={c.pending} onClick={() => c.run(() => removeItem(c.projectId, i.id), () => undefined)}
-                      className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none"><Icon name="trash" size={18} /></button>
+                      className="w-10 h-10 rounded-[12px] inline-flex items-center justify-center text-muted hover:bg-soft cursor-pointer flex-none"><Icon name="trash" size={18} /></button>
                   )}
                 </li>
               );

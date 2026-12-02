@@ -121,7 +121,7 @@ export function NeedsBoard({
       </div>
 
       {groups.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+        <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
           {needs.length ? "لا نتائج." : "لا احتياجات بعد."}
         </div>
       ) : (
@@ -146,7 +146,7 @@ export function NeedsBoard({
                     <li key={n.id}>
                       <button type="button" onClick={() => setOpen(n)}
                         className="w-full text-start rounded-[12px] border border-line bg-surface hover:bg-page p-3 flex items-center gap-3 cursor-pointer">
-                        <span className="w-9 h-9 rounded-[10px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
+                        <span className="w-9 h-9 rounded-[12px] bg-blue-tint text-blue inline-flex items-center justify-center flex-none">
                           <Icon name={n.source === "warehouse" ? "archive" : n.source === "lend" ? "users" : "package"} size={18} />
                         </span>
                         <span className="flex-1 min-w-0 flex flex-col">
@@ -361,16 +361,16 @@ function RequestDialog({ committees, initial, stock, meetings, pending, onClose,
             {hits.map((s) => (
               <li key={s.id}>
                 <button type="button" onClick={() => pick(s.id)} disabled={s.available < 1}
-                  className="w-full text-start rounded-[10px] border border-line px-3 min-h-11 flex items-center gap-2 text-[14px] cursor-pointer hover:bg-page disabled:opacity-60 disabled:cursor-not-allowed">
+                  className="w-full text-start rounded-[12px] border border-line px-3 min-h-11 flex items-center gap-2 text-[14px] cursor-pointer hover:bg-page disabled:opacity-60 disabled:cursor-not-allowed">
                   <Icon name="archive" size={16} className="text-blue" />
                   <span className="flex-1">{s.name}{s.location ? ` · ${s.location}` : ""}</span>
-                  <span className={s.available ? "text-[#0d7a63] font-semibold" : "text-muted"}>{s.available ? `متوفر ${s.available}` : "غير متوفر"}</span>
+                  <span className={s.available ? "text-success font-semibold" : "text-muted"}>{s.available ? `متوفر ${s.available}` : "غير متوفر"}</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <div className={`rounded-[12px] p-3 text-[14px] flex gap-2 ${picked && enough ? "bg-success-bg text-[#0d7a63]" : picked ? "bg-warning-bg text-[#8f5a00]" : "bg-blue-tint"}`}>
+        <div className={`rounded-[12px] p-3 text-[14px] flex gap-2 ${picked && enough ? "bg-success-bg text-success" : picked ? "bg-warning-bg text-warning" : "bg-blue-tint"}`}>
           <Icon name={picked ? "archive" : "info"} size={18} />
           {msg}
         </div>

@@ -60,7 +60,7 @@ export function LibraryCard({
         <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو المدينة أو التخصص" aria-label={`ابحث في ${def.label}`} />
       )}
       {shown.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-line-strong p-4 text-center text-[14px] text-muted">
+        <div className="rounded-[16px] bg-page p-4 text-center text-[14px] text-muted">
           {entries.length ? "لا نتائج." : "المكتبة فارغة. أول إضافة منك تبقى لكل المشاريع القادمة."}
         </div>
       ) : (

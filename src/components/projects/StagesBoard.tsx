@@ -1,5 +1,6 @@
 "use client";
 
+import { PhaseDot } from "@/components/ui/PhaseTrack";
 import { stageLarge } from "@/lib/stage";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -83,11 +84,15 @@ export function StagesBoard(p: Props) {
                 sel ? "border-blue bg-blue-tint" : "border-transparent hover:bg-page"
               }`}
             >
-              <span className={`h-1.5 rounded-full ${done ? "bg-[#0d7a63]" : cur ? "bg-orange" : "bg-surface-2"}`} />
+              {/* الخط الزمني: المرحلة الحالية نقطة عنان البرتقالية */}
+              <span className="flex items-center gap-1.5 h-4">
+                <PhaseDot state={done ? "done" : cur ? "current" : "next"} />
+                <span className={`flex-1 h-[3px] rounded-full ${done ? "bg-primary-soft" : "bg-surface-2"}`} />
+              </span>
               <span className="flex items-center gap-2">
                 <span
                   className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] font-semibold flex-none ${
-                    done ? "bg-success-bg text-[#0d7a63]" : cur ? "bg-orange text-navy" : "bg-surface-2 text-muted"
+                    done ? "bg-surface-2 text-primary" : cur ? "bg-accent text-on-accent" : "bg-surface-2 text-muted"
                   }`}
                 >
                   {done ? <Icon name="check" size={14} /> : n}
@@ -101,7 +106,7 @@ export function StagesBoard(p: Props) {
       </Card>
 
       {pendingTr && (
-        <div className="rounded-[20px] bg-warning-bg text-[#8f5a00] p-4 flex flex-wrap items-center gap-3">
+        <div className="rounded-[24px] bg-warning-bg text-warning p-4 flex flex-wrap items-center gap-3">
           <Icon name="clock" size={24} />
           <div className="flex-1 min-w-[200px] flex flex-col">
             <span className="font-semibold text-[15px]">
@@ -156,12 +161,12 @@ export function StagesBoard(p: Props) {
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="جاهز" value={st.ready} tone="text-[#0d7a63]" />
+            <Stat label="جاهز" value={st.ready} tone="text-success" />
             <Stat label="ناقص" value={st.missing} tone={st.missing ? "text-danger" : "text-muted"} />
             <Stat label="الجاهزية" value={`${st.pct}٪`} tone="text-navy" />
           </div>
           <div className="h-2 rounded-full bg-surface-2 overflow-hidden" aria-hidden>
-            <div className="h-full bg-[#0d7a63] rounded-full" style={{ width: `${st.pct}%` }} />
+            <div className="h-full bg-success rounded-full" style={{ width: `${st.pct}%` }} />
           </div>
 
           {st.list.length === 0 ? (
@@ -218,7 +223,7 @@ export function StagesBoard(p: Props) {
                       </span>
                     )}
                     {t.exceptions.length > 0 && (
-                      <span className="text-[13px] text-[#8f5a00]">استثناءات: {t.exceptions.map((e) => e.title).join("، ")}</span>
+                      <span className="text-[13px] text-warning">استثناءات: {t.exceptions.map((e) => e.title).join("، ")}</span>
                     )}
                     {t.decision_note && <span className="text-[13px] whitespace-pre-line">ملاحظة القرار: {t.decision_note}</span>}
                   </li>
@@ -312,7 +317,7 @@ function ReqRow({
     <li className="flex gap-3 py-3 border-t border-line first:border-t-0">
       <span
         className={`w-8 h-8 rounded-full inline-flex items-center justify-center flex-none ${
-          s === "done" ? "bg-success-bg text-[#0d7a63]" : s === "exception" ? "bg-warning-bg text-[#8f5a00]" : "bg-page text-muted"
+          s === "done" ? "bg-success-bg text-success" : s === "exception" ? "bg-warning-bg text-warning" : "bg-page text-muted"
         }`}
       >
         <Icon name={s === "done" ? "check" : s === "exception" ? "warning" : "clock"} size={18} />
@@ -329,7 +334,7 @@ function ReqRow({
           {r.description ? ` · ${r.description}` : ""}
         </span>
         {r.done_at && !na && (
-          <span className="text-[13px] text-[#0d7a63]">
+          <span className="text-[13px] text-success">
             اكتمل {formatDateTime(r.done_at)}
             {r.done_by_name ? ` · ${r.done_by_name}` : ""}
           </span>
@@ -341,7 +346,7 @@ function ReqRow({
             المرفق
           </a>
         )}
-        {!r.done_at && r.exception_note && <span className="text-[13px] text-[#8f5a00]">سبب الاستثناء: {r.exception_note}</span>}
+        {!r.done_at && r.exception_note && <span className="text-[13px] text-warning">سبب الاستثناء: {r.exception_note}</span>}
         {(canProve || canDelete) && (
           <div className="flex flex-wrap gap-2 pt-1">
             {canProve && !r.done_at && (
@@ -436,7 +441,7 @@ function ProveDialog({ projectId, req, onClose, onDone }: { projectId: string; r
         <input
           type="file"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="block w-full text-[14px] file:me-3 file:min-h-10 file:px-4 file:rounded-[10px] file:border file:border-line-strong file:bg-surface file:font-semibold file:text-navy file:cursor-pointer"
+          className="block w-full text-[14px] file:me-3 file:min-h-10 file:px-4 file:rounded-[12px] file:border file:border-line-strong file:bg-surface file:font-semibold file:text-navy file:cursor-pointer"
         />
       </Field>
       <Field label="ملاحظة" hint="مطلوبة إن لم ترفق ملفاً.">
@@ -538,7 +543,7 @@ function AdvanceDialog({
     >
       <FormError error={error} />
       {missing.length === 0 ? (
-        <div className="rounded-[12px] bg-success-bg text-[#0d7a63] px-3.5 py-3 text-[14px] flex items-center gap-2">
+        <div className="rounded-[12px] bg-success-bg text-success px-3.5 py-3 text-[14px] flex items-center gap-2">
           <Icon name="success" size={20} />
           كل متطلبات المرحلة مكتملة.
         </div>
@@ -603,7 +608,7 @@ function ReviewDialog({ projectId, tr, onClose, onDone }: { projectId: string; t
       ) : (
         <ul className="m-0 p-0 list-none flex flex-col gap-2">
           {tr.exceptions.map((e) => (
-            <li key={e.requirement_id} className="rounded-[12px] bg-warning-bg text-[#8f5a00] px-3.5 py-3 text-[14px] flex flex-col gap-0.5">
+            <li key={e.requirement_id} className="rounded-[12px] bg-warning-bg text-warning px-3.5 py-3 text-[14px] flex flex-col gap-0.5">
               <span className="font-semibold">استثناء: {e.title}</span>
               <span>السبب: {e.reason}</span>
             </li>

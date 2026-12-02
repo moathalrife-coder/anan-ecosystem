@@ -156,10 +156,10 @@ export default async function AuditPage({ searchParams }: PageProps<"/settings/a
         {rows.length === 0 ? (
           <Caption>لا توجد سجلات بهذه الفلترة.</Caption>
         ) : (
-          <div className="border border-line rounded-[12px] overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full border-collapse text-[14px]">
               <thead>
-                <tr className="bg-surface-2 text-muted">
+                <tr className="text-muted text-[13px] border-b-2 border-navy">
                   {["الوقت", "العملية", "الفاعل", "بحساب", "السبب"].map((h) => (
                     <th key={h} className="text-start font-semibold px-3 py-2.5 whitespace-nowrap">{h}</th>
                   ))}

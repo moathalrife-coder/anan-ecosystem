@@ -41,7 +41,7 @@ export default async function ReportPrint({ params, searchParams }: PageProps<"/
   );
   return (
     <>
-      <div className="no-print rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
+      <div className="no-print rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-wrap items-center gap-3">
         <Link href={`/projects/${id}/closing?s=report`} className={buttonClass("ghost")}>
           <Icon name="back" size={18} />
           رجوع للتقرير
@@ -56,14 +56,14 @@ export default async function ReportPrint({ params, searchParams }: PageProps<"/
         {parents ? "نسخة أولياء الأمور بلا أرقام مالية ولا بيانات فريق." : "النسخة الكاملة فيها الأرقام المالية، وتُشارك حسب الصلاحية."}
       </p>
       <PrintHeader title={title} />
-      <section className="print-flat rounded-[20px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
+      <section className="print-flat rounded-[24px] bg-surface shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="m-0 font-display font-semibold text-[18px] text-navy">{title}</h2>
           {!parents && <span className="text-[13px] text-muted">{REPORT_STATUS[r?.status ?? "draft"].label}{r?.decided_at && r.status === "approved" ? ` · ${formatDate(r.decided_at)}` : ""}</span>}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {nums.map(([l, v]) => (
-            <div key={l} className="rounded-[10px] border border-line p-2.5 flex flex-col">
+            <div key={l} className="rounded-[12px] border border-line p-2.5 flex flex-col">
               <span className="text-[12px] text-muted">{l}</span>
               <b className="font-display text-[18px]">{v}</b>
             </div>

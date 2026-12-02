@@ -4,48 +4,56 @@
    هوية عنان — رموز التصميم (ملزمة، من ملف التسليم §2)
    ========================================================== */
 @theme {
-  /* نظام «ذوق معاذ» (الإصدار 1، الأرضية الفاتحة): ٦٠٪ أرضية، ٣٠٪ أساسي، ١٠٪ إبراز.
-     الأسماء القديمة باقية حتى لا تنكسر الشاشات، وقيمها صارت من النظام الجديد. */
-  --color-primary: #17324d;
-  --color-primary-soft: #23507a;
+  /* «هوية عنان 2026» (المصدر الوحيد: نظام التصميم «هوية عنان 2026»، وصفة WebApp + SaaSMinimal).
+     الوضع الأساسي الهادئ للمنظومة: أرضية كريمية، وأبيض للبطاقات، وكحلي للنص، وأزرق للأفعال،
+     والبرتقالي للأهم فقط (~10٪). 
+     الأسماء القديمة باقية حتى لا تنكسر الشاشات، وقيمها من الهوية الجديدة. */
+  --color-primary: #1b2d52; /* anan-navy */
+  --color-primary-deep: #13203b; /* navy-deep: للأسطح الداكنة جداً */
+  --color-primary-soft: #325faf; /* anan-blue: الأزرار والروابط */
   --color-on-primary: #ffffff;
-  --color-accent: #f08106;
-  --color-accent-text: #a3470c; /* الإبراز حين يكون نصاً صغيراً (تحت 24) */
-  --color-on-accent: #1a1206; /* النص فوق البرتقالي، لا أبيض */
-  --color-accent-tint: #fce6d5;
-  --color-ink: #14202b;
+  --color-accent: #fe8700; /* anan-orange */
+  --color-accent-text: #a85200; /* text-orange: البرتقالي نصاً على الفاتح */
+  --color-on-accent: #1b2d52; /* النص على البرتقالي كحلي دائماً، لا أبيض */
+  --color-accent-tint: #ffe9d3; /* kids-peach: خلفية برتقالية خفيفة */
+  --color-ink: #1b2d52;
   --color-card: #ffffff;
-  --color-surface-2: #ece8e0;
+  --color-cream: #ffffff; /* بلاطة العنوان: بيضاء فوق الأرضية الكريمية */
+  --color-surface-2: #e6eefb; /* kids-lightblue: الأسطح الزرقاء الخفيفة */
 
-  --color-navy: #17324d; /* = primary */
-  --color-navy-soft: #17324d;
-  --color-blue: #23507a; /* = primary-soft: الأزرار والروابط */
-  --color-blue-tint: #e3eaf1;
-  --color-orange: #f08106; /* = accent */
-  --color-page: #f6f4ef; /* = surface: أوف وايت دافئ */
+  --color-navy: #1b2d52; /* = primary */
+  --color-navy-soft: #1b2d52;
+  --color-blue: #325faf; /* = primary-soft */
+  --color-blue-tint: #e6eefb;
+  --color-orange: #fe8700; /* = accent */
+  --color-page: #f7f2ea; /* anan-cream: الأرضية (اختيار معاذ 2026-12-02) */
   --color-surface: #ffffff; /* = card */
-  --color-soft: #f1eee8;
-  --color-line: #dcd6cb;
-  --color-line-strong: #857f74;
-  --color-muted: #5b6875;
-  --color-on-navy: #c3cfdb;
-  --color-on-navy-strong: #e2e9f0;
-  --color-danger: #8a1f26;
+  --color-soft: #f7f2ea;
+  --color-line: #e2dacb; /* hairline: الخطوط الفاصلة على الكريمي */
+  --color-line-strong: #8a93a6; /* formal-stone: إطار الحقول */
+  --color-muted: #5b6478;
+  --color-on-navy: #bdcce5;
+  --color-on-navy-strong: #e6eefb;
+  --color-danger: #c52f2f;
   --color-danger-bg: #fdecec;
-  --color-success: #0d5c4b;
-  --color-success-bg: #e0f3ee;
-  --color-warning: #a3470c;
-  --color-warning-bg: #fce6d5;
+  --color-success: #15803d;
+  --color-success-bg: #e7f5ec;
+  --color-warning: #8a5d00;
+  --color-warning-bg: #fff4d6;
 
-  --font-display: var(--font-alexandria), "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-sans: var(--font-plex-arabic), "Noto Sans Arabic", system-ui, sans-serif;
+  /* خط واحد: الإسكندرية (عناوين 700، نص 400) */
+  --font-display: var(--font-alexandria), system-ui, sans-serif;
+  --font-sans: var(--font-alexandria), system-ui, sans-serif;
 
-  --radius-card: 20px; /* radius-lg */
-  --radius-tile: 36px; /* radius-xl */
+  /* الزوايا: 12 و16 و24، وكبسولة 999 */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-card: 24px; /* radius-lg */
+  --radius-tile: 24px;
 
-  /* ظل واحد خفيف يعطي إحساس الطفو، ولا ظلال أثقل منه */
-  --shadow-card: 0 6px 24px rgba(23, 50, 77, 0.08);
-  --shadow-pop: 0 10px 32px rgba(23, 50, 77, 0.14);
+  /* ظل واحد: shadow-float */
+  --shadow-card: 0 14px 34px -22px rgba(27, 45, 82, 0.35);
+  --shadow-pop: 0 14px 34px -22px rgba(27, 45, 82, 0.35);
 
   /* نقاط التجاوب من ملف التسليم */
   --breakpoint-sm: 560px;
@@ -61,10 +69,11 @@ body {
   min-height: 100dvh;
   font-family: var(--font-sans);
   color: var(--color-navy);
-  /* تدرج خفيف جداً نحو accent-tint في زاوية واحدة */
+  /* توهّج دافئ خفيف جداً من زاوية واحدة */
   background:
-    radial-gradient(900px 520px at 100% 0%, rgba(252, 230, 213, 0.7), transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, rgba(255, 233, 211, 0.5), transparent 70%),
     var(--color-page);
+  font-variant-numeric: tabular-nums;
   /* النصوص الطويلة تلتف ولا تُقص */
   overflow-wrap: anywhere;
 }
