@@ -5,8 +5,8 @@
    ========================================================== */
 @theme {
   /* «هوية عنان 2026» (المصدر الوحيد: نظام التصميم «هوية عنان 2026»، وصفة WebApp + SaaSMinimal).
-     الوضع الأساسي الهادئ للمنظومة: أرضية فاتحة باردة، وأبيض للبطاقات، وكحلي للنص، وأزرق للأفعال،
-     والبرتقالي للأهم فقط (~10٪). الكريمي لأسطح مميزة صغيرة فقط (بلاطة العنوان).
+     الوضع الأساسي الهادئ للمنظومة: أرضية كريمية، وأبيض للبطاقات، وكحلي للنص، وأزرق للأفعال،
+     والبرتقالي للأهم فقط (~10٪). 
      الأسماء القديمة باقية حتى لا تنكسر الشاشات، وقيمها من الهوية الجديدة. */
   --color-primary: #1b2d52; /* anan-navy */
   --color-primary-deep: #13203b; /* navy-deep: للأسطح الداكنة جداً */
@@ -18,7 +18,7 @@
   --color-accent-tint: #ffe9d3; /* kids-peach: خلفية برتقالية خفيفة */
   --color-ink: #1b2d52;
   --color-card: #ffffff;
-  --color-cream: #f7f2ea; /* anan-cream: لأسطح مميزة صغيرة */
+  --color-cream: #ffffff; /* بلاطة العنوان: بيضاء فوق الأرضية الكريمية */
   --color-surface-2: #e6eefb; /* kids-lightblue: الأسطح الزرقاء الخفيفة */
 
   --color-navy: #1b2d52; /* = primary */
@@ -26,10 +26,10 @@
   --color-blue: #325faf; /* = primary-soft */
   --color-blue-tint: #e6eefb;
   --color-orange: #fe8700; /* = accent */
-  --color-page: #f3f6fb; /* الأرضية الفاتحة الباردة (قرار معاذ: لا كريمي للأرضية) */
+  --color-page: #f7f2ea; /* anan-cream: الأرضية (اختيار معاذ 2026-12-02) */
   --color-surface: #ffffff; /* = card */
-  --color-soft: #f3f6fb;
-  --color-line: #bdcce5; /* blue-line: الخطوط الفاصلة */
+  --color-soft: #f7f2ea;
+  --color-line: #e2dacb; /* hairline: الخطوط الفاصلة على الكريمي */
   --color-line-strong: #8a93a6; /* formal-stone: إطار الحقول */
   --color-muted: #5b6478;
   --color-on-navy: #bdcce5;
@@ -69,9 +69,9 @@ body {
   min-height: 100dvh;
   font-family: var(--font-sans);
   color: var(--color-navy);
-  /* توهّج أزرق خفيف جداً من زاوية واحدة */
+  /* توهّج دافئ خفيف جداً من زاوية واحدة */
   background:
-    radial-gradient(900px 520px at 100% 0%, rgba(230, 238, 251, 0.9), transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, rgba(255, 233, 211, 0.5), transparent 70%),
     var(--color-page);
   font-variant-numeric: tabular-nums;
   /* النصوص الطويلة تلتف ولا تُقص */
