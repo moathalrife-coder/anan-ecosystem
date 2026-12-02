@@ -30,7 +30,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
             من المقترح إلى الأرشيف: الفريق، واللجان، والمهام، والمالية، في مكان واحد.
           </span>
         </div>
-        <span className="relative hidden min-[900px]:block text-[13px] text-on-navy">مؤسسة عنان التربوية</span>
+        <span className="relative hidden min-[900px]:block text-[13px] text-on-navy">عنان | ملتقى آمن للشباب</span>
       </section>
       <section className="min-[900px]:flex-1 flex items-center justify-center px-1 pt-2 pb-6 min-[900px]:p-6">
         <div className="w-full max-w-[420px] flex flex-col gap-[18px]">

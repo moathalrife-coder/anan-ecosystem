@@ -11,7 +11,7 @@ export function PrintHeader({ title }: { title: string }) {
             <Mark size={36} />
           </span>
           <div className="flex flex-col">
-            <span className="font-display font-bold text-[18px] text-navy">مؤسسة عنان التربوية</span>
+            <span className="font-display font-bold text-[18px] text-navy">عنان | ملتقى آمن للشباب</span>
             <span className="text-[12px] text-muted">منظومة إدارة المشاريع</span>
           </div>
         </div>

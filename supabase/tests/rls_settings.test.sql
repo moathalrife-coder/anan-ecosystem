@@ -58,8 +58,12 @@ select test.ok((select count(*) from public.audit_log a where entity = 'phase_re
                'تعديل متطلب مرحلة يُسجَّل مع القيم قبل وبعد');
 select test.throws($$insert into public.phase_requirement_templates (phase, title, mode, owner_label) values (2, 'متطلب تلقائي بلا حدث', 'auto', 'قائد المشروع')$$,
                    'المتطلب التلقائي لا يُحفظ بدون حدث مرتبط');
+-- تغيير الاسم في migration يُسجَّل أيضاً، فنعدّ ما أُضيف بعد هذا التعديل فقط
+select set_config('test.org_audit', (select count(*) from public.audit_log where entity = 'organization')::text, false);
 update public.organization set contact_phone = '0500000000';
-select test.ok((select count(*) from public.audit_log where entity = 'organization') = 1, 'تعديل بيانات المؤسسة يُسجَّل');
+select test.ok((select count(*) from public.audit_log where entity = 'organization') = current_setting('test.org_audit')::int + 1
+               and exists (select 1 from public.audit_log a where entity = 'organization' and a::text like '%0500000000%'),
+               'تعديل بيانات المؤسسة يُسجَّل');
 
 -- الإيقاف
 select public.start_impersonation('00000000-0000-0000-0000-000000000004', 'متابعة جدول المشروع');
