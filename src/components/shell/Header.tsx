@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
-import { Mark } from "@/components/ui/Mark";
+import { AnanLogo, AnanSymbol } from "@/components/brand/AnanLogo";
 import { DropMenu } from "./DropMenu";
 import { SuggestButton } from "@/components/suggestions/SuggestButton";
 import { HelpButton } from "@/components/guide/HelpButton";
@@ -67,11 +67,11 @@ export function Header({
         )}
       </DropMenu>
 
-      <div className="flex items-center gap-2.5 flex-none">
-        <Mark size={34} />
-        <span className="font-display font-bold text-[18px]">عنان</span>
-        <span className="hidden md:inline text-[13px] text-on-navy">منظومة إدارة المشاريع</span>
-      </div>
+      <Link href="/" aria-label="عنان، الرئيسية" className="flex items-center gap-3 flex-none no-underline">
+        <AnanSymbol height={22} tone="reverse" label={null} className="sm:hidden" />
+        <AnanLogo layout="horizontal" height={34} tone="reverse" label={null} className="hidden sm:block" />
+        <span className="hidden md:inline text-[13px] text-on-navy border-s border-white/20 ps-3">منظومة إدارة المشاريع</span>
+      </Link>
 
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
         {user.roles.length > 0 && (

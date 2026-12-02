@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Mark } from "@/components/ui/Mark";
+import { AnanLogo } from "@/components/brand/AnanLogo";
 
 /** إطار صفحات الدخول: لوحة الهوية الداكنة + النموذج */
 export function AuthFrame({ children }: { children: ReactNode }) {
@@ -16,9 +16,9 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         />
         <span aria-hidden className="hidden min-[900px]:block absolute rounded-full bg-accent w-[360px] h-[360px] -end-[120px] -bottom-[140px]" />
         <span aria-hidden className="hidden min-[900px]:block absolute rounded-full border border-white/20 w-[240px] h-[240px] -end-[30px] bottom-[40px]" />
-        <div className="relative flex items-center gap-3">
-          <Mark size={44} />
-          <span className="font-display font-bold text-[24px]">عنان</span>
+        <div className="relative">
+          <AnanLogo layout="full" tone="reverse" height={72} className="min-[900px]:hidden" />
+          <AnanLogo layout="full" tone="reverse" height={128} className="hidden min-[900px]:block" />
         </div>
         <div className="relative flex flex-col gap-2.5 max-w-[460px]">
           <b className="font-display text-[28px] leading-[40px] min-[900px]:text-[34px] min-[900px]:leading-[48px]">

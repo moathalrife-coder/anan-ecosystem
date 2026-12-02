@@ -176,3 +176,17 @@ body {
 details[open] > .motion-open {
   animation: anan-fade 220ms ease-out both;
 }
+
+/* التحميل: نقطة شعار عنان تقفز فوق العين، تنضغط حين تهبط وتتمدد حين تنطلق.
+   --jump مقدار القفزة بوحدات الرسم (يضبطه AnanLogo). */
+@keyframes anan-dot-bounce {
+  0%, 100% { transform: translateY(0) scale(1.14, 0.86); animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1); }
+  12% { transform: translateY(calc(var(--jump) * 0.12)) scale(0.94, 1.07); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  50% { transform: translateY(var(--jump)) scale(1, 1); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  88% { transform: translateY(calc(var(--jump) * 0.08)) scale(0.95, 1.06); }
+}
+.anan-dot-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: anan-dot-bounce 1.1s infinite;
+}
