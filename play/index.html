@@ -74,7 +74,7 @@ async function rpc(fn,args){
   return r.json();
 }
 const LET=['أ','ب','ج','د'];
-function top(){
+function hdr(){
   return `<div class="top"><img src="${MARK}" alt="عنان"><span class="chip"><span class="dot" style="background:${esc(me.color)}"></span>${esc(me.team_name)}</span></div>`;
 }
 function showLogin(msg){
@@ -116,7 +116,7 @@ function render(force){
     <div class="timer fade"><i id="tm" style="width:100%"></i></div>
     <div class="opts fade">${(q.o||[]).map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${LET[k]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="live"></div>`;
   }
-  app.innerHTML=top()+body;
+  app.innerHTML=hdr()+body;
   if(g.type==='text'&&st.phase==='open'){
     const t=$('#t'); const send=async()=>{ if(sending) return; const v=t.value.trim(); if(!v){$('#err').textContent='اكتب شيئًا أولًا';return}
       sending=true;$('#send').disabled=true;
